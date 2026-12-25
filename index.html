@@ -3,675 +3,532 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BioMaster Pro - Luyện Thi Đại Học Môn Sinh Học</title>
+  <title>BioMaster 3D Pro — Ôn Thi Đại Học Sinh Học 12</title>
   <style>
     :root {
-      --bg: #f0fdf4;
-      --surface: #ffffff;
-      --text: #064e3b;
-      --muted: #4b5563;
-      --primary: #059669;
-      --primary-hover: #047857;
-      --accent: #0d9488;
-      --border: #d1fae5;
-      --danger: #dc2626;
-      --warning: #d97706;
-      --shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+      --bg: #061211;
+      --panel: #0c1f1d;
+      --panel-2: #122c29;
+      --text: #e9f8f4;
+      --muted: #98bdb5;
+      --primary: #14b8a6;
+      --primary-2: #2dd4bf;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+      --border: rgba(45, 212, 191, 0.18);
     }
-
-    [data-theme="dark"] {
-      --bg: #022c22;
-      --surface: #064e3b;
-      --text: #ecfdf5;
-      --muted: #a7f3d0;
-      --primary: #10b981;
-      --primary-hover: #34d399;
-      --accent: #2dd4bf;
-      --border: #065f46;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 12% 0%, #103530 0%, var(--bg) 58%);
       color: var(--text);
       min-height: 100vh;
-      transition: background 0.3s, color 0.3s;
     }
-
     header {
-      background: var(--surface);
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(6, 18, 17, 0.88);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: var(--shadow);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between;
     }
+    .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary-2); }
+    .brand span { color: var(--muted); font-weight: 600; font-size: 0.88rem; margin-left: 6px; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      background: transparent; color: var(--muted);
+      border: 1px solid transparent; padding: 8px 12px;
+      border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .tab-btn:hover { color: var(--text); background: var(--panel); }
+    .tab-btn.active { color: #041412; background: linear-gradient(135deg, var(--primary-2), var(--accent)); }
 
-    .logo {
-      font-size: 1.3rem;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    main { max-width: 1260px; margin: 22px auto; padding: 0 16px 56px; }
+    .view { display: none; }
+    .view.active { display: block; animation: up 0.22s ease; }
+    @keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-    nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: 0.2s;
-    }
-
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .theme-btn {
-      background: var(--border);
-      border: none;
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-
-    .section {
-      display: none;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface);
+      background: linear-gradient(180deg, rgba(18, 44, 41, 0.92), rgba(12, 31, 29, 0.96));
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
+    h2 { font-size: 1.22rem; margin-bottom: 12px; color: var(--primary-2); }
+    h3 { font-size: 1rem; margin-bottom: 8px; }
+    p, li { color: var(--muted); line-height: 1.62; font-size: 0.93rem; }
+    ul { padding-left: 18px; }
 
-    .stat-value {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 6px 0;
+    .tag {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700;
+      background: rgba(45, 212, 191, 0.14); color: var(--primary-2); margin-bottom: 8px;
     }
-
-    .stat-label {
-      color: var(--muted);
-      font-size: 0.9rem;
+    .formula {
+      margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+      background: #051110; border-left: 3px solid var(--primary-2);
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; color: #d8f8f1;
     }
+    .trap { color: #fcd34d; font-size: 0.86rem; margin-top: 8px; }
 
-    h2 {
-      margin-bottom: 16px;
-      color: var(--primary);
+    /* 3D Lab */
+    #sceneWrap {
+      position: relative; width: 100%; height: 450px;
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); background: #040d0c;
     }
-
-    h3 {
-      margin-bottom: 10px;
-      font-size: 1.1rem;
+    .hud {
+      position: absolute; left: 12px; right: 12px; bottom: 12px;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
+      pointer-events: none;
     }
-
-    .formula-box {
-      background: var(--bg);
-      border-left: 4px solid var(--primary);
-      padding: 10px 14px;
-      border-radius: 6px;
-      margin: 8px 0;
-      font-family: Consolas, monospace;
-      font-size: 0.95rem;
+    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
+    .chip {
+      background: rgba(6, 18, 17, 0.85); border: 1px solid var(--border);
+      color: var(--text); padding: 6px 10px; border-radius: 999px;
+      font-size: 0.8rem; cursor: pointer;
     }
+    .chip.active { border-color: var(--primary-2); color: var(--primary-2); }
 
-    .input-group {
-      margin-bottom: 12px;
+    /* Pedigree */
+    .pedigree-svg {
+      width: 100%; max-height: 360px;
+      background: #051110; border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px;
     }
-
-    .input-group label {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
-      font-weight: 600;
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: #051110; color: var(--text);
     }
-
-    .input-group input, .input-group select {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1rem;
-    }
-
     .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: 0.2s;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #041312; border: none; padding: 9px 14px; border-radius: 10px;
+      font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .out {
+      margin-top: 10px; padding: 12px; border-radius: 10px;
+      background: #051110; border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.62;
     }
 
-    .btn:hover {
-      background: var(--primary-hover);
+    /* Quiz */
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpi-num { font-size: 1.55rem; font-weight: 800; color: var(--primary-2); }
+    .opt {
+      width: 100%; text-align: left; padding: 11px 14px; margin-top: 8px;
+      border-radius: 11px; border: 1px solid var(--border);
+      background: #071615; color: var(--text); cursor: pointer; font-size: 0.93rem;
     }
-
-    .btn-secondary {
-      background: var(--border);
-      color: var(--text);
-    }
-
-    .result-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      line-height: 1.6;
-    }
-
-    .quiz-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .timer {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--danger);
-      background: var(--surface);
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .option-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 12px 16px;
-      margin: 8px 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: 0.2s;
-    }
-
-    .option-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--border);
-    }
-
-    .option-btn.correct {
-      background: #10b981;
-      color: #fff;
-      border-color: #059669;
-    }
-
-    .option-btn.wrong {
-      background: #ef4444;
-      color: #fff;
-      border-color: #dc2626;
-    }
-
-    .explanation {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      background: var(--bg);
-      border-left: 4px solid var(--accent);
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--border);
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
-
-    @media (max-width: 640px) {
-      header {
-        flex-direction: column;
-        gap: 10px;
-      }
-    }
+    .opt:hover:not(:disabled) { border-color: var(--primary-2); }
+    .opt.ok { background: rgba(34, 197, 94, 0.2); border-color: var(--ok); }
+    .opt.bad { background: rgba(239, 68, 68, 0.2); border-color: var(--bad); }
+    .pill-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="logo">🧬 BioMaster Pro</div>
+    <div class="brand">BioMaster 3D Pro <span>Sinh học 12 · Luyện thi</span></div>
     <nav>
-      <button class="nav-btn active" onclick="showTab('dashboard', this)">Tổng quan</button>
-      <button class="nav-btn" onclick="showTab('theory', this)">Chuyên đề & Công thức</button>
-      <button class="nav-btn" onclick="showTab('calc', this)">Máy tính Sinh học</button>
-      <button class="nav-btn" onclick="showTab('quiz', this)">Luyện đề</button>
+      <button class="tab-btn active" data-tab="lab3d">Mô phỏng 3D</button>
+      <button class="tab-btn" data-tab="sgk">Tổng hợp SGK 12</button>
+      <button class="tab-btn" data-tab="pedigree">Bài tập phả hệ</button>
+      <button class="tab-btn" data-tab="calc">Máy tính di truyền</button>
+      <button class="tab-btn" data-tab="quiz">Luyện đề</button>
     </nav>
-    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Tối</button>
   </header>
 
   <main>
-    <section id="dashboard" class="section active">
-      <h2>Tổng quan ôn tập</h2>
-      <div class="grid">
+    <!-- 1. 3D LAB -->
+    <section id="lab3d" class="view active">
+      <div class="grid-2">
         <div class="card">
-          <div class="stat-label">Tổng câu đã làm</div>
-          <div class="stat-value" id="statTotal">0</div>
+          <h2>Mô phỏng 3D tương tác</h2>
+          <div id="sceneWrap">
+            <div class="hud">
+              <div class="hud-group">
+                <button class="chip active" id="modeDna">Chuỗi xoắn ADN</button>
+                <button class="chip" id="modeMeiosis">Cặp NST tương đồng (Giảm phân)</button>
+                <button class="chip" id="toggleSpin">Tự xoay: Bật</button>
+              </div>
+              <div class="hud-group">
+                <span class="chip" id="hudInfo">Kéo xoay · Cuộn zoom</span>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="card">
-          <div class="stat-label">Số câu trả lời đúng</div>
-          <div class="stat-value" id="statCorrect">0</div>
+          <h2>Ghi chú mô phỏng</h2>
+          <div class="tag">Trực quan hóa cơ chế</div>
+          <p><b>Chuỗi xoắn ADN:</b> Hai mạch ngược chiều 5'→3' / 3'→5', liên kết bổ sung A=T (2 lk H), G≡X (3 lk H).</p>
+          <p style="margin-top:8px;"><b>Cặp NST tương đồng:</b> Trực quan hóa sự tiếp hợp, trao đổi chéo (hoán vị gen) ở kì đầu I — nền tảng giải bài tập liên kết/hoán vị gen và phả hệ.</p>
+          <div class="formula">Số tổ hợp giao tử (không HVG): 2<sup>n</sup></div>
+          <div class="formula">Số hợp tử tối đa (giao phối): (2<sup>n</sup>)<sup>2</sup></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SGK 12 SUMMARY -->
+    <section id="sgk" class="view">
+      <h2>Khung kiến thức trọng tâm Sinh học 12 (phục vụ luyện thi)</h2>
+      <div class="pill-filter" id="sgkFilter"></div>
+      <div class="grid-3" id="sgkGrid"></div>
+    </section>
+
+    <!-- 3. PEDIGREE LAB -->
+    <section id="pedigree" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Sơ đồ phả hệ tương tác</h2>
+          <div class="row">
+            <div>
+              <label>Chọn mẫu phả hệ</label>
+              <select id="pedPreset">
+                <option value="ar">Lặn trên NST thường (aa)</option>
+                <option value="ad">Trội trên NST thường (A-)</option>
+                <option value="xr">Lặn liên kết X (X<sup>a</sup>Y / X<sup>a</sup>X<sup>a</sup>)</option>
+              </select>
+            </div>
+            <div>
+              <label>Câu hỏi xác suất</label>
+              <select id="pedQuestion">
+                <option value="child1">Con đầu lòng mắc bệnh</option>
+                <option value="son_carrier">Con trai mang alen lặn (nếu lặn)</option>
+              </select>
+            </div>
+          </div>
+          <svg class="pedigree-svg" id="pedSvg" viewBox="0 0 640 320"></svg>
+        </div>
+
+        <div class="card">
+          <h2>Phân tích quy luật & tính xác suất</h2>
+          <div class="out" id="pedAnalysis"></div>
+          <h3 style="margin-top:14px;">Quy tắc giải nhanh phả hệ đi thi</h3>
+          <ul>
+            <li><b>Bố mẹ bình thường sinh con bệnh:</b> Bệnh do gen lặn chi phối.</li>
+            <li><b>Bố mẹ bệnh sinh con bình thường:</b> Bệnh do gen trội chi phối.</li>
+            <li><b>Mẹ bệnh, tất cả con trai bệnh (bố bình thường):</b> Nghi ngờ mạnh lặn trên X (hoặc di truyền tế bào chất nếu mọi đời con đều theo mẹ).</li>
+            <li><b>Tính xác suất:</b> Tách riêng từng cặp gen/tính trạng, xác định kiểu gen bố mẹ theo xác suất có điều kiện rồi nhân theo quy tắc nhân.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CALCULATORS -->
+    <section id="calc" class="view">
+      <h2>Máy tính di truyền</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>ADN · Phiên mã · Dịch mã</h3>
+          <div class="row">
+            <div><label>Tổng nu (N)</label><input id="nInput" type="number" value="3000" /></div>
+            <div><label>Số nu A</label><input id="aInput" type="number" value="600" /></div>
+          </div>
+          <button class="btn" id="calcDnaBtn">Tính</button>
+          <div class="out" id="dnaOut"></div>
         </div>
         <div class="card">
-          <div class="stat-label">Tỷ lệ chính xác</div>
-          <div class="stat-value" id="statAccuracy">0%</div>
+          <h3>Quần thể · Tự thụ phấn · Hoán vị gen</h3>
+          <div class="row">
+            <div><label>AA (d)</label><input id="dInput" type="number" step="0.01" value="0.36" /></div>
+            <div><label>Aa (h)</label><input id="hInput" type="number" step="0.01" value="0.48" /></div>
+            <div><label>aa (r)</label><input id="rInput" type="number" step="0.01" value="0.16" /></div>
+            <div><label>Thế hệ tự thụ (n)</label><input id="nGenInput" type="number" value="2" /></div>
+          </div>
+          <button class="btn" id="calcPopBtn">Phân tích</button>
+          <div class="out" id="popOut"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 5. QUIZ -->
+    <section id="quiz" class="view">
+      <div class="kpis">
+        <div class="card"><div class="kpi-num" id="kDone">0</div><p>Câu đã làm</p></div>
+        <div class="card"><div class="kpi-num" id="kRight">0</div><p>Câu đúng</p></div>
+        <div class="card"><div class="kpi-num" id="kRate">0%</div><p>Độ chính xác</p></div>
       </div>
       <div class="card">
-        <h3>Lộ trình trọng tâm khối B00</h3>
-        <p style="color: var(--muted); line-height: 1.6; margin-top: 8px;">
-          1. <b>Cơ chế di truyền & biến dị:</b> Nắm chắc cấu trúc ADN, nhân đôi, phiên mã, dịch mã, đột biến gen & NST.<br>
-          2. <b>Quy luật di truyền:</b> Phân li độc lập, tương tác gen, liên kết & hoán vị gen, di truyền liên kết giới tính.<br>
-          3. <b>Di truyền học quần thể:</b> Cân bằng Hardy-Weinberg, cấu trúc quần thể tự thụ phấn và ngẫu phối.<br>
-          4. <b>Tiến hóa & Sinh thái học:</b> Các nhân tố tiến hóa, chuỗi/lưới thức ăn, hiệu suất sinh thái.
-        </p>
-        <div style="margin-top: 16px;">
-          <button class="btn" onclick="resetProgress()">Đặt lại tiến độ</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="theory" class="section">
-      <h2>Chuyên đề lý thuyết & Công thức giải nhanh</h2>
-      <div class="grid">
-        <div class="card">
-          <span class="badge">Chuyên đề 1</span>
-          <h3>Cơ chế di truyền phân tử</h3>
-          <div class="formula-box">L = (N / 2) × 3,4 (Å)</div>
-          <div class="formula-box">N = 2A + 2G = 2T + 2X</div>
-          <div class="formula-box">H = 2A + 3G (liên kết hiđrô)</div>
-          <div class="formula-box">Số nu môi trường cung cấp qua k lần nhân đôi: N<sub>mt</sub> = N × (2<sup>k</sup> - 1)</div>
-        </div>
-        <div class="card">
-          <span class="badge">Chuyên đề 2</span>
-          <h3>Quy luật di truyền</h3>
-          <div class="formula-box">Liên kết gen & Hoán vị gen (tần số f):<br>Giao tử liên kết = (1 - f)/2<br>Giao tử hoán vị = f/2</div>
-          <div class="formula-box">Tương tác bổ sung: 9:7, 9:6:1, 9:3:3:1</div>
-          <div class="formula-box">Số kiểu gen tối đa (n gen trên 1 cặp NST):<br>M × (M + 1) / 2</div>
-        </div>
-        <div class="card">
-          <span class="badge">Chuyên đề 3</span>
-          <h3>Di truyền học quần thể</h3>
-          <div class="formula-box">Hardy-Weinberg: p²AA + 2pqAa + q²aa = 1</div>
-          <div class="formula-box">p(A) = d + h/2 &nbsp;|&nbsp; q(a) = r + h/2</div>
-          <div class="formula-box">Tự thụ phấn qua n thế hệ:<br>Aa = h × (1/2)<sup>n</sup></div>
-        </div>
-        <div class="card">
-          <span class="badge">Chuyên đề 4</span>
-          <h3>Sinh thái & Tiến hóa</h3>
-          <div class="formula-box">Hiệu suất sinh thái:<br>H = (E<sub>n+1</sub> / E<sub>n</sub>) × 100%</div>
-          <div class="formula-box">Nhân tố làm thay đổi tần số alen: Đột biến, Di-nhập gen, CLTN, Các yếu tố ngẫu nhiên.</div>
-          <div class="formula-box">Nhân tố KHÔNG làm thay đổi tần số alen: Giao phối không ngẫu nhiên.</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="calc" class="section">
-      <h2>Máy tính Sinh học tương tác</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>Tính thông số ADN</h3>
-          <div class="input-group">
-            <label for="dnaN">Tổng số nuclêôtit (N):</label>
-            <input type="number" id="dnaN" placeholder="VD: 3000" />
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h2 style="margin:0;">Luyện trắc nghiệm tổng hợp</h2>
+          <div style="display:flex; gap:8px;">
+            <select id="qTopic">
+              <option value="all">Tất cả chuyên đề</option>
+              <option value="mol">Di truyền phân tử</option>
+              <option value="ped">Phả hệ & Di truyền người</option>
+              <option value="pop">Quần thể & Tiến hóa</option>
+              <option value="eco">Sinh thái học</option>
+            </select>
+            <button class="btn ghost" id="resetStats">Reset</button>
           </div>
-          <div class="input-group">
-            <label for="dnaA">Số nuclêôtit loại A (hoặc T):</label>
-            <input type="number" id="dnaA" placeholder="VD: 600" />
-          </div>
-          <button class="btn" onclick="calcDNA()">Tính toán</button>
-          <div class="result-box" id="dnaResult">Nhập N và A rồi bấm Tính toán.</div>
         </div>
-        <div class="card">
-          <h3>Kiểm tra cân bằng Hardy-Weinberg</h3>
-          <div class="input-group">
-            <label for="hwD">Tỷ lệ kiểu gen AA (d):</label>
-            <input type="number" step="0.01" id="hwD" placeholder="VD: 0.36" />
-          </div>
-          <div class="input-group">
-            <label for="hwH">Tỷ lệ kiểu gen Aa (h):</label>
-            <input type="number" step="0.01" id="hwH" placeholder="VD: 0.48" />
-          </div>
-          <div class="input-group">
-            <label for="hwR">Tỷ lệ kiểu gen aa (r):</label>
-            <input type="number" step="0.01" id="hwR" placeholder="VD: 0.16" />
-          </div>
-          <button class="btn" onclick="calcHW()">Kiểm tra</button>
-          <div class="result-box" id="hwResult">Nhập d, h, r (tổng = 1) để kiểm tra.</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="quiz" class="section">
-      <div class="quiz-header">
-        <h2>Phòng luyện đề trắc nghiệm</h2>
-        <div style="display:flex; gap:10px; align-items:center;">
-          <select id="topicFilter" onchange="startQuiz()" style="padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
-            <option value="all">Tất cả chuyên đề</option>
-            <option value="phan_tu">Di truyền phân tử</option>
-            <option value="quy_luat">Quy luật di truyền</option>
-            <option value="quan_the">Di truyền quần thể</option>
-            <option value="sinh_thai">Tiến hóa & Sinh thái</option>
-          </select>
-          <div class="timer" id="quizTimer">15:00</div>
-        </div>
-      </div>
-      <div class="card" id="quizCard">
-        <div class="badge" id="qBadge">Chuyên đề</div>
-        <h3 id="qText">Câu hỏi...</h3>
-        <div id="qOptions"></div>
-        <div id="qExplain" class="explanation" style="display:none;"></div>
-        <div style="margin-top: 16px; display:flex; justify-content:space-between;">
-          <button class="btn btn-secondary" onclick="startQuiz()">Làm lại đề</button>
-          <button class="btn" onclick="nextQuestion()" id="nextBtn">Câu tiếp theo →</button>
+        <div class="tag" id="qTag"></div>
+        <h3 id="qTitle" style="font-size:1.08rem; margin-bottom:10px;"></h3>
+        <div id="qOpts"></div>
+        <div class="out" id="qExplain" style="display:none;"></div>
+        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+          <button class="btn" id="nextQ">Câu tiếp theo</button>
         </div>
       </div>
     </section>
   </main>
 
-  <script>
-    function toggleTheme() {
-      const body = document.body;
-      const btn = document.getElementById('themeBtn');
-      if (body.getAttribute('data-theme') === 'dark') {
-        body.removeAttribute('data-theme');
-        btn.textContent = '🌙 Tối';
-      } else {
-        body.setAttribute('data-theme', 'dark');
-        btn.textContent = '☀️ Sáng';
-      }
-    }
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.169.0/build/three.module.js';
 
-    function showTab(tabId, el) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (el) el.classList.add('active');
-      if (tabId === 'quiz' && !quizInitialized) startQuiz();
-    }
+    // Tabs
+    const tabs = document.querySelectorAll('.tab-btn');
+    const views = document.querySelectorAll('.view');
+    tabs.forEach(b => b.addEventListener('click', () => {
+      tabs.forEach(x => x.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById(b.dataset.tab).classList.add('active');
+    }));
 
-    let stats = JSON.parse(localStorage.getItem('bioStats')) || { total: 0, correct: 0 };
-
-    function updateStatsUI() {
-      document.getElementById('statTotal').textContent = stats.total;
-      document.getElementById('statCorrect').textContent = stats.correct;
-      const acc = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
-      document.getElementById('statAccuracy').textContent = acc + '%';
-    }
-
-    function saveStats(isCorrect) {
-      stats.total++;
-      if (isCorrect) stats.correct++;
-      localStorage.setItem('bioStats', JSON.stringify(stats));
-      updateStatsUI();
-    }
-
-    function resetProgress() {
-      stats = { total: 0, correct: 0 };
-      localStorage.setItem('bioStats', JSON.stringify(stats));
-      updateStatsUI();
-    }
-
-    function calcDNA() {
-      const N = Number(document.getElementById('dnaN').value);
-      const A = Number(document.getElementById('dnaA').value);
-      const res = document.getElementById('dnaResult');
-      if (!N || !A || A >= N / 2 || N % 2 !== 0) {
-        res.innerHTML = '<span style="color:var(--danger)">Vui lòng nhập N chẵn và 0 < A < N/2.</span>';
-        return;
-      }
-      const G = (N / 2) - A;
-      const L = (N / 2) * 3.4;
-      const H = 2 * A + 3 * G;
-      const M = N * 300;
-      res.innerHTML = `
-        <b>Chiều dài (L):</b> ${L.toLocaleString()} Å<br>
-        <b>Khối lượng (M):</b> ${M.toLocaleString()} đvC<br>
-        <b>Số nu từng loại:</b> A = T = ${A} | G = X = ${G}<br>
-        <b>Số liên kết hiđrô (H):</b> ${H.toLocaleString()}
-      `;
-    }
-
-    function calcHW() {
-      const d = Number(document.getElementById('hwD').value);
-      const h = Number(document.getElementById('hwH').value);
-      const r = Number(document.getElementById('hwR').value);
-      const res = document.getElementById('hwResult');
-      if (Math.abs((d + h + r) - 1) > 0.01) {
-        res.innerHTML = '<span style="color:var(--danger)">Tổng tỷ lệ d + h + r phải bằng 1.</span>';
-        return;
-      }
-      const p = d + h / 2;
-      const q = r + h / 2;
-      const isEq = Math.abs(Math.sqrt(d * r) - h / 2) < 0.005;
-      res.innerHTML = `
-        <b>Tần số alen:</b> p(A) = ${p.toFixed(3)} | q(a) = ${q.toFixed(3)}<br>
-        <b>Trạng thái:</b> ${isEq
-          ? '<span style="color:var(--primary);font-weight:bold;">Quần thể ĐANG cân bằng di truyền (Hardy-Weinberg).</span>'
-          : '<span style="color:var(--warning);font-weight:bold;">Quần thể CHƯA cân bằng di truyền.</span>'}<br>
-        <b>Cấu trúc khi cân bằng:</b> ${(p * p).toFixed(3)}AA : ${(2 * p * q).toFixed(3)}Aa : ${(q * q).toFixed(3)}aa
-      `;
-    }
-
-    const questionBank = [
-      {
-        topic: 'phan_tu',
-        topicName: 'Di truyền phân tử',
-        q: 'Một gen có chiều dài 5100 Å và có 3900 liên kết hiđrô. Số nuclêôtit loại G của gen là bao nhiêu?',
-        options: ['600', '900', '1200', '1500'],
-        answer: 1,
-        explain: 'Ta có N = (2 × 5100) / 3.4 = 3000. Lại có H = N + G ⇒ G = 3900 - 3000 = 900.'
-      },
-      {
-        topic: 'phan_tu',
-        topicName: 'Di truyền phân tử',
-        q: 'Trong quá trình nhân đôi ADN, enzim nào làm nhiệm vụ tổng hợp mạch mới theo chiều 5\' → 3\'?',
-        options: ['Enzim ARN pôlimeraza', 'Enzim ADN pôlimeraza', 'Enzim ligaza', 'Enzim restrictaza'],
-        answer: 1,
-        explain: 'ADN pôlimeraza trượt trên mạch khuôn theo chiều 3\' → 5\' và tổng hợp mạch mới theo chiều 5\' → 3\'.'
-      },
-      {
-        topic: 'quy_luat',
-        topicName: 'Quy luật di truyền',
-        q: 'Cơ thể có kiểu gen AB/ab giảm phân xảy ra hoán vị gen với tần số f = 20%. Tỷ lệ giao tử Ab là:',
-        options: ['40%', '20%', '10%', '30%'],
-        answer: 2,
-        explain: 'Ab là giao tử hoán vị nên có tỷ lệ = f / 2 = 20% / 2 = 10%.'
-      },
-      {
-        topic: 'quy_luat',
-        topicName: 'Quy luật di truyền',
-        q: 'Phép lai AaBb × AaBb (phân li độc lập, trội hoàn toàn) cho đời con có bao nhiêu loại kiểu gen?',
-        options: ['4', '6', '9', '16'],
-        answer: 2,
-        explain: 'Số kiểu gen = 3 × 3 = 9 loại kiểu gen.'
-      },
-      {
-        topic: 'quan_the',
-        topicName: 'Di truyền quần thể',
-        q: 'Một quần thể cân bằng di truyền có 16% cá thể mang kiểu gen aa. Tỷ lệ cá thể mang kiểu hình trội trong quần thể là:',
-        options: ['84%', '48%', '36%', '64%'],
-        answer: 0,
-        explain: 'Quần thể chỉ có kiểu hình trội và lặn ⇒ Tỷ lệ kiểu hình trội = 100% - 16% = 84%.'
-      },
-      {
-        topic: 'quan_the',
-        topicName: 'Di truyền quần thể',
-        q: 'Nhân tố tiến hóa nào sau đây KHÔNG làm thay đổi tần số alen của quần thể?',
-        options: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối không ngẫu nhiên', 'Các yếu tố ngẫu nhiên'],
-        answer: 2,
-        explain: 'Giao phối không ngẫu nhiên chỉ làm thay đổi thành phần kiểu gen (tăng đồng hợp, giảm dị hợp), không làm thay đổi tần số alen.'
-      },
-      {
-        topic: 'sinh_thai',
-        topicName: 'Tiến hóa & Sinh thái',
-        q: 'Hiệu suất sinh thái là tỷ lệ phần trăm chuyển hóa năng lượng giữa:',
-        options: [
-          'Hai bậc dinh dưỡng kế tiếp',
-          'Sinh vật sản xuất và mặt trời',
-          'Sinh vật tiêu thụ bậc 1 và sinh vật phân giải',
-          'Toàn bộ sinh vật trong quần xã'
-        ],
-        answer: 0,
-        explain: 'Hiệu suất sinh thái được tính bằng (E của bậc n+1 / E của bậc n) × 100%.'
-      },
-      {
-        topic: 'sinh_thai',
-        topicName: 'Tiến hóa & Sinh thái',
-        q: 'Trong chuỗi thức ăn: Cỏ → Sâu ăn lá → Chim sâu → Rắn → Đại bàng, sinh vật tiêu thụ bậc 2 là:',
-        options: ['Sâu ăn lá', 'Chim sâu', 'Rắn', 'Đại bàng'],
-        answer: 1,
-        explain: 'Cỏ là sinh vật sản xuất, sâu là tiêu thụ bậc 1, chim sâu là tiêu thụ bậc 2.'
-      }
+    // SGK 12 Content
+    const sgkChapters = [
+      { cat: 'Di truyền phân tử', title: 'ADN, Nhân đôi & Điều hòa', body: 'Bán bảo toàn; mạch 5\'→3\'; Operon Lac (vùng điều hòa, promoter, operator, Z-Y-A).', formula: 'N = 2A + 2G; H = 2A + 3G', trap: 'Đột biến điểm không phải lúc nào cũng đổi kiểu hình.' },
+      { cat: 'Di truyền NST', title: 'Đột biến cấu trúc & số lượng NST', body: 'Mất đoạn, lặp đoạn, đảo đoạn, chuyển đoạn; lệch bội (2n-1, 2n+1) và đa bội (3n, 4n).', formula: 'Thể tam bội (3n) thường bất thụ', trap: 'Đảo đoạn không làm mất gen nhưng có thể đổi sức sống/khả năng sinh sản.' },
+      { cat: 'Quy luật di truyền', title: 'Phân li, Liên kết, Hoán vị & Tương tác', body: 'Phân li độc lập, tương tác bổ sung/át chế, liên kết gen hoàn toàn và hoán vị gen (tần số f ≤ 50%).', formula: 'Giao tử HV = f/2 (1 bên) hoặc (f/2)² (tổ hợp)', trap: 'Kiểm tra giới tính có hoán vị gen hay không.' },
+      { cat: 'Di truyền quần thể', title: 'Cân bằng Hardy-Weinberg', body: 'Áp dụng cho quần thể ngẫu phối lớn, không đột biến, không chọn lọc, không di-nhập gen.', formula: 'p²AA + 2pqAa + q²aa = 1', trap: 'Tự thụ phấn làm giảm Aa, không đổi tần số alen.' },
+      { cat: 'Tiến hóa', title: 'Các nhân tố tiến hóa & Loài', body: 'Đột biến, chọn lọc tự nhiên, phiêu bạt di truyền, di-nhập gen, giao phối không ngẫu nhiên.', formula: 'CLTN quy định chiều hướng tiến hóa', trap: 'Giao phối không ngẫu nhiên không làm thay đổi tần số alen.' },
+      { cat: 'Sinh thái học', title: 'Quần thể, Quần xã & Hệ sinh thái', body: 'Tăng trưởng logistic, diễn thế sinh thái, chuỗi/lưới thức ăn, tháp sinh thái và chu trình sinh địa hóa.', formula: 'H = (E_{n+1}/E_n) × 100%', trap: 'Phân biệt cạnh tranh cùng loài (phân tán) và khác loài.' }
     ];
+    const cats = ['Tất cả', ...new Set(sgkChapters.map(x => x.cat))];
+    const filterEl = document.getElementById('sgkFilter');
+    const gridEl = document.getElementById('sgkGrid');
+    let activeCat = 'Tất cả';
 
-    let currentQuestions = [];
-    let currentIndex = 0;
-    let answered = false;
-    let quizInitialized = false;
-    let timerInterval = null;
-    let timeLeft = 900;
-
-    function startQuiz() {
-      quizInitialized = true;
-      const filter = document.getElementById('topicFilter').value;
-      currentQuestions = filter === 'all'
-        ? [...questionBank]
-        : questionBank.filter(item => item.topic === filter);
-      currentIndex = 0;
-      timeLeft = 900;
-      clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (timeLeft > 0) {
-          timeLeft--;
-          const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
-          const s = String(timeLeft % 60).padStart(2, '0');
-          document.getElementById('quizTimer').textContent = `${m}:${s}`;
-        }
-      }, 1000);
-      renderQuestion();
-    }
-
-    function renderQuestion() {
-      answered = false;
-      const q = currentQuestions[currentIndex];
-      document.getElementById('qBadge').textContent = `${q.topicName} (${currentIndex + 1}/${currentQuestions.length})`;
-      document.getElementById('qText').textContent = q.q;
-      const optBox = document.getElementById('qOptions');
-      optBox.innerHTML = '';
-      document.getElementById('qExplain').style.display = 'none';
-
-      q.options.forEach((opt, idx) => {
+    function renderSgk() {
+      filterEl.innerHTML = '';
+      cats.forEach(c => {
         const btn = document.createElement('button');
-        btn.className = 'option-btn';
-        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
-        btn.onclick = () => selectAnswer(idx, btn);
-        optBox.appendChild(btn);
+        btn.className = 'chip' + (c === activeCat ? ' active' : '');
+        btn.textContent = c;
+        btn.onclick = () => { activeCat = c; renderSgk(); };
+        filterEl.appendChild(btn);
       });
+      const items = activeCat === 'Tất cả' ? sgkChapters : sgkChapters.filter(x => x.cat === activeCat);
+      gridEl.innerHTML = items.map(x => `
+        <div class="card">
+          <span class="tag">${x.cat}</span>
+          <h3>${x.title}</h3>
+          <p>${x.body}</p>
+          <div class="formula">${x.formula}</div>
+          <p class="trap">Bẫy: ${x.trap}</p>
+        </div>
+      `).join('');
     }
+    renderSgk();
 
-    function selectAnswer(idx, btn) {
-      if (answered) return;
-      answered = true;
-      const q = currentQuestions[currentIndex];
-      const buttons = document.querySelectorAll('.option-btn');
-      buttons.forEach(b => b.disabled = true);
+    // 3D Scene (DNA + Homologous Chromosomes)
+    const wrap = document.getElementById('sceneWrap');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+    camera.position.set(0, 0, 17);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    wrap.appendChild(renderer.domElement);
 
-      const isCorrect = idx === q.answer;
-      if (isCorrect) {
-        btn.classList.add('correct');
-      } else {
-        btn.classList.add('wrong');
-        buttons[q.answer].classList.add('correct');
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const dir = new THREE.DirectionalLight(0x99f6e4, 1.4);
+    dir.position.set(8, 12, 10);
+    scene.add(dir);
+
+    const dnaGroup = new THREE.Group();
+    const pal = { A: 0x38bdf8, T: 0xf59e0b, G: 0x22c55e, C: 0xf43f5e };
+    const comp = { A: 'T', T: 'A', G: 'C', C: 'G' };
+    const seq = ['A','G','T','C','G','A','C','T','G','G','A','C','T','A','G','C','T','G','A','C'];
+    for (let i = 0; i < seq.length; i++) {
+      const y = (i - seq.length / 2) * 0.52;
+      const ang = i * 0.42;
+      const p1 = new THREE.Vector3(Math.cos(ang) * 2, y, Math.sin(ang) * 2);
+      const p2 = new THREE.Vector3(Math.cos(ang + Math.PI) * 2, y, Math.sin(ang + Math.PI) * 2);
+      const nGeo = new THREE.SphereGeometry(0.22, 14, 14);
+      const nMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1 });
+      const n1 = new THREE.Mesh(nGeo, nMat); n1.position.copy(p1);
+      const n2 = new THREE.Mesh(nGeo, nMat); n2.position.copy(p2);
+      dnaGroup.add(n1, n2);
+      const mid = p1.clone().add(p2).multiplyScalar(0.5);
+      const r1 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, p1.distanceTo(p2) * 0.45, 10), new THREE.MeshStandardMaterial({ color: pal[seq[i]] }));
+      const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, p2.distanceTo(p1) * 0.45, 10), new THREE.MeshStandardMaterial({ color: pal[comp[seq[i]]] }));
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+      r1.quaternion.copy(q); r2.quaternion.copy(q);
+      r1.position.copy(p1).lerp(mid, 0.48); r2.position.copy(p2).lerp(mid, 0.48);
+      dnaGroup.add(r1, r2);
+    }
+    scene.add(dnaGroup);
+
+    const chrGroup = new THREE.Group();
+    const makeChromatid = (xOffset, colorHex) => {
+      const g = new THREE.Group();
+      const arm1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 3.2, 8, 16), new THREE.MeshStandardMaterial({ color: colorHex }));
+      arm1.position.set(xOffset, 2.1, 0); arm1.rotation.z = xOffset > 0 ? -0.14 : 0.14;
+      const arm2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 3.2, 8, 16), new THREE.MeshStandardMaterial({ color: colorHex }));
+      arm2.position.set(xOffset, -2.1, 0); arm2.rotation.z = xOffset > 0 ? 0.14 : -0.14;
+      g.add(arm1, arm2);
+      return g;
+    };
+    chrGroup.add(makeChromatid(-2.3, 0x2dd4bf), makeChromatid(-1.4, 0x14b8a6), makeChromatid(1.4, 0x38bdf8), makeChromatid(2.3, 0x0284c7));
+    chrGroup.visible = false;
+    scene.add(chrGroup);
+
+    let dragging = false, px = 0, py = 0, spin = true, mode = 'dna';
+    wrap.addEventListener('pointerdown', e => { dragging = true; px = e.clientX; py = e.clientY; });
+    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const active = mode === 'dna' ? dnaGroup : chrGroup;
+      active.rotation.y += (e.clientX - px) * 0.01;
+      active.rotation.x += (e.clientY - py) * 0.01;
+      px = e.clientX; py = e.clientY;
+    });
+    wrap.addEventListener('wheel', e => {
+      e.preventDefault();
+      camera.position.z = Math.min(28, Math.max(9, camera.position.z + e.deltaY * 0.01));
+    }, { passive: false });
+
+    const setMode = m => {
+      mode = m;
+      dnaGroup.visible = m === 'dna';
+      chrGroup.visible = m === 'meiosis';
+      document.getElementById('modeDna').classList.toggle('active', m === 'dna');
+      document.getElementById('modeMeiosis').classList.toggle('active', m === 'meiosis');
+      document.getElementById('hudInfo').textContent = m === 'dna' ? 'ADN mạch kép · Kéo xoay' : 'Tứ tử NST tương đồng · Kéo xoay';
+    };
+    document.getElementById('modeDna').onclick = () => setMode('dna');
+    document.getElementById('modeMeiosis').onclick = () => setMode('meiosis');
+    document.getElementById('toggleSpin').onclick = e => {
+      spin = !spin;
+      e.target.textContent = `Tự xoay: ${spin ? 'Bật' : 'Tắt'}`;
+      e.target.classList.toggle('active', spin);
+    };
+
+    (function loop() {
+      requestAnimationFrame(loop);
+      const active = mode === 'dna' ? dnaGroup : chrGroup;
+      if (spin && !dragging) active.rotation.y += 0.006;
+      renderer.render(scene, camera);
+    })();
+
+    // Pedigree Renderer
+    const pedPresets = {
+      ar: {
+        parents: [false, false], // P1 male normal, P2 female normal
+        children: [{ m: true, aff: true }, { m: false, aff: false }, { m: true, aff: false }],
+        note: '<b>Quy luật:</b> Bố mẹ bình thường sinh con trai bệnh ⇒ gen lặn. Với mẫu này, cả 2 bố mẹ đều là <b>Aa</b>. Xác suất sinh con đầu lòng mắc bệnh (aa) = <b>1/4 (25%)</b>; xác suất con trai mang alen lặn (Aa trong nhóm con trai bình thường) = <b>2/3</b>.'
+      },
+      ad: {
+        parents: [true, true],
+        children: [{ m: false, aff: false }, { m: true, aff: true }, { m: false, aff: true }],
+        note: '<b>Quy luật:</b> Bố mẹ bệnh sinh con bình thường ⇒ gen trội. Bố mẹ đều là <b>Aa</b>. Xác suất sinh con đầu lòng mắc bệnh (A-) = <b>3/4 (75%)</b>.'
+      },
+      xr: {
+        parents: [false, false],
+        children: [{ m: true, aff: true }, { m: false, aff: false }, { m: true, aff: false }],
+        note: '<b>Quy luật:</b> Nếu lặn liên kết X, bố là <b>X<sup>A</sup>Y</b>, mẹ là <b>X<sup>A</sup>X<sup>a</sup></b>. Con trai sinh ra có <b>1/2 (50%)</b> mắc bệnh (X<sup>a</sup>Y); con gái bình thường có <b>1/2</b> mang gen (X<sup>A</sup>X<sup>a</sup>).'
       }
-      saveStats(isCorrect);
+    };
+    const pedSvg = document.getElementById('pedSvg');
+    const pedAnalysis = document.getElementById('pedAnalysis');
+    function renderPedigree() {
+      const key = document.getElementById('pedPreset').value;
+      const p = pedPresets[key];
+      const drawNode = (cx, cy, male, aff) => male
+        ? `<rect x="${cx-18}" y="${cy-18}" width="36" height="36" rx="4" fill="${aff?'#ef4444':'#0c1f1d'}" stroke="#2dd4bf" stroke-width="2.5"/>`
+        : `<circle cx="${cx}" cy="${cy}" r="19" fill="${aff?'#ef4444':'#0c1f1d'}" stroke="#2dd4bf" stroke-width="2.5"/>`;
 
-      const exp = document.getElementById('qExplain');
-      exp.innerHTML = `<b>${isCorrect ? 'Chính xác!' : 'Chưa chính xác!'}</b> ${q.explain}`;
-      exp.style.display = 'block';
+      let svg = `
+        <line x1="238" y1="80" x2="382" y2="80" stroke="#98bdb5" stroke-width="2"/>
+        <line x1="310" y1="80" x2="310" y2="145" stroke="#98bdb5" stroke-width="2"/>
+        <line x1="160" y1="145" x2="460" y2="145" stroke="#98bdb5" stroke-width="2"/>
+        ${drawNode(220, 80, true, p.parents[0])}
+        ${drawNode(400, 80, false, p.parents[1])}
+        <text x="50" y="85" fill="#98bdb5" font-size="13">Thế hệ I</text>
+        <text x="50" y="210" fill="#98bdb5" font-size="13">Thế hệ II</text>
+      `;
+      p.children.forEach((c, i) => {
+        const x = 160 + i * 150;
+        svg += `<line x1="${x}" y1="145" x2="${x}" y2="185" stroke="#98bdb5" stroke-width="2"/>`;
+        svg += drawNode(x, 205, c.m, c.aff);
+      });
+      pedSvg.innerHTML = svg;
+      pedAnalysis.innerHTML = p.note;
     }
+    document.getElementById('pedPreset').onchange = renderPedigree;
+    document.getElementById('pedQuestion').onchange = renderPedigree;
+    renderPedigree();
 
-    function nextQuestion() {
-      if (currentIndex < currentQuestions.length - 1) {
-        currentIndex++;
-        renderQuestion();
-      } else {
-        alert('Bạn đã hoàn thành bộ câu hỏi này! Hệ thống sẽ quay lại câu đầu.');
-        currentIndex = 0;
-        renderQuestion();
-      }
-    }
+    // Calculators
+    const runDna = () => {
+      const N = +document.getElementById('nInput').value;
+      const A = +document.getElementById('aInput').value;
+      const out = document.getElementById('dnaOut');
+      if (!N || N % 2 || A <= 0 || A >= N / 2) { out.textContent = 'Nhập N chẵn và 0 < A < N/2.'; return; }
+      const G = N / 2 - A;
+      out.innerHTML = `L = <b>${(N/2*3.4).toFixed(1)} Å</b> · H = <b>${2*A+3*G}</b> · rN = <b>${N/2}</b> · aa tối đa (1 chuỗi) = <b>${Math.max(0, Math.floor(N/6-2))}</b>`;
+    };
+    const runPop = () => {
+      const d = +document.getElementById('dInput').value, h = +document.getElementById('hInput').value, r = +document.getElementById('rInput').value;
+      const n = Math.max(1, +document.getElementById('nGenInput').value || 1);
+      const out = document.getElementById('popOut');
+      if (Math.abs(d + h + r - 1) > 0.02) { out.textContent = 'Tổng d + h + r phải xấp xỉ 1.'; return; }
+      const p = d + h / 2, hn = h * Math.pow(0.5, n);
+      out.innerHTML = `p(A)=<b>${p.toFixed(3)}</b>, q(a)=<b>${(1-p).toFixed(3)}</b> · Sau ${n} thế hệ tự thụ: Aa=<b>${hn.toFixed(3)}</b>, AA=<b>${(d+(h-hn)/2).toFixed(3)}</b>, aa=<b>${(r+(h-hn)/2).toFixed(3)}</b>`;
+    };
+    document.getElementById('calcDnaBtn').onclick = runDna;
+    document.getElementById('calcPopBtn').onclick = runPop;
+    runDna(); runPop();
 
-    updateStatsUI();
+    // Quiz
+    const bank = [
+      { t: 'mol', label: 'Di truyền phân tử', q: 'Vùng mã hóa của Operon Lac ở vi khuẩn E. coli gồm các gen cấu trúc theo thứ tự:', opts: ['Z - Y - A', 'A - Y - Z', 'R - Z - Y', 'P - O - Z'], ans: 0, ex: 'Trình tự đúng là lacZ, lacY, lacA.' },
+      { t: 'ped', label: 'Phả hệ & Di truyền người', q: 'Cặp vợ chồng bình thường sinh con trai mắc bệnh bạch tạng (lặn trên NST thường). Xác suất họ sinh con gái bình thường là:', opts: ['3/8', '1/4', '1/2', '3/4'], ans: 0, ex: 'P: Aa × Aa ⇒ bình thường 3/4; con gái 1/2 ⇒ 3/4 × 1/2 = 3/8.' },
+      { t: 'pop', label: 'Quần thể & Tiến hóa', q: 'Nhân tố tiến hóa nào có thể làm thay đổi tần số alen đột ngột do thiên tai?', opts: ['Các yếu tố ngẫu nhiên', 'Giao phối không ngẫu nhiên', 'Thường biến', 'Cách li địa lí'], ans: 0, ex: 'Hiệu ứng thắt cổ chai thuộc các yếu tố ngẫu nhiên.' },
+      { t: 'eco', label: 'Sinh thái học', q: 'Trong chuỗi thức ăn: Thực vật → Sâu → Ếch → Rắn, hiệu suất sinh thái giữa ếch và sâu là 10%. Nếu sâu có 1000 kcal, ếch tích lũy được:', opts: ['100 kcal', '10 kcal', '500 kcal', '1000 kcal'], ans: 0, ex: '1000 × 10% = 100 kcal.' }
+    ];
+    let stats = JSON.parse(localStorage.getItem('bm3d_pro_stats') || '{"done":0,"right":0}');
+    let list = [...bank], idx = 0, locked = false;
+    const renderStats = () => {
+      document.getElementById('kDone').textContent = stats.done;
+      document.getElementById('kRight').textContent = stats.right;
+      document.getElementById('kRate').textContent = stats.done ? Math.round(stats.right/stats.done*100)+'%' : '0%';
+    };
+    const renderQ = () => {
+      locked = false;
+      const item = list[idx % list.length];
+      document.getElementById('qTag').textContent = `${item.label} · ${idx % list.length + 1}/${list.length}`;
+      document.getElementById('qTitle').textContent = item.q;
+      const exp = document.getElementById('qExplain'); exp.style.display = 'none';
+      const box = document.getElementById('qOpts'); box.innerHTML = '';
+      item.opts.forEach((o, i) => {
+        const b = document.createElement('button'); b.className = 'opt';
+        b.textContent = `${String.fromCharCode(65+i)}. ${o}`;
+        b.onclick = () => {
+          if (locked) return; locked = true; stats.done++;
+          const ok = i === item.ans; if (ok) stats.right++;
+          localStorage.setItem('bm3d_pro_stats', JSON.stringify(stats)); renderStats();
+          box.querySelectorAll('.opt').forEach((el, k) => { el.disabled = true; if (k===item.ans) el.classList.add('ok'); else if (k===i) el.classList.add('bad'); });
+          exp.style.display = 'block'; exp.innerHTML = `<b>${ok?'Đúng':'Sai'}:</b> ${item.ex}`;
+        };
+        box.appendChild(b);
+      });
+    };
+    document.getElementById('qTopic').onchange = e => { list = e.target.value==='all'?[...bank]:bank.filter(x=>x.t===e.target.value); idx=0; renderQ(); };
+    document.getElementById('nextQ').onclick = () => { idx++; renderQ(); };
+    document.getElementById('resetStats').onclick = () => { stats={done:0,right:0}; localStorage.setItem('bm3d_pro_stats', JSON.stringify(stats)); renderStats(); };
+    renderStats(); renderQ();
   </script>
 </body>
 </html>

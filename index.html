@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioMaster Pro - Luyện Thi Đại Học Môn Sinh Học</title>
+  <style>
+    :root {
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --text: #064e3b;
+      --muted: #4b5563;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --accent: #0d9488;
+      --border: #d1fae5;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #022c22;
+      --surface: #064e3b;
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --accent: #2dd4bf;
+      --border: #065f46;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .theme-btn {
+      background: var(--border);
+      border: none;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .formula-box {
+      background: var(--bg);
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin: 8px 0;
+      font-family: Consolas, monospace;
+      font-size: 0.95rem;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .timer {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--danger);
+      background: var(--surface);
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--border);
+    }
+
+    .option-btn.correct {
+      background: #10b981;
+      color: #fff;
+      border-color: #059669;
+    }
+
+    .option-btn.wrong {
+      background: #ef4444;
+      color: #fff;
+      border-color: #dc2626;
+    }
+
+    .explanation {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border-left: 4px solid var(--accent);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--border);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🧬 BioMaster Pro</div>
+    <nav>
+      <button class="nav-btn active" onclick="showTab('dashboard', this)">Tổng quan</button>
+      <button class="nav-btn" onclick="showTab('theory', this)">Chuyên đề & Công thức</button>
+      <button class="nav-btn" onclick="showTab('calc', this)">Máy tính Sinh học</button>
+      <button class="nav-btn" onclick="showTab('quiz', this)">Luyện đề</button>
+    </nav>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">🌙 Tối</button>
+  </header>
+
+  <main>
+    <section id="dashboard" class="section active">
+      <h2>Tổng quan ôn tập</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="stat-label">Tổng câu đã làm</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Số câu trả lời đúng</div>
+          <div class="stat-value" id="statCorrect">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Tỷ lệ chính xác</div>
+          <div class="stat-value" id="statAccuracy">0%</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Lộ trình trọng tâm khối B00</h3>
+        <p style="color: var(--muted); line-height: 1.6; margin-top: 8px;">
+          1. <b>Cơ chế di truyền & biến dị:</b> Nắm chắc cấu trúc ADN, nhân đôi, phiên mã, dịch mã, đột biến gen & NST.<br>
+          2. <b>Quy luật di truyền:</b> Phân li độc lập, tương tác gen, liên kết & hoán vị gen, di truyền liên kết giới tính.<br>
+          3. <b>Di truyền học quần thể:</b> Cân bằng Hardy-Weinberg, cấu trúc quần thể tự thụ phấn và ngẫu phối.<br>
+          4. <b>Tiến hóa & Sinh thái học:</b> Các nhân tố tiến hóa, chuỗi/lưới thức ăn, hiệu suất sinh thái.
+        </p>
+        <div style="margin-top: 16px;">
+          <button class="btn" onclick="resetProgress()">Đặt lại tiến độ</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="theory" class="section">
+      <h2>Chuyên đề lý thuyết & Công thức giải nhanh</h2>
+      <div class="grid">
+        <div class="card">
+          <span class="badge">Chuyên đề 1</span>
+          <h3>Cơ chế di truyền phân tử</h3>
+          <div class="formula-box">L = (N / 2) × 3,4 (Å)</div>
+          <div class="formula-box">N = 2A + 2G = 2T + 2X</div>
+          <div class="formula-box">H = 2A + 3G (liên kết hiđrô)</div>
+          <div class="formula-box">Số nu môi trường cung cấp qua k lần nhân đôi: N<sub>mt</sub> = N × (2<sup>k</sup> - 1)</div>
+        </div>
+        <div class="card">
+          <span class="badge">Chuyên đề 2</span>
+          <h3>Quy luật di truyền</h3>
+          <div class="formula-box">Liên kết gen & Hoán vị gen (tần số f):<br>Giao tử liên kết = (1 - f)/2<br>Giao tử hoán vị = f/2</div>
+          <div class="formula-box">Tương tác bổ sung: 9:7, 9:6:1, 9:3:3:1</div>
+          <div class="formula-box">Số kiểu gen tối đa (n gen trên 1 cặp NST):<br>M × (M + 1) / 2</div>
+        </div>
+        <div class="card">
+          <span class="badge">Chuyên đề 3</span>
+          <h3>Di truyền học quần thể</h3>
+          <div class="formula-box">Hardy-Weinberg: p²AA + 2pqAa + q²aa = 1</div>
+          <div class="formula-box">p(A) = d + h/2 &nbsp;|&nbsp; q(a) = r + h/2</div>
+          <div class="formula-box">Tự thụ phấn qua n thế hệ:<br>Aa = h × (1/2)<sup>n</sup></div>
+        </div>
+        <div class="card">
+          <span class="badge">Chuyên đề 4</span>
+          <h3>Sinh thái & Tiến hóa</h3>
+          <div class="formula-box">Hiệu suất sinh thái:<br>H = (E<sub>n+1</sub> / E<sub>n</sub>) × 100%</div>
+          <div class="formula-box">Nhân tố làm thay đổi tần số alen: Đột biến, Di-nhập gen, CLTN, Các yếu tố ngẫu nhiên.</div>
+          <div class="formula-box">Nhân tố KHÔNG làm thay đổi tần số alen: Giao phối không ngẫu nhiên.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calc" class="section">
+      <h2>Máy tính Sinh học tương tác</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Tính thông số ADN</h3>
+          <div class="input-group">
+            <label for="dnaN">Tổng số nuclêôtit (N):</label>
+            <input type="number" id="dnaN" placeholder="VD: 3000" />
+          </div>
+          <div class="input-group">
+            <label for="dnaA">Số nuclêôtit loại A (hoặc T):</label>
+            <input type="number" id="dnaA" placeholder="VD: 600" />
+          </div>
+          <button class="btn" onclick="calcDNA()">Tính toán</button>
+          <div class="result-box" id="dnaResult">Nhập N và A rồi bấm Tính toán.</div>
+        </div>
+        <div class="card">
+          <h3>Kiểm tra cân bằng Hardy-Weinberg</h3>
+          <div class="input-group">
+            <label for="hwD">Tỷ lệ kiểu gen AA (d):</label>
+            <input type="number" step="0.01" id="hwD" placeholder="VD: 0.36" />
+          </div>
+          <div class="input-group">
+            <label for="hwH">Tỷ lệ kiểu gen Aa (h):</label>
+            <input type="number" step="0.01" id="hwH" placeholder="VD: 0.48" />
+          </div>
+          <div class="input-group">
+            <label for="hwR">Tỷ lệ kiểu gen aa (r):</label>
+            <input type="number" step="0.01" id="hwR" placeholder="VD: 0.16" />
+          </div>
+          <button class="btn" onclick="calcHW()">Kiểm tra</button>
+          <div class="result-box" id="hwResult">Nhập d, h, r (tổng = 1) để kiểm tra.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz" class="section">
+      <div class="quiz-header">
+        <h2>Phòng luyện đề trắc nghiệm</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <select id="topicFilter" onchange="startQuiz()" style="padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text);">
+            <option value="all">Tất cả chuyên đề</option>
+            <option value="phan_tu">Di truyền phân tử</option>
+            <option value="quy_luat">Quy luật di truyền</option>
+            <option value="quan_the">Di truyền quần thể</option>
+            <option value="sinh_thai">Tiến hóa & Sinh thái</option>
+          </select>
+          <div class="timer" id="quizTimer">15:00</div>
+        </div>
+      </div>
+      <div class="card" id="quizCard">
+        <div class="badge" id="qBadge">Chuyên đề</div>
+        <h3 id="qText">Câu hỏi...</h3>
+        <div id="qOptions"></div>
+        <div id="qExplain" class="explanation" style="display:none;"></div>
+        <div style="margin-top: 16px; display:flex; justify-content:space-between;">
+          <button class="btn btn-secondary" onclick="startQuiz()">Làm lại đề</button>
+          <button class="btn" onclick="nextQuestion()" id="nextBtn">Câu tiếp theo →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById('themeBtn');
+      if (body.getAttribute('data-theme') === 'dark') {
+        body.removeAttribute('data-theme');
+        btn.textContent = '🌙 Tối';
+      } else {
+        body.setAttribute('data-theme', 'dark');
+        btn.textContent = '☀️ Sáng';
+      }
+    }
+
+    function showTab(tabId, el) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (el) el.classList.add('active');
+      if (tabId === 'quiz' && !quizInitialized) startQuiz();
+    }
+
+    let stats = JSON.parse(localStorage.getItem('bioStats')) || { total: 0, correct: 0 };
+
+    function updateStatsUI() {
+      document.getElementById('statTotal').textContent = stats.total;
+      document.getElementById('statCorrect').textContent = stats.correct;
+      const acc = stats.total ? Math.round((stats.correct / stats.total) * 100) : 0;
+      document.getElementById('statAccuracy').textContent = acc + '%';
+    }
+
+    function saveStats(isCorrect) {
+      stats.total++;
+      if (isCorrect) stats.correct++;
+      localStorage.setItem('bioStats', JSON.stringify(stats));
+      updateStatsUI();
+    }
+
+    function resetProgress() {
+      stats = { total: 0, correct: 0 };
+      localStorage.setItem('bioStats', JSON.stringify(stats));
+      updateStatsUI();
+    }
+
+    function calcDNA() {
+      const N = Number(document.getElementById('dnaN').value);
+      const A = Number(document.getElementById('dnaA').value);
+      const res = document.getElementById('dnaResult');
+      if (!N || !A || A >= N / 2 || N % 2 !== 0) {
+        res.innerHTML = '<span style="color:var(--danger)">Vui lòng nhập N chẵn và 0 < A < N/2.</span>';
+        return;
+      }
+      const G = (N / 2) - A;
+      const L = (N / 2) * 3.4;
+      const H = 2 * A + 3 * G;
+      const M = N * 300;
+      res.innerHTML = `
+        <b>Chiều dài (L):</b> ${L.toLocaleString()} Å<br>
+        <b>Khối lượng (M):</b> ${M.toLocaleString()} đvC<br>
+        <b>Số nu từng loại:</b> A = T = ${A} | G = X = ${G}<br>
+        <b>Số liên kết hiđrô (H):</b> ${H.toLocaleString()}
+      `;
+    }
+
+    function calcHW() {
+      const d = Number(document.getElementById('hwD').value);
+      const h = Number(document.getElementById('hwH').value);
+      const r = Number(document.getElementById('hwR').value);
+      const res = document.getElementById('hwResult');
+      if (Math.abs((d + h + r) - 1) > 0.01) {
+        res.innerHTML = '<span style="color:var(--danger)">Tổng tỷ lệ d + h + r phải bằng 1.</span>';
+        return;
+      }
+      const p = d + h / 2;
+      const q = r + h / 2;
+      const isEq = Math.abs(Math.sqrt(d * r) - h / 2) < 0.005;
+      res.innerHTML = `
+        <b>Tần số alen:</b> p(A) = ${p.toFixed(3)} | q(a) = ${q.toFixed(3)}<br>
+        <b>Trạng thái:</b> ${isEq
+          ? '<span style="color:var(--primary);font-weight:bold;">Quần thể ĐANG cân bằng di truyền (Hardy-Weinberg).</span>'
+          : '<span style="color:var(--warning);font-weight:bold;">Quần thể CHƯA cân bằng di truyền.</span>'}<br>
+        <b>Cấu trúc khi cân bằng:</b> ${(p * p).toFixed(3)}AA : ${(2 * p * q).toFixed(3)}Aa : ${(q * q).toFixed(3)}aa
+      `;
+    }
+
+    const questionBank = [
+      {
+        topic: 'phan_tu',
+        topicName: 'Di truyền phân tử',
+        q: 'Một gen có chiều dài 5100 Å và có 3900 liên kết hiđrô. Số nuclêôtit loại G của gen là bao nhiêu?',
+        options: ['600', '900', '1200', '1500'],
+        answer: 1,
+        explain: 'Ta có N = (2 × 5100) / 3.4 = 3000. Lại có H = N + G ⇒ G = 3900 - 3000 = 900.'
+      },
+      {
+        topic: 'phan_tu',
+        topicName: 'Di truyền phân tử',
+        q: 'Trong quá trình nhân đôi ADN, enzim nào làm nhiệm vụ tổng hợp mạch mới theo chiều 5\' → 3\'?',
+        options: ['Enzim ARN pôlimeraza', 'Enzim ADN pôlimeraza', 'Enzim ligaza', 'Enzim restrictaza'],
+        answer: 1,
+        explain: 'ADN pôlimeraza trượt trên mạch khuôn theo chiều 3\' → 5\' và tổng hợp mạch mới theo chiều 5\' → 3\'.'
+      },
+      {
+        topic: 'quy_luat',
+        topicName: 'Quy luật di truyền',
+        q: 'Cơ thể có kiểu gen AB/ab giảm phân xảy ra hoán vị gen với tần số f = 20%. Tỷ lệ giao tử Ab là:',
+        options: ['40%', '20%', '10%', '30%'],
+        answer: 2,
+        explain: 'Ab là giao tử hoán vị nên có tỷ lệ = f / 2 = 20% / 2 = 10%.'
+      },
+      {
+        topic: 'quy_luat',
+        topicName: 'Quy luật di truyền',
+        q: 'Phép lai AaBb × AaBb (phân li độc lập, trội hoàn toàn) cho đời con có bao nhiêu loại kiểu gen?',
+        options: ['4', '6', '9', '16'],
+        answer: 2,
+        explain: 'Số kiểu gen = 3 × 3 = 9 loại kiểu gen.'
+      },
+      {
+        topic: 'quan_the',
+        topicName: 'Di truyền quần thể',
+        q: 'Một quần thể cân bằng di truyền có 16% cá thể mang kiểu gen aa. Tỷ lệ cá thể mang kiểu hình trội trong quần thể là:',
+        options: ['84%', '48%', '36%', '64%'],
+        answer: 0,
+        explain: 'Quần thể chỉ có kiểu hình trội và lặn ⇒ Tỷ lệ kiểu hình trội = 100% - 16% = 84%.'
+      },
+      {
+        topic: 'quan_the',
+        topicName: 'Di truyền quần thể',
+        q: 'Nhân tố tiến hóa nào sau đây KHÔNG làm thay đổi tần số alen của quần thể?',
+        options: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối không ngẫu nhiên', 'Các yếu tố ngẫu nhiên'],
+        answer: 2,
+        explain: 'Giao phối không ngẫu nhiên chỉ làm thay đổi thành phần kiểu gen (tăng đồng hợp, giảm dị hợp), không làm thay đổi tần số alen.'
+      },
+      {
+        topic: 'sinh_thai',
+        topicName: 'Tiến hóa & Sinh thái',
+        q: 'Hiệu suất sinh thái là tỷ lệ phần trăm chuyển hóa năng lượng giữa:',
+        options: [
+          'Hai bậc dinh dưỡng kế tiếp',
+          'Sinh vật sản xuất và mặt trời',
+          'Sinh vật tiêu thụ bậc 1 và sinh vật phân giải',
+          'Toàn bộ sinh vật trong quần xã'
+        ],
+        answer: 0,
+        explain: 'Hiệu suất sinh thái được tính bằng (E của bậc n+1 / E của bậc n) × 100%.'
+      },
+      {
+        topic: 'sinh_thai',
+        topicName: 'Tiến hóa & Sinh thái',
+        q: 'Trong chuỗi thức ăn: Cỏ → Sâu ăn lá → Chim sâu → Rắn → Đại bàng, sinh vật tiêu thụ bậc 2 là:',
+        options: ['Sâu ăn lá', 'Chim sâu', 'Rắn', 'Đại bàng'],
+        answer: 1,
+        explain: 'Cỏ là sinh vật sản xuất, sâu là tiêu thụ bậc 1, chim sâu là tiêu thụ bậc 2.'
+      }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let answered = false;
+    let quizInitialized = false;
+    let timerInterval = null;
+    let timeLeft = 900;
+
+    function startQuiz() {
+      quizInitialized = true;
+      const filter = document.getElementById('topicFilter').value;
+      currentQuestions = filter === 'all'
+        ? [...questionBank]
+        : questionBank.filter(item => item.topic === filter);
+      currentIndex = 0;
+      timeLeft = 900;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+          const s = String(timeLeft % 60).padStart(2, '0');
+          document.getElementById('quizTimer').textContent = `${m}:${s}`;
+        }
+      }, 1000);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = currentQuestions[currentIndex];
+      document.getElementById('qBadge').textContent = `${q.topicName} (${currentIndex + 1}/${currentQuestions.length})`;
+      document.getElementById('qText').textContent = q.q;
+      const optBox = document.getElementById('qOptions');
+      optBox.innerHTML = '';
+      document.getElementById('qExplain').style.display = 'none';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optBox.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(idx, btn) {
+      if (answered) return;
+      answered = true;
+      const q = currentQuestions[currentIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+      buttons.forEach(b => b.disabled = true);
+
+      const isCorrect = idx === q.answer;
+      if (isCorrect) {
+        btn.classList.add('correct');
+      } else {
+        btn.classList.add('wrong');
+        buttons[q.answer].classList.add('correct');
+      }
+      saveStats(isCorrect);
+
+      const exp = document.getElementById('qExplain');
+      exp.innerHTML = `<b>${isCorrect ? 'Chính xác!' : 'Chưa chính xác!'}</b> ${q.explain}`;
+      exp.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        alert('Bạn đã hoàn thành bộ câu hỏi này! Hệ thống sẽ quay lại câu đầu.');
+        currentIndex = 0;
+        renderQuestion();
+      }
+    }
+
+    updateStatsUI();
+  </script>
+</body>
+</html>

@@ -3,532 +3,730 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BioMaster 3D Pro — Ôn Thi Đại Học Sinh Học 12</title>
+  <title>Study With Me v3 — Pomodoro & Chill</title>
   <style>
     :root {
-      --bg: #061211;
-      --panel: #0c1f1d;
-      --panel-2: #122c29;
-      --text: #e9f8f4;
-      --muted: #98bdb5;
-      --primary: #14b8a6;
-      --primary-2: #2dd4bf;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --bad: #ef4444;
-      --warn: #f59e0b;
-      --border: rgba(45, 212, 191, 0.18);
+      --bg: #0e1419;
+      --bg-grad: radial-gradient(circle at 18% 12%, #1b2f38 0%, #0e1419 62%);
+      --card: rgba(20, 29, 36, 0.8);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef3f7;
+      --muted: #9aa9b4;
+      --accent: #7dd3fc;
+      --accent-2: #a7f3d0;
+      --danger: #fca5a5;
+      --ring: #7dd3fc;
+      --fx: rgba(167, 243, 208, 0.35);
     }
+
+    body[data-theme="matcha"] {
+      --bg: #0c1713;
+      --bg-grad: radial-gradient(circle at 20% 10%, #1c3a2e 0%, #0c1713 64%);
+      --card: rgba(17, 33, 27, 0.82);
+      --accent: #6ee7b7;
+      --accent-2: #bef264;
+      --ring: #6ee7b7;
+      --fx: rgba(190, 242, 100, 0.35);
+    }
+
+    body[data-theme="cafe"] {
+      --bg: #17110d;
+      --bg-grad: radial-gradient(circle at 20% 12%, #3a261b 0%, #17110d 64%);
+      --card: rgba(34, 24, 19, 0.84);
+      --accent: #fdba74;
+      --accent-2: #fde68a;
+      --ring: #fdba74;
+      --fx: rgba(253, 230, 138, 0.3);
+    }
+
+    body[data-theme="ocean"] {
+      --bg: #08131d;
+      --bg-grad: radial-gradient(circle at 22% 10%, #123652 0%, #08131d 65%);
+      --card: rgba(12, 26, 40, 0.82);
+      --accent: #38bdf8;
+      --accent-2: #67e8f9;
+      --ring: #38bdf8;
+      --fx: rgba(103, 232, 249, 0.35);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Inter, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at 12% 0%, #103530 0%, var(--bg) 58%);
+      background: var(--bg-grad);
       color: var(--text);
       min-height: 100vh;
+      padding: 22px 16px 52px;
+      display: flex;
+      justify-content: center;
+      transition: background 0.45s ease;
+      overflow-x: hidden;
     }
-    header {
-      position: sticky; top: 0; z-index: 50;
-      backdrop-filter: blur(12px);
-      background: rgba(6, 18, 17, 0.88);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex; flex-wrap: wrap; gap: 12px;
-      align-items: center; justify-content: space-between;
-    }
-    .brand { font-weight: 800; font-size: 1.15rem; color: var(--primary-2); }
-    .brand span { color: var(--muted); font-weight: 600; font-size: 0.88rem; margin-left: 6px; }
-    nav { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tab-btn {
-      background: transparent; color: var(--muted);
-      border: 1px solid transparent; padding: 8px 12px;
-      border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
-    }
-    .tab-btn:hover { color: var(--text); background: var(--panel); }
-    .tab-btn.active { color: #041412; background: linear-gradient(135deg, var(--primary-2), var(--accent)); }
 
-    main { max-width: 1260px; margin: 22px auto; padding: 0 16px 56px; }
-    .view { display: none; }
-    .view.active { display: block; animation: up 0.22s ease; }
-    @keyframes up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.75;
+    }
 
-    .grid-2 { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1140px;
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    body.zen .app {
+      grid-template-columns: minmax(320px, 680px);
+      justify-content: center;
+    }
+    body.zen .side-col,
+    body.zen .yt-card,
+    body.zen .extra-controls { display: none; }
+
+    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
+
+    .stack { display: grid; gap: 20px; }
 
     .card {
-      background: linear-gradient(180deg, rgba(18, 44, 41, 0.92), rgba(12, 31, 29, 0.96));
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
     }
-    h2 { font-size: 1.22rem; margin-bottom: 12px; color: var(--primary-2); }
-    h3 { font-size: 1rem; margin-bottom: 8px; }
-    p, li { color: var(--muted); line-height: 1.62; font-size: 0.93rem; }
-    ul { padding-left: 18px; }
 
-    .tag {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700;
-      background: rgba(45, 212, 191, 0.14); color: var(--primary-2); margin-bottom: 8px;
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
     }
-    .formula {
-      margin-top: 8px; padding: 9px 12px; border-radius: 10px;
-      background: #051110; border-left: 3px solid var(--primary-2);
-      font-family: ui-monospace, Consolas, monospace; font-size: 0.86rem; color: #d8f8f1;
-    }
-    .trap { color: #fcd34d; font-size: 0.86rem; margin-top: 8px; }
+    .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-    /* 3D Lab */
-    #sceneWrap {
-      position: relative; width: 100%; height: 450px;
-      border-radius: 14px; overflow: hidden;
-      border: 1px solid var(--border); background: #040d0c;
+    .chip, .theme-dot {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .hud {
-      position: absolute; left: 12px; right: 12px; bottom: 12px;
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between;
-      pointer-events: none;
-    }
-    .hud-group { display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; }
-    .chip {
-      background: rgba(6, 18, 17, 0.85); border: 1px solid var(--border);
-      color: var(--text); padding: 6px 10px; border-radius: 999px;
-      font-size: 0.8rem; cursor: pointer;
-    }
-    .chip.active { border-color: var(--primary-2); color: var(--primary-2); }
+    .chip:hover, .chip.active { color: var(--text); border-color: var(--accent); background: rgba(255,255,255,0.1); }
 
-    /* Pedigree */
-    .pedigree-svg {
-      width: 100%; max-height: 360px;
-      background: #051110; border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px;
+    .theme-row { display: flex; gap: 6px; align-items: center; }
+    .theme-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
+    .theme-dot.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .mode-btn {
+      flex: 1; min-width: 90px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 10px; border-radius: 12px;
+      cursor: pointer; font-size: 0.86rem; font-weight: 600;
     }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
-    input, select {
-      width: 100%; padding: 9px 11px; border-radius: 10px;
-      border: 1px solid var(--border); background: #051110; color: var(--text);
+    .mode-btn.active { background: rgba(255, 255, 255, 0.1); border-color: var(--accent); color: var(--accent); }
+
+    .ring-wrap {
+      position: relative; width: 240px; height: 240px;
+      margin: 6px auto 14px; display: grid; place-items: center;
     }
+    .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(255,255,255,0.08); stroke-width: 8; }
+    .ring-fg {
+      fill: none; stroke: var(--ring); stroke-width: 8; stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear;
+    }
+    .ring-center { position: absolute; text-align: center; }
+    .time { font-size: 3.1rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .status-text { margin-top: 6px; color: var(--muted); font-size: 0.83rem; max-width: 170px; }
+
+    .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
     .btn {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #041312; border: none; padding: 9px 14px; border-radius: 10px;
-      font-weight: 700; cursor: pointer; font-size: 0.9rem;
+      border: none; border-radius: 12px; padding: 10px 20px;
+      font-size: 0.92rem; font-weight: 700; cursor: pointer;
     }
-    .btn.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-    .out {
-      margin-top: 10px; padding: 12px; border-radius: 10px;
-      background: #051110; border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.62;
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #0b141a; }
+    .btn-ghost { background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text); }
+
+    .progress-wrap { margin-top: 14px; }
+    .progress-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.3s ease; }
+
+    .extra-controls {
+      margin-top: 16px; padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: space-between; align-items: center;
+      font-size: 0.82rem; color: var(--muted);
+    }
+    .custom-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .custom-row input, .custom-row select {
+      padding: 5px 8px; border-radius: 8px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.28); color: var(--text);
+    }
+    .custom-row input { width: 58px; text-align: center; }
+
+    h3 { font-size: 0.98rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .yt-wrap { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #000; aspect-ratio: 16 / 9; }
+    .yt-wrap iframe { width: 100%; height: 100%; border: 0; }
+    .yt-input, .todo-input { display: flex; gap: 8px; margin-top: 10px; }
+    .yt-input input, .todo-input input, .note-area {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(0,0,0,0.28); color: var(--text); font-size: 0.88rem;
     }
 
-    /* Quiz */
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-    .kpi-num { font-size: 1.55rem; font-weight: 800; color: var(--primary-2); }
-    .opt {
-      width: 100%; text-align: left; padding: 11px 14px; margin-top: 8px;
-      border-radius: 11px; border: 1px solid var(--border);
-      background: #071615; color: var(--text); cursor: pointer; font-size: 0.93rem;
+    .mixer { display: grid; gap: 11px; }
+    .sound-item { display: grid; grid-template-columns: 108px 1fr 42px; align-items: center; gap: 10px; font-size: 0.86rem; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .todo-list { list-style: none; display: grid; gap: 8px; max-height: 210px; overflow-y: auto; margin-top: 10px; }
+    .todo-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 11px; border-radius: 11px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.88rem;
     }
-    .opt:hover:not(:disabled) { border-color: var(--primary-2); }
-    .opt.ok { background: rgba(34, 197, 94, 0.2); border-color: var(--ok); }
-    .opt.bad { background: rgba(239, 68, 68, 0.2); border-color: var(--bad); }
-    .pill-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .todo-item.done span { text-decoration: line-through; color: var(--muted); opacity: 0.65; }
+    .todo-item span { flex: 1; cursor: pointer; }
+    .del-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.05rem; }
+
+    .note-area { min-height: 88px; resize: vertical; font-family: inherit; line-height: 1.5; }
+    .chart-wrap { width: 100%; height: 112px; margin-top: 6px; }
+    .hint { margin-top: 12px; font-size: 0.78rem; color: var(--muted); text-align: center; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="brand">BioMaster 3D Pro <span>Sinh học 12 · Luyện thi</span></div>
-    <nav>
-      <button class="tab-btn active" data-tab="lab3d">Mô phỏng 3D</button>
-      <button class="tab-btn" data-tab="sgk">Tổng hợp SGK 12</button>
-      <button class="tab-btn" data-tab="pedigree">Bài tập phả hệ</button>
-      <button class="tab-btn" data-tab="calc">Máy tính di truyền</button>
-      <button class="tab-btn" data-tab="quiz">Luyện đề</button>
-    </nav>
-  </header>
+<body data-theme="night">
+  <canvas id="fxCanvas"></canvas>
 
-  <main>
-    <!-- 1. 3D LAB -->
-    <section id="lab3d" class="view active">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Mô phỏng 3D tương tác</h2>
-          <div id="sceneWrap">
-            <div class="hud">
-              <div class="hud-group">
-                <button class="chip active" id="modeDna">Chuỗi xoắn ADN</button>
-                <button class="chip" id="modeMeiosis">Cặp NST tương đồng (Giảm phân)</button>
-                <button class="chip" id="toggleSpin">Tự xoay: Bật</button>
-              </div>
-              <div class="hud-group">
-                <span class="chip" id="hudInfo">Kéo xoay · Cuộn zoom</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Ghi chú mô phỏng</h2>
-          <div class="tag">Trực quan hóa cơ chế</div>
-          <p><b>Chuỗi xoắn ADN:</b> Hai mạch ngược chiều 5'→3' / 3'→5', liên kết bổ sung A=T (2 lk H), G≡X (3 lk H).</p>
-          <p style="margin-top:8px;"><b>Cặp NST tương đồng:</b> Trực quan hóa sự tiếp hợp, trao đổi chéo (hoán vị gen) ở kì đầu I — nền tảng giải bài tập liên kết/hoán vị gen và phả hệ.</p>
-          <div class="formula">Số tổ hợp giao tử (không HVG): 2<sup>n</sup></div>
-          <div class="formula">Số hợp tử tối đa (giao phối): (2<sup>n</sup>)<sup>2</sup></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. SGK 12 SUMMARY -->
-    <section id="sgk" class="view">
-      <h2>Khung kiến thức trọng tâm Sinh học 12 (phục vụ luyện thi)</h2>
-      <div class="pill-filter" id="sgkFilter"></div>
-      <div class="grid-3" id="sgkGrid"></div>
-    </section>
-
-    <!-- 3. PEDIGREE LAB -->
-    <section id="pedigree" class="view">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Sơ đồ phả hệ tương tác</h2>
-          <div class="row">
-            <div>
-              <label>Chọn mẫu phả hệ</label>
-              <select id="pedPreset">
-                <option value="ar">Lặn trên NST thường (aa)</option>
-                <option value="ad">Trội trên NST thường (A-)</option>
-                <option value="xr">Lặn liên kết X (X<sup>a</sup>Y / X<sup>a</sup>X<sup>a</sup>)</option>
-              </select>
-            </div>
-            <div>
-              <label>Câu hỏi xác suất</label>
-              <select id="pedQuestion">
-                <option value="child1">Con đầu lòng mắc bệnh</option>
-                <option value="son_carrier">Con trai mang alen lặn (nếu lặn)</option>
-              </select>
-            </div>
-          </div>
-          <svg class="pedigree-svg" id="pedSvg" viewBox="0 0 640 320"></svg>
-        </div>
-
-        <div class="card">
-          <h2>Phân tích quy luật & tính xác suất</h2>
-          <div class="out" id="pedAnalysis"></div>
-          <h3 style="margin-top:14px;">Quy tắc giải nhanh phả hệ đi thi</h3>
-          <ul>
-            <li><b>Bố mẹ bình thường sinh con bệnh:</b> Bệnh do gen lặn chi phối.</li>
-            <li><b>Bố mẹ bệnh sinh con bình thường:</b> Bệnh do gen trội chi phối.</li>
-            <li><b>Mẹ bệnh, tất cả con trai bệnh (bố bình thường):</b> Nghi ngờ mạnh lặn trên X (hoặc di truyền tế bào chất nếu mọi đời con đều theo mẹ).</li>
-            <li><b>Tính xác suất:</b> Tách riêng từng cặp gen/tính trạng, xác định kiểu gen bố mẹ theo xác suất có điều kiện rồi nhân theo quy tắc nhân.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. CALCULATORS -->
-    <section id="calc" class="view">
-      <h2>Máy tính di truyền</h2>
-      <div class="grid-2">
-        <div class="card">
-          <h3>ADN · Phiên mã · Dịch mã</h3>
-          <div class="row">
-            <div><label>Tổng nu (N)</label><input id="nInput" type="number" value="3000" /></div>
-            <div><label>Số nu A</label><input id="aInput" type="number" value="600" /></div>
-          </div>
-          <button class="btn" id="calcDnaBtn">Tính</button>
-          <div class="out" id="dnaOut"></div>
-        </div>
-        <div class="card">
-          <h3>Quần thể · Tự thụ phấn · Hoán vị gen</h3>
-          <div class="row">
-            <div><label>AA (d)</label><input id="dInput" type="number" step="0.01" value="0.36" /></div>
-            <div><label>Aa (h)</label><input id="hInput" type="number" step="0.01" value="0.48" /></div>
-            <div><label>aa (r)</label><input id="rInput" type="number" step="0.01" value="0.16" /></div>
-            <div><label>Thế hệ tự thụ (n)</label><input id="nGenInput" type="number" value="2" /></div>
-          </div>
-          <button class="btn" id="calcPopBtn">Phân tích</button>
-          <div class="out" id="popOut"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. QUIZ -->
-    <section id="quiz" class="view">
-      <div class="kpis">
-        <div class="card"><div class="kpi-num" id="kDone">0</div><p>Câu đã làm</p></div>
-        <div class="card"><div class="kpi-num" id="kRight">0</div><p>Câu đúng</p></div>
-        <div class="card"><div class="kpi-num" id="kRate">0%</div><p>Độ chính xác</p></div>
-      </div>
+  <div class="app">
+    <div class="stack">
       <div class="card">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0;">Luyện trắc nghiệm tổng hợp</h2>
-          <div style="display:flex; gap:8px;">
-            <select id="qTopic">
-              <option value="all">Tất cả chuyên đề</option>
-              <option value="mol">Di truyền phân tử</option>
-              <option value="ped">Phả hệ & Di truyền người</option>
-              <option value="pop">Quần thể & Tiến hóa</option>
-              <option value="eco">Sinh thái học</option>
-            </select>
-            <button class="btn ghost" id="resetStats">Reset</button>
+        <div class="header">
+          <div class="brand">☕ Study With Me v3</div>
+          <div class="toolbar">
+            <div class="theme-row" title="Đổi không gian">
+              <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
+              <button class="theme-dot" data-theme="matcha" style="background:#6ee7b7" title="Matcha Rain"></button>
+              <button class="theme-dot" data-theme="cafe" style="background:#fdba74" title="Warm Cafe"></button>
+              <button class="theme-dot" data-theme="ocean" style="background:#0284c7" title="Deep Ocean"></button>
+            </div>
+            <button class="chip active" id="fxBtn">Hiệu ứng: Bật</button>
+            <button class="chip" id="zenBtn">Zen Mode</button>
           </div>
         </div>
-        <div class="tag" id="qTag"></div>
-        <h3 id="qTitle" style="font-size:1.08rem; margin-bottom:10px;"></h3>
-        <div id="qOpts"></div>
-        <div class="out" id="qExplain" style="display:none;"></div>
-        <div style="margin-top:14px; display:flex; justify-content:flex-end;">
-          <button class="btn" id="nextQ">Câu tiếp theo</button>
+
+        <div class="modes">
+          <button class="mode-btn active" data-min="25" data-label="Đang tập trung (25p)">Học 25p</button>
+          <button class="mode-btn" data-min="50" data-label="Học sâu (50p)">Học sâu 50p</button>
+          <button class="mode-btn" data-min="5" data-label="Nghỉ ngắn (5p)">Nghỉ 5p</button>
+          <button class="mode-btn" data-min="15" data-label="Nghỉ dài (15p)">Nghỉ 15p</button>
+        </div>
+
+        <div class="ring-wrap">
+          <svg viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+            <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"></circle>
+          </svg>
+          <div class="ring-center">
+            <div class="time" id="timeDisplay">25:00</div>
+            <div class="status-text" id="statusText">Sẵn sàng bắt đầu</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-primary" id="startBtn">Bắt đầu</button>
+          <button class="btn btn-ghost" id="resetBtn">Đặt lại</button>
+          <button class="btn btn-ghost" id="skipBtn">+1 phiên</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
+            <span>Tiến độ hôm nay: <b id="sessionCount" style="color:var(--text)">0</b>/<span id="goalShow">6</span> phiên</span>
+            <span id="focusMinutes">0 phút</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <div class="extra-controls">
+          <div class="custom-row">
+            <span>Tùy chỉnh:</span>
+            <input type="number" id="customMin" min="1" max="180" value="45" />
+            <button class="chip" id="applyCustom">Áp dụng</button>
+          </div>
+          <div class="custom-row">
+            <span>KPI:</span>
+            <input type="number" id="goalInput" min="1" max="24" value="6" />
+            <select id="chimeStyle" title="Kiểu chuông">
+              <option value="bell">Chuông nhẹ</option>
+              <option value="double">Chime đôi</option>
+              <option value="pulse">Soft pulse</option>
+            </select>
+            <button class="chip" id="soundToggle">Chuông: Bật</button>
+            <button class="chip" id="notifyBtn">Thông báo</button>
+          </div>
+        </div>
+
+        <div class="hint">Phím tắt: <b>Space</b> (Chạy/Tạm dừng) · <b>R</b> (Đặt lại) · <b>Z</b> (Zen Mode)</div>
+      </div>
+
+      <div class="card yt-card">
+        <h3>🎧 Nhạc nền & YouTube Preset</h3>
+        <div class="presets">
+          <button class="chip active" data-yt="jfKfPfyJRdk">Lofi Hip Hop</button>
+          <button class="chip" data-yt="Na0w5hZ6yZE">Jazz Coffee</button>
+          <button class="chip" data-yt="mPZbdJK6Z7A">Rain Study</button>
+          <button class="chip" data-yt="4xDzrJKXOOY">Synth Focus</button>
+        </div>
+        <div class="yt-wrap">
+          <iframe id="ytFrame" src="https://www.youtube.com/embed/jfKfPfyJRdk?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="yt-input">
+          <input type="text" id="ytUrl" placeholder="Dán link YouTube bất kỳ..." />
+          <button class="btn btn-ghost" id="loadYt">Phát</button>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
 
-  <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.169.0/build/three.module.js';
-
-    // Tabs
-    const tabs = document.querySelectorAll('.tab-btn');
-    const views = document.querySelectorAll('.view');
-    tabs.forEach(b => b.addEventListener('click', () => {
-      tabs.forEach(x => x.classList.remove('active'));
-      views.forEach(v => v.classList.remove('active'));
-      b.classList.add('active');
-      document.getElementById(b.dataset.tab).classList.add('active');
-    }));
-
-    // SGK 12 Content
-    const sgkChapters = [
-      { cat: 'Di truyền phân tử', title: 'ADN, Nhân đôi & Điều hòa', body: 'Bán bảo toàn; mạch 5\'→3\'; Operon Lac (vùng điều hòa, promoter, operator, Z-Y-A).', formula: 'N = 2A + 2G; H = 2A + 3G', trap: 'Đột biến điểm không phải lúc nào cũng đổi kiểu hình.' },
-      { cat: 'Di truyền NST', title: 'Đột biến cấu trúc & số lượng NST', body: 'Mất đoạn, lặp đoạn, đảo đoạn, chuyển đoạn; lệch bội (2n-1, 2n+1) và đa bội (3n, 4n).', formula: 'Thể tam bội (3n) thường bất thụ', trap: 'Đảo đoạn không làm mất gen nhưng có thể đổi sức sống/khả năng sinh sản.' },
-      { cat: 'Quy luật di truyền', title: 'Phân li, Liên kết, Hoán vị & Tương tác', body: 'Phân li độc lập, tương tác bổ sung/át chế, liên kết gen hoàn toàn và hoán vị gen (tần số f ≤ 50%).', formula: 'Giao tử HV = f/2 (1 bên) hoặc (f/2)² (tổ hợp)', trap: 'Kiểm tra giới tính có hoán vị gen hay không.' },
-      { cat: 'Di truyền quần thể', title: 'Cân bằng Hardy-Weinberg', body: 'Áp dụng cho quần thể ngẫu phối lớn, không đột biến, không chọn lọc, không di-nhập gen.', formula: 'p²AA + 2pqAa + q²aa = 1', trap: 'Tự thụ phấn làm giảm Aa, không đổi tần số alen.' },
-      { cat: 'Tiến hóa', title: 'Các nhân tố tiến hóa & Loài', body: 'Đột biến, chọn lọc tự nhiên, phiêu bạt di truyền, di-nhập gen, giao phối không ngẫu nhiên.', formula: 'CLTN quy định chiều hướng tiến hóa', trap: 'Giao phối không ngẫu nhiên không làm thay đổi tần số alen.' },
-      { cat: 'Sinh thái học', title: 'Quần thể, Quần xã & Hệ sinh thái', body: 'Tăng trưởng logistic, diễn thế sinh thái, chuỗi/lưới thức ăn, tháp sinh thái và chu trình sinh địa hóa.', formula: 'H = (E_{n+1}/E_n) × 100%', trap: 'Phân biệt cạnh tranh cùng loài (phân tán) và khác loài.' }
-    ];
-    const cats = ['Tất cả', ...new Set(sgkChapters.map(x => x.cat))];
-    const filterEl = document.getElementById('sgkFilter');
-    const gridEl = document.getElementById('sgkGrid');
-    let activeCat = 'Tất cả';
-
-    function renderSgk() {
-      filterEl.innerHTML = '';
-      cats.forEach(c => {
-        const btn = document.createElement('button');
-        btn.className = 'chip' + (c === activeCat ? ' active' : '');
-        btn.textContent = c;
-        btn.onclick = () => { activeCat = c; renderSgk(); };
-        filterEl.appendChild(btn);
-      });
-      const items = activeCat === 'Tất cả' ? sgkChapters : sgkChapters.filter(x => x.cat === activeCat);
-      gridEl.innerHTML = items.map(x => `
-        <div class="card">
-          <span class="tag">${x.cat}</span>
-          <h3>${x.title}</h3>
-          <p>${x.body}</p>
-          <div class="formula">${x.formula}</div>
-          <p class="trap">Bẫy: ${x.trap}</p>
+    <div class="stack side-col">
+      <div class="card">
+        <h3>🌧️ White Noise Mixer</h3>
+        <div class="mixer">
+          <div class="sound-item"><span>Tiếng mưa</span><input type="range" id="rainVol" min="0" max="100" value="0" /><span id="rainPct">0%</span></div>
+          <div class="sound-item"><span>White noise</span><input type="range" id="whiteVol" min="0" max="100" value="0" /><span id="whitePct">0%</span></div>
+          <div class="sound-item"><span>Brown noise</span><input type="range" id="brownVol" min="0" max="100" value="0" /><span id="brownPct">0%</span></div>
         </div>
-      `).join('');
+        <div style="display:flex;gap:6px;margin-top:12px;">
+          <button class="chip" id="presetRain">Combo Mưa nhẹ</button>
+          <button class="chip" id="muteAll">Tắt hết</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 7 ngày gần nhất</h3>
+        <svg class="chart-wrap" id="weekChart" viewBox="0 0 320 112"></svg>
+      </div>
+
+      <div class="card">
+        <h3>📝 Mục tiêu buổi học</h3>
+        <div class="todo-input">
+          <input type="text" id="todoText" placeholder="VD: Ôn 2 chương Sinh / 1 đề..." />
+          <button class="btn btn-primary" id="addTodo">+</button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+
+      <div class="card">
+        <h3>
+          <span>📌 Ghi chú nhanh</span>
+          <button class="chip" id="copySummaryBtn">Copy tóm tắt</button>
+        </h3>
+        <textarea class="note-area" id="quickNote" placeholder="Công thức dễ quên, ý cần tra lại sau phiên..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== CANVAS AMBIENT FX ======
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let fxOn = true;
+    let particles = [];
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
     }
-    renderSgk();
-
-    // 3D Scene (DNA + Homologous Chromosomes)
-    const wrap = document.getElementById('sceneWrap');
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
-    camera.position.set(0, 0, 17);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    wrap.appendChild(renderer.domElement);
-
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const dir = new THREE.DirectionalLight(0x99f6e4, 1.4);
-    dir.position.set(8, 12, 10);
-    scene.add(dir);
-
-    const dnaGroup = new THREE.Group();
-    const pal = { A: 0x38bdf8, T: 0xf59e0b, G: 0x22c55e, C: 0xf43f5e };
-    const comp = { A: 'T', T: 'A', G: 'C', C: 'G' };
-    const seq = ['A','G','T','C','G','A','C','T','G','G','A','C','T','A','G','C','T','G','A','C'];
-    for (let i = 0; i < seq.length; i++) {
-      const y = (i - seq.length / 2) * 0.52;
-      const ang = i * 0.42;
-      const p1 = new THREE.Vector3(Math.cos(ang) * 2, y, Math.sin(ang) * 2);
-      const p2 = new THREE.Vector3(Math.cos(ang + Math.PI) * 2, y, Math.sin(ang + Math.PI) * 2);
-      const nGeo = new THREE.SphereGeometry(0.22, 14, 14);
-      const nMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1 });
-      const n1 = new THREE.Mesh(nGeo, nMat); n1.position.copy(p1);
-      const n2 = new THREE.Mesh(nGeo, nMat); n2.position.copy(p2);
-      dnaGroup.add(n1, n2);
-      const mid = p1.clone().add(p2).multiplyScalar(0.5);
-      const r1 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, p1.distanceTo(p2) * 0.45, 10), new THREE.MeshStandardMaterial({ color: pal[seq[i]] }));
-      const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, p2.distanceTo(p1) * 0.45, 10), new THREE.MeshStandardMaterial({ color: pal[comp[seq[i]]] }));
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
-      r1.quaternion.copy(q); r2.quaternion.copy(q);
-      r1.position.copy(p1).lerp(mid, 0.48); r2.position.copy(p2).lerp(mid, 0.48);
-      dnaGroup.add(r1, r2);
+    function initParticles() {
+      particles = Array.from({ length: 65 }, () => ({
+        x: Math.random() * fxCanvas.width,
+        y: Math.random() * fxCanvas.height,
+        len: 8 + Math.random() * 14,
+        speed: 1.4 + Math.random() * 2.8,
+        drift: -0.5 - Math.random() * 0.8,
+        r: 1 + Math.random() * 2.2
+      }));
     }
-    scene.add(dnaGroup);
+    resizeFx(); initParticles();
+    window.addEventListener('resize', () => { resizeFx(); initParticles(); });
 
-    const chrGroup = new THREE.Group();
-    const makeChromatid = (xOffset, colorHex) => {
-      const g = new THREE.Group();
-      const arm1 = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 3.2, 8, 16), new THREE.MeshStandardMaterial({ color: colorHex }));
-      arm1.position.set(xOffset, 2.1, 0); arm1.rotation.z = xOffset > 0 ? -0.14 : 0.14;
-      const arm2 = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 3.2, 8, 16), new THREE.MeshStandardMaterial({ color: colorHex }));
-      arm2.position.set(xOffset, -2.1, 0); arm2.rotation.z = xOffset > 0 ? 0.14 : -0.14;
-      g.add(arm1, arm2);
-      return g;
-    };
-    chrGroup.add(makeChromatid(-2.3, 0x2dd4bf), makeChromatid(-1.4, 0x14b8a6), makeChromatid(1.4, 0x38bdf8), makeChromatid(2.3, 0x0284c7));
-    chrGroup.visible = false;
-    scene.add(chrGroup);
-
-    let dragging = false, px = 0, py = 0, spin = true, mode = 'dna';
-    wrap.addEventListener('pointerdown', e => { dragging = true; px = e.clientX; py = e.clientY; });
-    window.addEventListener('pointerup', () => dragging = false);
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const active = mode === 'dna' ? dnaGroup : chrGroup;
-      active.rotation.y += (e.clientX - px) * 0.01;
-      active.rotation.x += (e.clientY - py) * 0.01;
-      px = e.clientX; py = e.clientY;
-    });
-    wrap.addEventListener('wheel', e => {
-      e.preventDefault();
-      camera.position.z = Math.min(28, Math.max(9, camera.position.z + e.deltaY * 0.01));
-    }, { passive: false });
-
-    const setMode = m => {
-      mode = m;
-      dnaGroup.visible = m === 'dna';
-      chrGroup.visible = m === 'meiosis';
-      document.getElementById('modeDna').classList.toggle('active', m === 'dna');
-      document.getElementById('modeMeiosis').classList.toggle('active', m === 'meiosis');
-      document.getElementById('hudInfo').textContent = m === 'dna' ? 'ADN mạch kép · Kéo xoay' : 'Tứ tử NST tương đồng · Kéo xoay';
-    };
-    document.getElementById('modeDna').onclick = () => setMode('dna');
-    document.getElementById('modeMeiosis').onclick = () => setMode('meiosis');
-    document.getElementById('toggleSpin').onclick = e => {
-      spin = !spin;
-      e.target.textContent = `Tự xoay: ${spin ? 'Bật' : 'Tắt'}`;
-      e.target.classList.toggle('active', spin);
-    };
-
-    (function loop() {
-      requestAnimationFrame(loop);
-      const active = mode === 'dna' ? dnaGroup : chrGroup;
-      if (spin && !dragging) active.rotation.y += 0.006;
-      renderer.render(scene, camera);
-    })();
-
-    // Pedigree Renderer
-    const pedPresets = {
-      ar: {
-        parents: [false, false], // P1 male normal, P2 female normal
-        children: [{ m: true, aff: true }, { m: false, aff: false }, { m: true, aff: false }],
-        note: '<b>Quy luật:</b> Bố mẹ bình thường sinh con trai bệnh ⇒ gen lặn. Với mẫu này, cả 2 bố mẹ đều là <b>Aa</b>. Xác suất sinh con đầu lòng mắc bệnh (aa) = <b>1/4 (25%)</b>; xác suất con trai mang alen lặn (Aa trong nhóm con trai bình thường) = <b>2/3</b>.'
-      },
-      ad: {
-        parents: [true, true],
-        children: [{ m: false, aff: false }, { m: true, aff: true }, { m: false, aff: true }],
-        note: '<b>Quy luật:</b> Bố mẹ bệnh sinh con bình thường ⇒ gen trội. Bố mẹ đều là <b>Aa</b>. Xác suất sinh con đầu lòng mắc bệnh (A-) = <b>3/4 (75%)</b>.'
-      },
-      xr: {
-        parents: [false, false],
-        children: [{ m: true, aff: true }, { m: false, aff: false }, { m: true, aff: false }],
-        note: '<b>Quy luật:</b> Nếu lặn liên kết X, bố là <b>X<sup>A</sup>Y</b>, mẹ là <b>X<sup>A</sup>X<sup>a</sup></b>. Con trai sinh ra có <b>1/2 (50%)</b> mắc bệnh (X<sup>a</sup>Y); con gái bình thường có <b>1/2</b> mang gen (X<sup>A</sup>X<sup>a</sup>).'
+    function drawFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      if (fxOn) {
+        const theme = document.body.getAttribute('data-theme');
+        const color = getComputedStyle(document.body).getPropertyValue('--fx').trim() || 'rgba(167,243,208,0.3)';
+        fxCtx.strokeStyle = color;
+        fxCtx.fillStyle = color;
+        for (const p of particles) {
+          if (theme === 'cafe') {
+            fxCtx.beginPath();
+            fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            fxCtx.fill();
+            p.y -= p.speed * 0.28;
+            p.x += Math.sin(p.y * 0.02) * 0.35;
+            if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; }
+          } else {
+            fxCtx.lineWidth = 1.1;
+            fxCtx.beginPath();
+            fxCtx.moveTo(p.x, p.y);
+            fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len);
+            fxCtx.stroke();
+            p.x += p.drift;
+            p.y += p.speed * 2.2;
+            if (p.y > fxCanvas.height || p.x < 0) {
+              p.y = -15;
+              p.x = Math.random() * (fxCanvas.width + 120);
+            }
+          }
+        }
       }
-    };
-    const pedSvg = document.getElementById('pedSvg');
-    const pedAnalysis = document.getElementById('pedAnalysis');
-    function renderPedigree() {
-      const key = document.getElementById('pedPreset').value;
-      const p = pedPresets[key];
-      const drawNode = (cx, cy, male, aff) => male
-        ? `<rect x="${cx-18}" y="${cy-18}" width="36" height="36" rx="4" fill="${aff?'#ef4444':'#0c1f1d'}" stroke="#2dd4bf" stroke-width="2.5"/>`
-        : `<circle cx="${cx}" cy="${cy}" r="19" fill="${aff?'#ef4444':'#0c1f1d'}" stroke="#2dd4bf" stroke-width="2.5"/>`;
-
-      let svg = `
-        <line x1="238" y1="80" x2="382" y2="80" stroke="#98bdb5" stroke-width="2"/>
-        <line x1="310" y1="80" x2="310" y2="145" stroke="#98bdb5" stroke-width="2"/>
-        <line x1="160" y1="145" x2="460" y2="145" stroke="#98bdb5" stroke-width="2"/>
-        ${drawNode(220, 80, true, p.parents[0])}
-        ${drawNode(400, 80, false, p.parents[1])}
-        <text x="50" y="85" fill="#98bdb5" font-size="13">Thế hệ I</text>
-        <text x="50" y="210" fill="#98bdb5" font-size="13">Thế hệ II</text>
-      `;
-      p.children.forEach((c, i) => {
-        const x = 160 + i * 150;
-        svg += `<line x1="${x}" y1="145" x2="${x}" y2="185" stroke="#98bdb5" stroke-width="2"/>`;
-        svg += drawNode(x, 205, c.m, c.aff);
-      });
-      pedSvg.innerHTML = svg;
-      pedAnalysis.innerHTML = p.note;
+      requestAnimationFrame(drawFx);
     }
-    document.getElementById('pedPreset').onchange = renderPedigree;
-    document.getElementById('pedQuestion').onchange = renderPedigree;
-    renderPedigree();
+    drawFx();
 
-    // Calculators
-    const runDna = () => {
-      const N = +document.getElementById('nInput').value;
-      const A = +document.getElementById('aInput').value;
-      const out = document.getElementById('dnaOut');
-      if (!N || N % 2 || A <= 0 || A >= N / 2) { out.textContent = 'Nhập N chẵn và 0 < A < N/2.'; return; }
-      const G = N / 2 - A;
-      out.innerHTML = `L = <b>${(N/2*3.4).toFixed(1)} Å</b> · H = <b>${2*A+3*G}</b> · rN = <b>${N/2}</b> · aa tối đa (1 chuỗi) = <b>${Math.max(0, Math.floor(N/6-2))}</b>`;
-    };
-    const runPop = () => {
-      const d = +document.getElementById('dInput').value, h = +document.getElementById('hInput').value, r = +document.getElementById('rInput').value;
-      const n = Math.max(1, +document.getElementById('nGenInput').value || 1);
-      const out = document.getElementById('popOut');
-      if (Math.abs(d + h + r - 1) > 0.02) { out.textContent = 'Tổng d + h + r phải xấp xỉ 1.'; return; }
-      const p = d + h / 2, hn = h * Math.pow(0.5, n);
-      out.innerHTML = `p(A)=<b>${p.toFixed(3)}</b>, q(a)=<b>${(1-p).toFixed(3)}</b> · Sau ${n} thế hệ tự thụ: Aa=<b>${hn.toFixed(3)}</b>, AA=<b>${(d+(h-hn)/2).toFixed(3)}</b>, aa=<b>${(r+(h-hn)/2).toFixed(3)}</b>`;
-    };
-    document.getElementById('calcDnaBtn').onclick = runDna;
-    document.getElementById('calcPopBtn').onclick = runPop;
-    runDna(); runPop();
+    document.getElementById('fxBtn').addEventListener('click', e => {
+      fxOn = !fxOn;
+      e.target.textContent = `Hiệu ứng: ${fxOn ? 'Bật' : 'Tắt'}`;
+      e.target.classList.toggle('active', fxOn);
+    });
 
-    // Quiz
-    const bank = [
-      { t: 'mol', label: 'Di truyền phân tử', q: 'Vùng mã hóa của Operon Lac ở vi khuẩn E. coli gồm các gen cấu trúc theo thứ tự:', opts: ['Z - Y - A', 'A - Y - Z', 'R - Z - Y', 'P - O - Z'], ans: 0, ex: 'Trình tự đúng là lacZ, lacY, lacA.' },
-      { t: 'ped', label: 'Phả hệ & Di truyền người', q: 'Cặp vợ chồng bình thường sinh con trai mắc bệnh bạch tạng (lặn trên NST thường). Xác suất họ sinh con gái bình thường là:', opts: ['3/8', '1/4', '1/2', '3/4'], ans: 0, ex: 'P: Aa × Aa ⇒ bình thường 3/4; con gái 1/2 ⇒ 3/4 × 1/2 = 3/8.' },
-      { t: 'pop', label: 'Quần thể & Tiến hóa', q: 'Nhân tố tiến hóa nào có thể làm thay đổi tần số alen đột ngột do thiên tai?', opts: ['Các yếu tố ngẫu nhiên', 'Giao phối không ngẫu nhiên', 'Thường biến', 'Cách li địa lí'], ans: 0, ex: 'Hiệu ứng thắt cổ chai thuộc các yếu tố ngẫu nhiên.' },
-      { t: 'eco', label: 'Sinh thái học', q: 'Trong chuỗi thức ăn: Thực vật → Sâu → Ếch → Rắn, hiệu suất sinh thái giữa ếch và sâu là 10%. Nếu sâu có 1000 kcal, ếch tích lũy được:', opts: ['100 kcal', '10 kcal', '500 kcal', '1000 kcal'], ans: 0, ex: '1000 × 10% = 100 kcal.' }
-    ];
-    let stats = JSON.parse(localStorage.getItem('bm3d_pro_stats') || '{"done":0,"right":0}');
-    let list = [...bank], idx = 0, locked = false;
-    const renderStats = () => {
-      document.getElementById('kDone').textContent = stats.done;
-      document.getElementById('kRight').textContent = stats.right;
-      document.getElementById('kRate').textContent = stats.done ? Math.round(stats.right/stats.done*100)+'%' : '0%';
+    // ====== POMODORO ======
+    const CIRC = 2 * Math.PI * 96;
+    const ringFg = document.getElementById('ringFg');
+    ringFg.style.strokeDasharray = CIRC;
+
+    let totalSec = 25 * 60;
+    let remainingSec = totalSec;
+    let timerId = null;
+    let currentLabel = 'Đang tập trung (25p)';
+    let isBreak = false;
+    let soundOn = true;
+
+    const dateKey = offset => {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      return d.toISOString().slice(0, 10);
     };
-    const renderQ = () => {
-      locked = false;
-      const item = list[idx % list.length];
-      document.getElementById('qTag').textContent = `${item.label} · ${idx % list.length + 1}/${list.length}`;
-      document.getElementById('qTitle').textContent = item.q;
-      const exp = document.getElementById('qExplain'); exp.style.display = 'none';
-      const box = document.getElementById('qOpts'); box.innerHTML = '';
-      item.opts.forEach((o, i) => {
-        const b = document.createElement('button'); b.className = 'opt';
-        b.textContent = `${String.fromCharCode(65+i)}. ${o}`;
-        b.onclick = () => {
-          if (locked) return; locked = true; stats.done++;
-          const ok = i === item.ans; if (ok) stats.right++;
-          localStorage.setItem('bm3d_pro_stats', JSON.stringify(stats)); renderStats();
-          box.querySelectorAll('.opt').forEach((el, k) => { el.disabled = true; if (k===item.ans) el.classList.add('ok'); else if (k===i) el.classList.add('bad'); });
-          exp.style.display = 'block'; exp.innerHTML = `<b>${ok?'Đúng':'Sai'}:</b> ${item.ex}`;
-        };
-        box.appendChild(b);
+    const today = dateKey(0);
+    const sessionKey = 'swm2_sessions_' + today;
+    const minKey = 'swm2_mins_' + today;
+    let sessions = Number(localStorage.getItem(sessionKey) || 0);
+    let focusMins = Number(localStorage.getItem(minKey) || 0);
+    let goal = Number(localStorage.getItem('swm2_goal') || 6);
+
+    const timeDisplay = document.getElementById('timeDisplay');
+    const statusText = document.getElementById('statusText');
+    const startBtn = document.getElementById('startBtn');
+    const goalInput = document.getElementById('goalInput');
+    goalInput.value = goal;
+
+    let audioCtx = null;
+    const nodes = {};
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function tone(freq, startOffset, dur, vol = 0.14) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      const t0 = audioCtx.currentTime + startOffset;
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur);
+    }
+
+    function playChime() {
+      if (!soundOn) return;
+      ensureAudio();
+      const style = document.getElementById('chimeStyle').value;
+      if (style === 'double') {
+        tone(523.25, 0, 0.55);
+        tone(659.25, 0.25, 0.9);
+      } else if (style === 'pulse') {
+        tone(440, 0, 0.35, 0.1);
+        tone(440, 0.45, 0.35, 0.1);
+        tone(440, 0.9, 0.5, 0.1);
+      } else {
+        tone(587.33, 0, 1.3);
+      }
+    }
+
+    function notifyUser(msg) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Study With Me v3', { body: msg });
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderWeekChart() {
+      const svg = document.getElementById('weekChart');
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const k = dateKey(6 - i);
+        return { label: k.slice(5), count: Number(localStorage.getItem('swm2_sessions_' + k) || 0) };
       });
-    };
-    document.getElementById('qTopic').onchange = e => { list = e.target.value==='all'?[...bank]:bank.filter(x=>x.t===e.target.value); idx=0; renderQ(); };
-    document.getElementById('nextQ').onclick = () => { idx++; renderQ(); };
-    document.getElementById('resetStats').onclick = () => { stats={done:0,right:0}; localStorage.setItem('bm3d_pro_stats', JSON.stringify(stats)); renderStats(); };
-    renderStats(); renderQ();
+      const max = Math.max(goal, ...days.map(d => d.count), 1);
+      svg.innerHTML = days.map((d, i) => {
+        const h = Math.round((d.count / max) * 66);
+        const x = 14 + i * 43;
+        const y = 82 - h;
+        const isToday = i === 6;
+        return `
+          <rect x="${x}" y="${y}" width="26" height="${Math.max(h, 4)}" rx="6" fill="${isToday ? 'var(--accent-2)' : 'rgba(255,255,255,0.22)'}"></rect>
+          <text x="${x + 13}" y="76" text-anchor="middle" font-size="9" fill="#0b141a" font-weight="700">${d.count || ''}</text>
+          <text x="${x + 13}" y="102" text-anchor="middle" font-size="9" fill="#9aa9b4">${d.label}</text>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      document.getElementById('sessionCount').textContent = sessions;
+      document.getElementById('goalShow').textContent = goal;
+      document.getElementById('focusMinutes').textContent = `${focusMins} phút`;
+      const pct = Math.min(100, Math.round((sessions / Math.max(1, goal)) * 100));
+      document.getElementById('progressFill').style.width = pct + '%';
+      renderWeekChart();
+    }
+
+    function updateUI() {
+      timeDisplay.textContent = formatTime(remainingSec);
+      ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec));
+      document.title = `${formatTime(remainingSec)} — Study With Me v3`;
+    }
+
+    function completeSession(label) {
+      playChime();
+      notifyUser(label);
+      if (!isBreak) {
+        sessions++;
+        focusMins += Math.round(totalSec / 60);
+        localStorage.setItem(sessionKey, sessions);
+        localStorage.setItem(minKey, focusMins);
+        renderStats();
+      }
+      statusText.textContent = label;
+    }
+
+    function toggleTimer() {
+      if (timerId) {
+        clearInterval(timerId); timerId = null;
+        startBtn.textContent = 'Tiếp tục';
+        statusText.textContent = 'Đang tạm dừng';
+        return;
+      }
+      startBtn.textContent = 'Tạm dừng';
+      statusText.textContent = currentLabel;
+      timerId = setInterval(() => {
+        remainingSec--;
+        updateUI();
+        if (remainingSec <= 0) {
+          clearInterval(timerId); timerId = null;
+          startBtn.textContent = 'Bắt đầu';
+          completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : 'Xong 1 phiên! Nghỉ nhẹ nhé ☕');
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      clearInterval(timerId); timerId = null;
+      remainingSec = totalSec;
+      startBtn.textContent = 'Bắt đầu';
+      statusText.textContent = 'Sẵn sàng bắt đầu';
+      updateUI();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        totalSec = Number(btn.dataset.min) * 60;
+        currentLabel = btn.dataset.label;
+        isBreak = btn.textContent.includes('Nghỉ');
+        resetTimer();
+      });
+    });
+
+    document.getElementById('applyCustom').addEventListener('click', () => {
+      const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25));
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false;
+      resetTimer();
+    });
+
+    goalInput.addEventListener('change', () => {
+      goal = Math.max(1, Math.min(24, Number(goalInput.value) || 6));
+      localStorage.setItem('swm2_goal', goal);
+      renderStats();
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', e => {
+      soundOn = !soundOn;
+      e.target.textContent = `Chuông: ${soundOn ? 'Bật' : 'Tắt'}`;
+    });
+
+    document.getElementById('notifyBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) return alert('Trình duyệt không hỗ trợ thông báo.');
+      const res = await Notification.requestPermission();
+      alert(res === 'granted' ? 'Đã bật thông báo!' : 'Chưa được cấp quyền thông báo.');
+    });
+
+    document.getElementById('skipBtn').addEventListener('click', () => {
+      isBreak = false;
+      completeSession('Đã ghi nhận +1 phiên học');
+    });
+
+    startBtn.addEventListener('click', toggleTimer);
+    document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+    const savedTheme = localStorage.getItem('swm2_theme') || 'night';
+    function applyTheme(t) {
+      document.body.setAttribute('data-theme', t);
+      localStorage.setItem('swm2_theme', t);
+      document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === t));
+    }
+    applyTheme(savedTheme);
+    document.querySelectorAll('.theme-dot').forEach(d => d.addEventListener('click', () => applyTheme(d.dataset.theme)));
+
+    const zenBtn = document.getElementById('zenBtn');
+    function toggleZen() {
+      document.body.classList.toggle('zen');
+      zenBtn.classList.toggle('active', document.body.classList.contains('zen'));
+    }
+    zenBtn.addEventListener('click', toggleZen);
+
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+      if (e.key.toLowerCase() === 'r') resetTimer();
+      if (e.key.toLowerCase() === 'z') toggleZen();
+    });
+
+    // Noise Mixer
+    function createNoise(type) {
+      const len = 2 * audioCtx.sampleRate;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      if (type === 'brown') {
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          last = (last + 0.02 * w) / 1.02;
+          data[i] = last * 3.5;
+        }
+      } else {
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      const gain = audioCtx.createGain(); gain.gain.value = 0;
+      if (type === 'rain') {
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass'; filter.frequency.value = 680;
+        src.connect(filter); filter.connect(gain);
+      } else src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(0);
+      return gain;
+    }
+
+    function setNoiseVol(type, sliderId, pctId, maxGain, val) {
+      document.getElementById(sliderId).value = val;
+      document.getElementById(pctId).textContent = val + '%';
+      if (val > 0 && !nodes[type]) { ensureAudio(); nodes[type] = createNoise(type); }
+      if (nodes[type]) { ensureAudio(); nodes[type].gain.setTargetAtTime((val / 100) * maxGain, audioCtx.currentTime, 0.08); }
+    }
+
+    [['rain','rainVol','rainPct',0.25],['white','whiteVol','whitePct',0.08],['brown','brownVol','brownPct',0.22]].forEach(([t,s,p,g]) => {
+      document.getElementById(s).addEventListener('input', e => setNoiseVol(t, s, p, g, Number(e.target.value)));
+    });
+
+    document.getElementById('presetRain').addEventListener('click', () => {
+      setNoiseVol('rain', 'rainVol', 'rainPct', 0.25, 45);
+      setNoiseVol('brown', 'brownVol', 'brownPct', 0.22, 20);
+    });
+    document.getElementById('muteAll').addEventListener('click', () => {
+      setNoiseVol('rain', 'rainVol', 'rainPct', 0.25, 0);
+      setNoiseVol('white', 'whiteVol', 'whitePct', 0.08, 0);
+      setNoiseVol('brown', 'brownVol', 'brownPct', 0.22, 0);
+    });
+
+    // YouTube
+    const ytFrame = document.getElementById('ytFrame');
+    document.querySelectorAll('.presets .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('.presets .chip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        ytFrame.src = `https://www.youtube.com/embed/${ch.dataset.yt}?rel=0`;
+      });
+    });
+    document.getElementById('loadYt').addEventListener('click', () => {
+      const m = document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+      if (m) ytFrame.src = `https://www.youtube.com/embed/${m[1]}?rel=0`;
+      else alert('Link YouTube chưa hợp lệ.');
+    });
+
+    // Todos & Note
+    let todos = JSON.parse(localStorage.getItem('swm2_todos') || '[]');
+    const todoList = document.getElementById('todoList');
+    const todoInput = document.getElementById('todoText');
+
+    function renderTodos() {
+      todoList.innerHTML = '';
+      todos.forEach((t, i) => {
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (t.done ? ' done' : '');
+        li.innerHTML = `<span>${t.text}</span><button class="del-btn">×</button>`;
+        li.querySelector('span').onclick = () => { todos[i].done = !todos[i].done; saveTodos(); };
+        li.querySelector('.del-btn').onclick = () => { todos.splice(i, 1); saveTodos(); };
+        todoList.appendChild(li);
+      });
+    }
+    function saveTodos() { localStorage.setItem('swm2_todos', JSON.stringify(todos)); renderTodos(); }
+    document.getElementById('addTodo').addEventListener('click', () => {
+      const v = todoInput.value.trim(); if (!v) return;
+      todos.push({ text: v, done: false }); todoInput.value = ''; saveTodos();
+    });
+    todoInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addTodo').click(); });
+
+    const noteEl = document.getElementById('quickNote');
+    noteEl.value = localStorage.getItem('swm2_note') || '';
+    noteEl.addEventListener('input', () => localStorage.setItem('swm2_note', noteEl.value));
+
+    document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+      const doneTasks = todos.filter(t => t.done).map(t => `- ${t.text}`).join('\n') || '- (chưa tích mục nào)';
+      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút)\nHoàn thành:\n${doneTasks}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
+      try {
+        await navigator.clipboard.writeText(summary);
+        alert('Đã copy tóm tắt buổi học!');
+      } catch {
+        alert(summary);
+      }
+    });
+
+    renderTodos();
+    renderStats();
+    updateUI();
   </script>
 </body>
 </html>

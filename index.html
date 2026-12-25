@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3 — Pomodoro & Chill</title>
+  <title>Study With Me v3.1 — Pomodoro & Chill</title>
   <style>
     :root {
       --bg: #0e1419;
@@ -78,12 +78,27 @@
     .theme-dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; }
     .theme-dot.active { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    .modes { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .modes, .subjects { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .mode-btn {
       flex: 1; min-width: 90px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
       color: var(--muted); padding: 9px 10px; border-radius: 12px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
     }
     .mode-btn.active { background: rgba(255, 255, 255, 0.1); border-color: var(--accent); color: var(--accent); }
+
+    .subj-chip {
+      border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+      color: var(--muted); border-radius: 10px; padding: 5px 10px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .subj-chip.active { border-color: var(--accent-2); color: var(--accent-2); background: rgba(167,243,208,0.1); }
+
+    .subj-breakdown {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 0.76rem; color: var(--muted);
+    }
+    .subj-tag {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      padding: 3px 8px; border-radius: 8px;
+    }
 
     .ring-wrap { position: relative; width: 230px; height: 230px; margin: 6px auto 14px; display: grid; place-items: center; }
     .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -163,10 +178,13 @@
       padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.04);
       border: 1px solid var(--border); font-size: 0.8rem;
     }
+    .milestone-item.urgent { border-color: rgba(252, 165, 165, 0.55); background: rgba(252, 165, 165, 0.08); }
     .badge-exam { color: var(--warn); font-weight: 700; }
     .badge-holiday { color: var(--accent-2); font-weight: 700; }
     .ev-form { display: grid; grid-template-columns: 1fr 96px 76px auto; gap: 6px; margin-top: 10px; }
     @media (max-width: 520px) { .ev-form { grid-template-columns: 1fr 1fr; } }
+
+    .backup-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
     /* Modal Minigame */
     .modal-backdrop {
@@ -192,7 +210,7 @@
     <div class="stack">
       <div class="card">
         <div class="header">
-          <div class="brand">☕ Study With Me v3</div>
+          <div class="brand">☕ Study With Me v3.1</div>
           <div class="toolbar">
             <div class="theme-row" title="Đổi không gian">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
@@ -214,6 +232,15 @@
           <button class="mode-btn" data-min="15" data-label="Nghỉ dài (15p)">Nghỉ 15p</button>
         </div>
 
+        <div class="subjects" id="subjectBar">
+          <button class="subj-chip active" data-subj="Sinh">Sinh</button>
+          <button class="subj-chip" data-subj="Toán">Toán</button>
+          <button class="subj-chip" data-subj="Hóa">Hóa</button>
+          <button class="subj-chip" data-subj="TSA">TSA</button>
+          <button class="subj-chip" data-subj="SAT">SAT</button>
+          <button class="subj-chip" data-subj="Khác">Khác</button>
+        </div>
+
         <div class="ring-wrap">
           <svg viewBox="0 0 220 220">
             <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
@@ -221,7 +248,7 @@
           </svg>
           <div class="ring-center">
             <div class="time" id="timeDisplay">25:00</div>
-            <div class="status-text" id="statusText">Sẵn sàng bắt đầu</div>
+            <div class="status-text" id="statusText">Sẵn sàng · Sinh</div>
           </div>
         </div>
 
@@ -237,6 +264,7 @@
             <span id="focusMinutes">0 phút</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="subj-breakdown" id="subjBreakdown"></div>
         </div>
 
         <div class="extra-controls">
@@ -276,6 +304,9 @@
           <input type="text" id="ytUrl" placeholder="Dán link YouTube bất kỳ..." />
           <button class="btn btn-ghost" id="loadYt">Phát</button>
         </div>
+        <div id="ytStatus" style="font-size:0.75rem;color:var(--muted);margin-top:6px;">
+          Nếu video báo không nhúng được, hãy mở trực tiếp trên YouTube hoặc đổi preset khác.
+        </div>
       </div>
     </div>
 
@@ -297,6 +328,12 @@
           </div>
         </div>
 
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button class="chip active" data-filter="all">Tất cả</button>
+          <button class="chip" data-filter="exam">Thi</button>
+          <button class="chip" data-filter="holiday">Nghỉ</button>
+        </div>
+
         <div class="cal-grid" id="calGrid"></div>
         <div class="legend">
           <span><i style="background:rgba(253,230,138,0.5)"></i>Thi / Kiểm tra</span>
@@ -316,7 +353,7 @@
 
         <ul class="milestone-list" id="milestoneList"></ul>
         <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">
-          * Mốc 2027 mặc định là khung tham khảo để đếm ngược; bạn nhớ cập nhật lại theo lịch chính thức của Bộ/trường.
+          * Viền đỏ nhạt = còn ≤ 14 ngày. Mốc 2027 mặc định là khung tham khảo.
         </div>
       </div>
 
@@ -349,10 +386,15 @@
 
       <div class="card">
         <h3>
-          <span>📌 Ghi chú nhanh</span>
+          <span>📌 Ghi chú & Backup</span>
           <button class="chip" id="copySummaryBtn">Copy tóm tắt</button>
         </h3>
         <textarea class="note-area" id="quickNote" placeholder="Công thức dễ quên, ý cần tra lại sau phiên..."></textarea>
+        <div class="backup-row">
+          <button class="chip" id="exportBtn">Xuất JSON</button>
+          <button class="chip" id="importBtn">Nhập JSON</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        </div>
       </div>
     </div>
   </div>
@@ -375,6 +417,28 @@
   </div>
 
   <script>
+    // ====== SUBJECTS ======
+    let currentSubject = localStorage.getItem('swm3_subj') || 'Sinh';
+    const dateKey = offset => { const d = new Date(); d.setDate(d.getDate() - offset); return d.toISOString().slice(0, 10); };
+    const today = dateKey(0);
+    const subjKey = 'swm3_subj_mins_' + today;
+    let subjMins = JSON.parse(localStorage.getItem(subjKey) || '{}');
+
+    function renderSubjects() {
+      document.querySelectorAll('.subj-chip').forEach(b => b.classList.toggle('active', b.dataset.subj === currentSubject));
+      const box = document.getElementById('subjBreakdown');
+      const entries = Object.entries(subjMins).filter(([, m]) => m > 0);
+      box.innerHTML = entries.length
+        ? entries.map(([k, m]) => `<span class="subj-tag">${k}: <b>${m}p</b></span>`).join('')
+        : '<span>Chưa ghi nhận phút theo môn hôm nay.</span>';
+    }
+    document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => {
+      currentSubject = b.dataset.subj;
+      localStorage.setItem('swm3_subj', currentSubject);
+      renderSubjects();
+      if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`;
+    }));
+
     // ====== CALENDAR 2026–2027 & EXAM/HOLIDAY MILESTONES ======
     const DEFAULT_EVENTS = [
       { id: 'h26-1', date: '2026-01-01', title: 'Tết Dương lịch', type: 'holiday' },
@@ -387,6 +451,7 @@
     let events = JSON.parse(localStorage.getItem('swm3_events') || 'null') || DEFAULT_EVENTS;
     let calYear = 2026;
     let calMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0;
+    let eventFilter = 'all';
 
     function saveEvents() { localStorage.setItem('swm3_events', JSON.stringify(events)); renderCalendar(); }
 
@@ -396,11 +461,13 @@
       const dows = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
       title.textContent = `Tháng ${calMonth + 1}/${calYear}`;
 
+      const filtered = eventFilter === 'all' ? events : events.filter(e => e.type === eventFilter);
       const byDate = {};
-      events.forEach(ev => { (byDate[ev.date] ||= []).push(ev); });
+      filtered.forEach(ev => { (byDate[ev.date] ||= []).push(ev); });
 
       const now = new Date();
       const todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
       const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
@@ -414,13 +481,10 @@
         if (ds === todayStr) cls.push('today');
         if (list.some(x => x.type === 'exam')) cls.push('exam');
         else if (list.some(x => x.type === 'holiday')) cls.push('holiday');
-        const tip = list.map(x => x.title).join(' | ');
-        html += `<div class="${cls.join(' ')}" title="${tip}">${day}</div>`;
+        html += `<div class="${cls.join(' ')}" title="${list.map(x => x.title).join(' | ')}">${day}</div>`;
       }
       grid.innerHTML = html;
 
-      // Countdown to next upcoming event
-      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
       const next = sorted.find(e => new Date(e.date + 'T00:00:00') >= startToday);
       const cdEl = document.getElementById('nextCountdown');
@@ -428,94 +492,69 @@
         const diff = Math.round((new Date(next.date + 'T00:00:00') - startToday) / 86400000);
         cdEl.textContent = diff === 0 ? `Hôm nay: ${next.title}` : `Còn ${diff} ngày`;
         cdEl.title = `${next.title} (${next.date})`;
-      } else {
-        cdEl.textContent = 'Chưa có mốc mới';
-      }
+      } else cdEl.textContent = 'Chưa có mốc mới';
 
-      // List milestones for selected year
       const listEl = document.getElementById('milestoneList');
-      const yearEvents = sorted.filter(e => e.date.startsWith(String(calYear)));
-      listEl.innerHTML = yearEvents.map(ev => `
-        <li class="milestone-item">
-          <div>
-            <span class="${ev.type === 'exam' ? 'badge-exam' : 'badge-holiday'}">[${ev.type === 'exam' ? 'THI' : 'NGHỈ'}]</span>
-            <b>${ev.date.slice(5)}</b> · ${ev.title}
-          </div>
-          <button class="del-btn" data-id="${ev.id}" title="Xóa">×</button>
-        </li>
-      `).join('') || `<li class="milestone-item" style="color:var(--muted)">Chưa có mốc cho năm ${calYear}.</li>`;
+      const yearEvents = sorted.filter(e => e.date.startsWith(String(calYear)) && (eventFilter === 'all' || e.type === eventFilter));
+      listEl.innerHTML = yearEvents.map(ev => {
+        const diff = Math.round((new Date(ev.date + 'T00:00:00') - startToday) / 86400000);
+        const urgent = diff >= 0 && diff <= 14;
+        return `
+          <li class="milestone-item ${urgent ? 'urgent' : ''}">
+            <div>
+              <span class="${ev.type === 'exam' ? 'badge-exam' : 'badge-holiday'}">[${ev.type === 'exam' ? 'THI' : 'NGHỈ'}]</span>
+              <b>${ev.date.slice(5)}</b> · ${ev.title} ${diff >= 0 ? `<span style="color:var(--muted)">(${diff}d)</span>` : ''}
+            </div>
+            <button class="del-btn" data-id="${ev.id}" title="Xóa">×</button>
+          </li>
+        `;
+      }).join('') || `<li class="milestone-item" style="color:var(--muted)">Chưa có mốc phù hợp.</li>`;
 
       listEl.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => {
-        events = events.filter(x => x.id !== b.dataset.id);
-        saveEvents();
+        events = events.filter(x => x.id !== b.dataset.id); saveEvents();
       }));
     }
 
     document.querySelectorAll('[data-year]').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-year]').forEach(x => x.classList.remove('active'));
-      btn.classList.add('active');
-      calYear = Number(btn.dataset.year);
-      renderCalendar();
+      document.querySelectorAll('[data-year]').forEach(x => x.classList.remove('active')); btn.classList.add('active');
+      calYear = Number(btn.dataset.year); renderCalendar();
+    }));
+    document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active')); btn.classList.add('active');
+      eventFilter = btn.dataset.filter; renderCalendar();
     }));
     document.getElementById('prevMonth').addEventListener('click', () => {
-      calMonth--;
-      if (calMonth < 0) { calMonth = 11; calYear = Math.max(2026, calYear - 1); }
-      document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear));
-      renderCalendar();
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear = Math.max(2026, calYear - 1); }
+      document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar();
     });
     document.getElementById('nextMonth').addEventListener('click', () => {
-      calMonth++;
-      if (calMonth > 11) { calMonth = 0; calYear = Math.min(2027, calYear + 1); }
-      document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear));
-      renderCalendar();
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear = Math.min(2027, calYear + 1); }
+      document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar();
     });
     document.getElementById('evForm').addEventListener('submit', e => {
       e.preventDefault();
-      const title = document.getElementById('evTitle').value.trim();
-      const date = document.getElementById('evDate').value;
-      const type = document.getElementById('evType').value;
+      const title = document.getElementById('evTitle').value.trim(), date = document.getElementById('evDate').value, type = document.getElementById('evType').value;
       if (!title || !date) return;
       events.push({ id: 'ev_' + Date.now(), title, date, type });
       const y = Number(date.slice(0, 4));
-      if (y === 2026 || y === 2027) {
-        calYear = y; calMonth = Number(date.slice(5, 7)) - 1;
-        document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear));
-      }
-      document.getElementById('evTitle').value = '';
-      saveEvents();
+      if (y === 2026 || y === 2027) { calYear = y; calMonth = Number(date.slice(5, 7)) - 1; document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); }
+      document.getElementById('evTitle').value = ''; saveEvents();
     });
 
     // ====== CANVAS AMBIENT FX ======
-    const fxCanvas = document.getElementById('fxCanvas');
-    const fxCtx = fxCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
     let fxOn = true, particles = [];
     function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
-    function initParticles() {
-      particles = Array.from({ length: 65 }, () => ({
-        x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height,
-        len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8,
-        drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2
-      }));
-    }
-    resizeFx(); initParticles();
-    window.addEventListener('resize', () => { resizeFx(); initParticles(); });
+    function initParticles() { particles = Array.from({ length: 65 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 })); }
+    resizeFx(); initParticles(); window.addEventListener('resize', () => { resizeFx(); initParticles(); });
     function drawFx() {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       if (fxOn) {
-        const theme = document.body.getAttribute('data-theme');
-        const color = getComputedStyle(document.body).getPropertyValue('--fx').trim() || 'rgba(167,243,208,0.3)';
+        const theme = document.body.getAttribute('data-theme'), color = getComputedStyle(document.body).getPropertyValue('--fx').trim() || 'rgba(167,243,208,0.3)';
         fxCtx.strokeStyle = color; fxCtx.fillStyle = color;
         for (const p of particles) {
-          if (theme === 'cafe') {
-            fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
-            p.y -= p.speed * 0.28; p.x += Math.sin(p.y * 0.02) * 0.35;
-            if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; }
-          } else {
-            fxCtx.lineWidth = 1.1; fxCtx.beginPath();
-            fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len); fxCtx.stroke();
-            p.x += p.drift; p.y += p.speed * 2.2;
-            if (p.y > fxCanvas.height || p.x < 0) { p.y = -15; p.x = Math.random() * (fxCanvas.width + 120); }
-          }
+          if (theme === 'cafe') { fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill(); p.y -= p.speed * 0.28; p.x += Math.sin(p.y * 0.02) * 0.35; if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; } }
+          else { fxCtx.lineWidth = 1.1; fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len); fxCtx.stroke(); p.x += p.drift; p.y += p.speed * 2.2; if (p.y > fxCanvas.height || p.x < 0) { p.y = -15; p.x = Math.random() * (fxCanvas.width + 120); } }
         }
       }
       requestAnimationFrame(drawFx);
@@ -524,13 +563,10 @@
     document.getElementById('fxBtn').addEventListener('click', e => { fxOn = !fxOn; e.target.textContent = `Hiệu ứng: ${fxOn ? 'Bật' : 'Tắt'}`; e.target.classList.toggle('active', fxOn); });
 
     // ====== POMODORO ======
-    const CIRC = 2 * Math.PI * 96;
-    const ringFg = document.getElementById('ringFg');
+    const CIRC = 2 * Math.PI * 96, ringFg = document.getElementById('ringFg');
     ringFg.style.strokeDasharray = CIRC;
-    let totalSec = 25 * 60, remainingSec = totalSec, timerId = null;
-    let currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true;
-    const dateKey = offset => { const d = new Date(); d.setDate(d.getDate() - offset); return d.toISOString().slice(0, 10); };
-    const today = dateKey(0), sessionKey = 'swm2_sessions_' + today, minKey = 'swm2_mins_' + today;
+    let totalSec = 25 * 60, remainingSec = totalSec, timerId = null, currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true;
+    const sessionKey = 'swm2_sessions_' + today, minKey = 'swm2_mins_' + today;
     let sessions = Number(localStorage.getItem(sessionKey) || 0), focusMins = Number(localStorage.getItem(minKey) || 0);
     let goal = Number(localStorage.getItem('swm2_goal') || 6);
     const timeDisplay = document.getElementById('timeDisplay'), statusText = document.getElementById('statusText');
@@ -539,60 +575,48 @@
 
     let audioCtx = null; const nodes = {};
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-    function tone(freq, startOffset, dur, vol = 0.14) {
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset;
-      osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur);
-    }
-    function playChime() {
-      if (!soundOn) return; ensureAudio();
-      const s = document.getElementById('chimeStyle').value;
-      if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); }
-      else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); }
-      else tone(587.33, 0, 1.3);
-    }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3', { body: msg }); }
+    function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
+    function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.1', { body: msg }); }
     function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
     function renderWeekChart() {
       const svg = document.getElementById('weekChart');
       const days = Array.from({ length: 7 }, (_, i) => { const k = dateKey(6 - i); return { label: k.slice(5), count: Number(localStorage.getItem('swm2_sessions_' + k) || 0) }; });
       const max = Math.max(goal, ...days.map(d => d.count), 1);
-      svg.innerHTML = days.map((d, i) => {
-        const h = Math.round((d.count / max) * 66), x = 14 + i * 43, y = 82 - h, isToday = i === 6;
-        return `<rect x="${x}" y="${y}" width="26" height="${Math.max(h, 4)}" rx="6" fill="${isToday ? 'var(--accent-2)' : 'rgba(255,255,255,0.22)'}"></rect>
-                <text x="${x + 13}" y="76" text-anchor="middle" font-size="9" fill="#0b141a" font-weight="700">${d.count || ''}</text>
-                <text x="${x + 13}" y="102" text-anchor="middle" font-size="9" fill="#9aa9b4">${d.label}</text>`;
-      }).join('');
+      svg.innerHTML = days.map((d, i) => { const h = Math.round((d.count / max) * 66), x = 14 + i * 43, y = 82 - h, isToday = i === 6; return `<rect x="${x}" y="${y}" width="26" height="${Math.max(h, 4)}" rx="6" fill="${isToday ? 'var(--accent-2)' : 'rgba(255,255,255,0.22)'}"></rect><text x="${x + 13}" y="76" text-anchor="middle" font-size="9" fill="#0b141a" font-weight="700">${d.count || ''}</text><text x="${x + 13}" y="102" text-anchor="middle" font-size="9" fill="#9aa9b4">${d.label}</text>`; }).join('');
     }
     function renderStats() {
       document.getElementById('sessionCount').textContent = sessions; document.getElementById('goalShow').textContent = goal;
       document.getElementById('focusMinutes').textContent = `${focusMins} phút`;
       document.getElementById('progressFill').style.width = Math.min(100, Math.round((sessions / Math.max(1, goal)) * 100)) + '%';
-      renderWeekChart();
+      renderWeekChart(); renderSubjects();
     }
-    function updateUI() { timeDisplay.textContent = formatTime(remainingSec); ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec)); document.title = `${formatTime(remainingSec)} — Study With Me v3`; }
-    function completeSession(label) { playChime(); notifyUser(label); if (!isBreak) { sessions++; focusMins += Math.round(totalSec / 60); localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); renderStats(); } statusText.textContent = label; }
+    function updateUI() { timeDisplay.textContent = formatTime(remainingSec); ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec)); document.title = `${formatTime(remainingSec)} · ${currentSubject}`; }
+    function completeSession(label) {
+      playChime(); notifyUser(label);
+      if (!isBreak) {
+        const mins = Math.round(totalSec / 60);
+        sessions++; focusMins += mins;
+        subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins;
+        localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins));
+        renderStats();
+      }
+      statusText.textContent = label;
+    }
     function toggleTimer() {
-      if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = 'Đang tạm dừng'; return; }
-      startBtn.textContent = 'Tạm dừng'; statusText.textContent = currentLabel;
-      timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : 'Xong 1 phiên! Nghỉ nhẹ nhé ☕'); } }, 1000);
+      if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = `Tạm dừng · ${currentSubject}`; return; }
+      startBtn.textContent = 'Tạm dừng'; statusText.textContent = isBreak ? currentLabel : `${currentLabel} · ${currentSubject}`;
+      timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : `Xong 1 phiên ${currentSubject}! Nghỉ nhẹ nhé ☕`); } }, 1000);
     }
-    function resetTimer() { clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = 'Sẵn sàng bắt đầu'; updateUI(); }
+    function resetTimer() { clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = `Sẵn sàng · ${currentSubject}`; updateUI(); }
 
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
-      totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetTimer();
-    }));
-    document.getElementById('applyCustom').addEventListener('click', () => {
-      const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25));
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false; resetTimer();
-    });
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetTimer(); }));
+    document.getElementById('applyCustom').addEventListener('click', () => { const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25)); document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false; resetTimer(); });
     goalInput.addEventListener('change', () => { goal = Math.max(1, Math.min(24, Number(goalInput.value) || 6)); localStorage.setItem('swm2_goal', goal); renderStats(); });
     document.getElementById('soundToggle').addEventListener('click', e => { soundOn = !soundOn; e.target.textContent = `Chuông: ${soundOn ? 'Bật' : 'Tắt'}`; });
     document.getElementById('notifyBtn').addEventListener('click', async () => { if (!('Notification' in window)) return alert('Trình duyệt không hỗ trợ thông báo.'); alert((await Notification.requestPermission()) === 'granted' ? 'Đã bật thông báo!' : 'Chưa được cấp quyền.'); });
-    document.getElementById('skipBtn').addEventListener('click', () => { isBreak = false; completeSession('Đã ghi nhận +1 phiên học'); });
+    document.getElementById('skipBtn').addEventListener('click', () => { isBreak = false; completeSession(`Đã ghi nhận +1 phiên ${currentSubject}`); });
     startBtn.addEventListener('click', toggleTimer); document.getElementById('resetBtn').addEventListener('click', resetTimer);
 
     const savedTheme = localStorage.getItem('swm2_theme') || 'night';
@@ -614,32 +638,50 @@
       if (type === 'rain') { const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 680; src.connect(f); f.connect(gain); } else src.connect(gain);
       gain.connect(audioCtx.destination); src.start(0); return gain;
     }
-    function setNoiseVol(type, sId, pId, maxG, val) {
-      document.getElementById(sId).value = val; document.getElementById(pId).textContent = val + '%';
-      if (val > 0 && !nodes[type]) { ensureAudio(); nodes[type] = createNoise(type); }
-      if (nodes[type]) { ensureAudio(); nodes[type].gain.setTargetAtTime((val / 100) * maxG, audioCtx.currentTime, 0.08); }
-    }
+    function setNoiseVol(type, sId, pId, maxG, val) { document.getElementById(sId).value = val; document.getElementById(pId).textContent = val + '%'; if (val > 0 && !nodes[type]) { ensureAudio(); nodes[type] = createNoise(type); } if (nodes[type]) { ensureAudio(); nodes[type].gain.setTargetAtTime((val / 100) * maxG, audioCtx.currentTime, 0.08); } }
     [['rain','rainVol','rainPct',0.25],['white','whiteVol','whitePct',0.08],['brown','brownVol','brownPct',0.22]].forEach(([t,s,p,g]) => document.getElementById(s).addEventListener('input', e => setNoiseVol(t, s, p, g, Number(e.target.value))));
     document.getElementById('presetRain').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,45); setNoiseVol('brown','brownVol','brownPct',0.22,20); });
     document.getElementById('muteAll').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,0); setNoiseVol('white','whiteVol','whitePct',0.08,0); setNoiseVol('brown','brownVol','brownPct',0.22,0); });
 
     // YouTube
-    const ytFrame = document.getElementById('ytFrame');
-    document.querySelectorAll('.presets .chip').forEach(ch => ch.addEventListener('click', () => { document.querySelectorAll('.presets .chip').forEach(x => x.classList.remove('active')); ch.classList.add('active'); ytFrame.src = `https://www.youtube.com/embed/${ch.dataset.yt}?rel=0`; }));
-    document.getElementById('loadYt').addEventListener('click', () => { const m = document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/); if (m) ytFrame.src = `https://www.youtube.com/embed/${m[1]}?rel=0`; else alert('Link YouTube chưa hợp lệ.'); });
+    const ytFrame = document.getElementById('ytFrame'), ytStatus = document.getElementById('ytStatus');
+    document.querySelectorAll('.presets .chip').forEach(ch => ch.addEventListener('click', () => { document.querySelectorAll('.presets .chip').forEach(x => x.classList.remove('active')); ch.classList.add('active'); ytFrame.src = `https://www.youtube.com/embed/${ch.dataset.yt}?rel=0`; ytStatus.textContent = `Đang nạp preset: ${ch.textContent}`; }));
+    document.getElementById('loadYt').addEventListener('click', () => { const m = document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/); if (m) { ytFrame.src = `https://www.youtube.com/embed/${m[1]}?rel=0`; ytStatus.textContent = 'Đã nạp link YouTube.'; } else { ytStatus.textContent = 'Link YouTube chưa hợp lệ.'; } });
 
-    // Todos & Note
+    // Todos, Note & Backup
     let todos = JSON.parse(localStorage.getItem('swm2_todos') || '[]');
     const todoList = document.getElementById('todoList'), todoInput = document.getElementById('todoText');
     function renderTodos() { todoList.innerHTML = ''; todos.forEach((t, i) => { const li = document.createElement('li'); li.className = 'todo-item' + (t.done ? ' done' : ''); li.innerHTML = `<span>${t.text}</span><button class="del-btn">×</button>`; li.querySelector('span').onclick = () => { todos[i].done = !todos[i].done; saveTodos(); }; li.querySelector('.del-btn').onclick = () => { todos.splice(i, 1); saveTodos(); }; todoList.appendChild(li); }); }
     function saveTodos() { localStorage.setItem('swm2_todos', JSON.stringify(todos)); renderTodos(); }
     document.getElementById('addTodo').addEventListener('click', () => { const v = todoInput.value.trim(); if (!v) return; todos.push({ text: v, done: false }); todoInput.value = ''; saveTodos(); });
     todoInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addTodo').click(); });
+
     const noteEl = document.getElementById('quickNote'); noteEl.value = localStorage.getItem('swm2_note') || ''; noteEl.addEventListener('input', () => localStorage.setItem('swm2_note', noteEl.value));
     document.getElementById('copySummaryBtn').addEventListener('click', async () => {
       const done = todos.filter(t => t.done).map(t => `- ${t.text}`).join('\n') || '- (chưa tích mục nào)';
-      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút)\nHoàn thành:\n${done}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
+      const subjLine = Object.entries(subjMins).filter(([, m]) => m > 0).map(([k, m]) => `${k}: ${m}p`).join(', ') || 'chưa có';
+      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút | ${subjLine})\nHoàn thành:\n${done}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
       try { await navigator.clipboard.writeText(summary); alert('Đã copy tóm tắt!'); } catch { alert(summary); }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k.startsWith('swm2_') || k.startsWith('swm3_')) payload[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `study-backup-${today}.json`; a.click();
+    });
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files[0]; if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        Object.entries(data).forEach(([k, v]) => { if (k.startsWith('swm2_') || k.startsWith('swm3_')) localStorage.setItem(k, v); });
+        alert('Đã nhập backup! Trang sẽ tải lại.'); location.reload();
+      } catch { alert('File JSON không hợp lệ.'); }
     });
 
     // Break Minigame
@@ -657,26 +699,16 @@
       function draw() {
         const item = pool[idx % pool.length];
         gamePanel.innerHTML = `<div class="game-meta"><span>Điểm: <b>${score}</b></span><span>Thời gian: <b id="gLeft">${left}s</b></span></div><div style="font-weight:700;font-size:1rem;line-height:1.45;">${item.q}</div><div class="game-opts">${item.opts.map((o, i) => `<button class="btn btn-ghost" data-i="${i}">${o}</button>`).join('')}</div><div id="gFb" style="margin-top:10px;font-size:0.84rem;color:var(--accent-2);min-height:20px;"></div>`;
-        gamePanel.querySelectorAll('.game-opts button').forEach(b => b.addEventListener('click', () => {
-          const ok = Number(b.dataset.i) === item.a;
-          if (ok) { score++; document.getElementById('gFb').textContent = 'Chuẩn! +1'; } else { document.getElementById('gFb').textContent = `Bẫy rồi — đáp án: ${item.opts[item.a]}`; }
-          idx++; setTimeout(draw, 350);
-        }));
+        gamePanel.querySelectorAll('.game-opts button').forEach(b => b.addEventListener('click', () => { const ok = Number(b.dataset.i) === item.a; if (ok) { score++; document.getElementById('gFb').textContent = 'Chuẩn! +1'; } else { document.getElementById('gFb').textContent = `Bẫy rồi — đáp án: ${item.opts[item.a]}`; } idx++; setTimeout(draw, 350); }));
       }
-      draw();
-      recallTimer = setInterval(() => { left--; const el = document.getElementById('gLeft'); if (el) el.textContent = left + 's'; if (left <= 0) { stopGameLoops(); gamePanel.innerHTML = `<div style="font-size:1.1rem;font-weight:800;">Hết 60s! Bạn được ${score} câu đúng.</div><button class="btn btn-primary" style="margin-top:12px;" id="retryRecall">Chơi lại</button>`; document.getElementById('retryRecall').onclick = renderRecall; } }, 1000);
+      draw(); recallTimer = setInterval(() => { left--; const el = document.getElementById('gLeft'); if (el) el.textContent = left + 's'; if (left <= 0) { stopGameLoops(); gamePanel.innerHTML = `<div style="font-size:1.1rem;font-weight:800;">Hết 60s! Bạn được ${score} câu đúng.</div><button class="btn btn-primary" style="margin-top:12px;" id="retryRecall">Chơi lại</button>`; document.getElementById('retryRecall').onclick = renderRecall; } }, 1000);
     }
     function renderMemory() {
       stopGameLoops(); let seq = '', round = 1;
       function nextSeq() {
         const chars = 'ATGC1234'; seq = Array.from({ length: 3 + round }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
         gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Nhớ trong 3.5s</span></div><div style="font-size:1.6rem;font-weight:800;letter-spacing:4px;margin:14px 0;">${seq}</div>`;
-        setTimeout(() => {
-          if (!modal.classList.contains('open')) return;
-          gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Gõ lại chuỗi</span></div><input class="game-input" id="memAns" placeholder="Nhập chuỗi vừa thấy..." autocomplete="off" /><button class="btn btn-primary" style="margin-top:10px;" id="memCheck">Kiểm tra</button>`;
-          const inp = document.getElementById('memAns'); inp.focus();
-          document.getElementById('memCheck').onclick = () => { if (inp.value.trim().toUpperCase() === seq) { round++; nextSeq(); } else { gamePanel.innerHTML = `<div style="font-weight:800;">Dừng ở vòng ${round}! Chuỗi đúng: ${seq}</div><button class="btn btn-primary" style="margin-top:12px;" id="memRetry">Thử lại</button>`; document.getElementById('memRetry').onclick = renderMemory; } };
-        }, 3500);
+        setTimeout(() => { if (!modal.classList.contains('open')) return; gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Gõ lại chuỗi</span></div><input class="game-input" id="memAns" placeholder="Nhập chuỗi vừa thấy..." autocomplete="off" /><button class="btn btn-primary" style="margin-top:10px;" id="memCheck">Kiểm tra</button>`; const inp = document.getElementById('memAns'); inp.focus(); document.getElementById('memCheck').onclick = () => { if (inp.value.trim().toUpperCase() === seq) { round++; nextSeq(); } else { gamePanel.innerHTML = `<div style="font-weight:800;">Dừng ở vòng ${round}! Chuỗi đúng: ${seq}</div><button class="btn btn-primary" style="margin-top:12px;" id="memRetry">Thử lại</button>`; document.getElementById('memRetry').onclick = renderMemory; } }; }, 3500);
       }
       nextSeq();
     }

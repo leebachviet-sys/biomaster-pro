@@ -1,2 +1,2 @@
-# biomaster-pro
-BioMaster Pro - ứng dụng ôn thi đại học môn Sinh học
+# studywithme2310
+học cùng tôi

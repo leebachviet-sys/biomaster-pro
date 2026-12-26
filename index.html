@@ -1372,19 +1372,91 @@
     function syncVoiceBtn(){voiceToggleBtn.textContent=`Giọng: ${voiceOn?'Gojo':'Tắt'}`;voiceToggleBtn.classList.toggle('active',voiceOn);}
     syncVoiceBtn();
     voiceToggleBtn.addEventListener('click',()=>{voiceOn=!voiceOn;localStorage.setItem('swm3_voice_on',String(voiceOn));syncVoiceBtn();if(!voiceOn&&'speechSynthesis'in window){speechSynthesis.cancel();isDucking=false;applyNoiseGains();}});
+function pickBestVoice() {
+  const voices = speechSynthesis.getVoices() || [];
+  const viVoices = voices.filter(v => /vi/i.test(v.lang));
+  const preferred = [
+    v => /natural|neural|premium|enhanced/i.test(v.name),
+    v => /nam|minh|google/i.test(v.name),
+    () => true
+  ];
+  for (const rule of preferred) {
+    const found = viVoices.find(rule);
+    if (found) return found;
+  }
+  return voices[0] || null;
+}
 
-    function speakGojo(text){
-      if(!voiceOn||!('speechSynthesis'in window)||!text)return;
-      try{
-        speechSynthesis.cancel();
-        const clean=text.replace(/[•🌸🔥😼☕📍🎆⚠️🎁⚡♾️]/g,'').slice(0,260);
-        const u=new SpeechSynthesisUtterance(clean);
-        const vi=speechSynthesis.getVoices().find(v=>/vi/i.test(v.lang));
-        if(vi)u.voice=vi;
-        u.lang='vi-VN'; u.pitch=0.85; u.rate=1.04;
-        u.onstart=()=>{isDucking=true;applyNoiseGains();avatars.forEach(a=>a.classList.add('speaking'));};
-        u.onend=u.onerror=()=>{isDucking=false;applyNoiseGains();avatars.forEach(a=>a.classList.remove('speaking'));};
-        speechSynthesis.speak(u);
+async function speakGojo(text) {
+  if (!voiceOn || !text) return;
+  const clean = text
+    .replace(/[•🌸🔥🐺☕️🧠⚠️🎁⚡♾️]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 260);
+  if (!clean) return;
+
+  // Nếu có cấu hình endpoint TTS riêng (ví dụ /api/tts trên Vercel), ưu tiên dùng
+  if (window.GOJO_TTS_ENDPOINT) {
+    try {
+      const res = await fetch(window.GOJO_TTS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean })
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        isDucking = true;
+        applyNoiseGains();
+        avatars.forEach(a => a.classList.add('speaking'));
+        audio.onended = audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          isDucking = false;
+          applyNoiseGains();
+          avatars.forEach(a => a.classList.remove('speaking'));
+        };
+        await audio.play();
+        return;
+      }
+    } catch (_) {}
+  }
+
+  if (!('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const parts = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
+    const voice = pickBestVoice();
+
+    parts.forEach((part, idx) => {
+      const u = new SpeechSynthesisUtterance(part.trim());
+      if (voice) u.voice = voice;
+      u.lang = voice?.lang || 'vi-VN';
+      u.pitch = 0.92;
+      u.rate = 1.03;
+      if (idx === 0) {
+        u.onstart = () => {
+          isDucking = true;
+          applyNoiseGains();
+          avatars.forEach(a => a.classList.add('speaking'));
+        };
+      }
+      if (idx === parts.length - 1) {
+        u.onend = u.onerror = () => {
+          isDucking = false;
+          applyNoiseGains();
+          avatars.forEach(a => a.classList.remove('speaking'));
+        };
+      }
+      speechSynthesis.speak(u);
+    });
+  } catch (_) {
+    isDucking = false;
+    applyNoiseGains();
+    avatars.forEach(a => a.classList.remove('speaking'));
+  }
+}
       }catch{isDucking=false;applyNoiseGains();avatars.forEach(a=>a.classList.remove('speaking'));}
     }
 

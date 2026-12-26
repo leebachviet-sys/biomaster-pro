@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi,en">
+<html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.6 — Pomodoro & Chill</title>
+  <title>Study With Me v3.8 — Pomodoro & Chill</title>
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%230e1419'/%3E%3Cpath d='M8 10l4 4h8l4-4v11a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5V10z' fill='%23f8fafc'/%3E%3Crect x='11' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Crect x='18' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Cpath d='M25 5c2.8 2.6 3.5 6.2 1.8 9.2-1.2 2-3.5 2.8-5.3 1.7 1.4-1.3 1.7-3.4.5-5.1-1.3 1.2-1.7 3.2-.6 5-2.6-1.7-3.3-5.6-1.4-9.1.9-1.7 2.4-3.1 5-4.7z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0e1419;
@@ -42,7 +43,6 @@
       --accent: #38bdf8; --accent-2: #67e8f9; --ring: #38bdf8; --fx: rgba(103, 232, 249, 0.35);
     }
 
-    /* Streak Flame Tiers */
     body[data-fire="ember"] { --fire-1: #fb923c; --fire-2: #ef4444; --fire-glow: rgba(249, 115, 22, 0.45); }
     body[data-fire="blaze"] { --fire-1: #f97316; --fire-2: #dc2626; --fire-glow: rgba(239, 68, 68, 0.58); }
     body[data-fire="inferno"] { --fire-1: #f43f5e; --fire-2: #a855f7; --fire-glow: rgba(244, 63, 94, 0.65); }
@@ -59,7 +59,7 @@
       transition: background 0.45s ease; overflow-x: hidden;
     }
 
-    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.82; }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.84; }
 
     .app {
       position: relative; z-index: 1; width: 100%; max-width: 1160px;
@@ -80,54 +80,38 @@
     .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
 
-    /* TikTok-style Streak Pill */
     .streak-pill {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
       color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
       border: 1px solid color-mix(in srgb, var(--fire-1) 65%, transparent);
       box-shadow: 0 0 14px var(--fire-glow); cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.25s ease;
     }
-    .streak-pill:hover { transform: translateY(-1px) scale(1.03); }
-    .streak-flame { display: inline-block; font-size: 1rem; transform-origin: 50% 80%; animation: flameIdle 1.3s ease-in-out infinite; }
+    .streak-flame { display: inline-block; font-size: 1rem; animation: flameIdle 1.2s ease-in-out infinite; }
     body[data-fire="ember"] .streak-flame { animation: flameEmber 0.9s ease-in-out infinite; }
     body[data-fire="blaze"] .streak-flame { animation: flameBlaze 0.7s ease-in-out infinite; }
     body[data-fire="inferno"] .streak-flame,
     body[data-fire="solar"] .streak-flame,
     body[data-fire="nova"] .streak-flame,
     body[data-fire="mythic"] .streak-flame,
-    body[data-fire="eternal"] .streak-flame {
-      animation: flameInferno 0.52s ease-in-out infinite;
-      filter: drop-shadow(0 0 8px var(--fire-1));
-    }
+    body[data-fire="eternal"] .streak-flame { animation: flameInferno 0.52s ease-in-out infinite; }
     .streak-pill.burst { animation: streakPop 0.7s cubic-bezier(0.2, 1.4, 0.3, 1); }
 
     @keyframes flameIdle { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(3deg); } }
     @keyframes flameEmber { 0%,100% { transform: scale(1.05) rotate(-4deg); } 50% { transform: scale(1.2) rotate(5deg); } }
     @keyframes flameBlaze { 0%,100% { transform: scale(1.12) rotate(-6deg); } 50% { transform: scale(1.3) rotate(6deg); } }
-    @keyframes flameInferno {
-      0% { transform: scale(1.16) rotate(-7deg) translateY(0); }
-      50% { transform: scale(1.38) rotate(7deg) translateY(-2px); }
-      100% { transform: scale(1.16) rotate(-7deg) translateY(0); }
-    }
-    @keyframes streakPop {
-      0% { transform: scale(1); box-shadow: 0 0 14px var(--fire-glow); }
-      45% { transform: scale(1.18); box-shadow: 0 0 34px var(--fire-1); }
-      100% { transform: scale(1); box-shadow: 0 0 20px var(--fire-glow); }
-    }
+    @keyframes flameInferno { 0%,100% { transform: scale(1.18) rotate(-7deg); } 50% { transform: scale(1.38) rotate(7deg) translateY(-2px); } }
+    @keyframes streakPop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
     .streak-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px; border-radius: 14px; margin-bottom: 14px; font-size: 0.82rem;
       background: linear-gradient(90deg, color-mix(in srgb, var(--fire-2) 24%, transparent), color-mix(in srgb, var(--fire-1) 16%, transparent));
       border: 1px solid color-mix(in srgb, var(--fire-1) 55%, transparent);
-      box-shadow: inset 0 0 20px var(--fire-glow);
     }
     .streak-banner.show { display: flex; }
 
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
     .chip, .theme-dot {
       border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
       color: var(--muted); border-radius: 999px; padding: 5px 11px;
@@ -239,18 +223,28 @@
     .streak-step.done {
       color: #fff; border-color: color-mix(in srgb, var(--fire-1) 70%, transparent);
       background: color-mix(in srgb, var(--fire-2) 22%, transparent);
-      box-shadow: 0 0 12px var(--fire-glow);
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(5, 9, 13, 0.72);
-      backdrop-filter: blur(8px); display: none; place-items: center; z-index: 50; padding: 16px;
+      position: fixed; inset: 0; background: rgba(5, 9, 13, 0.78);
+      backdrop-filter: blur(10px); display: none; place-items: center; z-index: 60; padding: 16px;
     }
     .modal-backdrop.open { display: grid; }
     .modal {
       width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      border-radius: 22px; padding: 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55);
     }
+    .gender-modal { max-width: 420px; text-align: center; }
+    .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .gender-card {
+      padding: 18px 12px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .gender-card:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(125,211,252,0.12); }
+    .gender-card small { font-weight: 500; color: var(--muted); }
+
     .game-tabs { display: flex; gap: 6px; margin: 12px 0 16px; flex-wrap: wrap; }
     .game-box { background: rgba(0,0,0,0.22); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
     .game-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
@@ -260,7 +254,6 @@
     .fish-dex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; font-size: 0.76rem; }
     .fish-pill { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
 
-    /* Pixel Cat Bot Bubble, Launcher & Drawer */
     .bot-bubble {
       position: fixed; right: 24px; bottom: 78px; z-index: 44;
       max-width: 248px; padding: 8px 12px; border-radius: 14px;
@@ -279,9 +272,7 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 999px;
       padding: 6px 14px 6px 8px; color: var(--text); font-weight: 700; font-size: 0.84rem;
       cursor: pointer; box-shadow: 0 14px 36px rgba(0,0,0,0.45); backdrop-filter: blur(14px);
-      transition: transform 0.2s ease, border-color 0.2s ease;
     }
-    .bot-launcher:hover { transform: translateY(-2px); border-color: var(--accent); }
     .bot-launcher[data-mood="cold"] { border-color: #7dd3fc; }
     .bot-launcher[data-mood="grind"] { border-color: var(--accent-2); }
     .bot-launcher[data-mood="late"] { border-color: var(--warn); }
@@ -328,12 +319,34 @@
 <body data-theme="night" data-fire="spark">
   <canvas id="fxCanvas"></canvas>
 
+  <!-- Onboarding Gender Modal -->
+  <div class="modal-backdrop" id="genderModal">
+    <div class="modal gender-modal">
+      <div class="brand" style="font-size:1.25rem;">🌸 Mèo Hoa hỏi nhẹ trước khi vào bàn</div>
+      <p style="margin-top:8px;color:var(--muted);font-size:0.88rem;line-height:1.45;">
+        Bạn là nam hay nữ để Mèo Hoa chỉnh cách xưng hô, lời nhắc và độ cà khịa cho hợp?
+      </p>
+      <div class="gender-grid">
+        <button class="gender-card" data-gender="male">
+          <span style="font-size:1.6rem;">🧢</span>
+          <span>Nam</span>
+          <small>Mèo Hoa gọi "cậu chủ"</small>
+        </button>
+        <button class="gender-card" data-gender="female">
+          <span style="font-size:1.6rem;">🎀</span>
+          <span>Nữ</span>
+          <small>Mèo Hoa gọi "tiểu thư"</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <div class="stack">
       <div class="card">
         <div class="header">
           <div class="brand-row">
-            <div class="brand">☕ Study With Me v3.6</div>
+            <div class="brand">☕ Study With Me v3.8</div>
             <button class="streak-pill" id="streakPill" title="Xem chi tiết chuỗi & mốc lửa">
               <span class="streak-flame" id="streakFlame">🔥</span>
               <span id="streakCount">0</span>
@@ -347,6 +360,7 @@
               <button class="theme-dot" data-theme="cafe" style="background:#fdba74" title="Warm Cafe"></button>
               <button class="theme-dot" data-theme="ocean" style="background:#0284c7" title="Deep Ocean"></button>
             </div>
+            <button class="chip" id="genderBtn" title="Đổi giới tính cho Mèo Hoa">Giới tính: ...</button>
             <button class="chip active" id="fxBtn">Hiệu ứng: Bật</button>
             <button class="chip" id="gameBtn">Break Game</button>
             <button class="chip" id="lockGameBtn" title="Ẩn nút game khi đang cày">Khóa game</button>
@@ -445,6 +459,25 @@
     </div>
 
     <div class="stack side-col">
+      <div class="card" id="festCard">
+        <h3>
+          <span>🎆 Countdown Tết & Lễ</span>
+          <span class="chip" id="seasonBadge">Mùa: ...</span>
+        </h3>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="chip active" data-fest="tet27">Tết Dương</button>
+          <button class="chip" data-fest="lunar27">Tết Âm</button>
+          <button class="chip" data-fest="apr30">30/4–1/5</button>
+          <button class="chip" data-fest="sep2">2/9</button>
+        </div>
+        <div id="festTitle" style="font-weight:800;font-size:0.92rem;color:var(--accent-2);"></div>
+        <div id="festClock" style="font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0;">00d : 00h : 00m : 00s</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button class="chip" id="testFestFx">Test pháo hoa</button>
+          <button class="chip" id="cycleSeasonFx">Đổi/Test mùa</button>
+        </div>
+      </div>
+
       <div class="card">
         <h3>
           <span>🔥 Chuỗi Lửa TikTok</span>
@@ -631,7 +664,37 @@
   </div>
 
   <script>
-    // ====== HELPERS & STREAK ENGINE ======
+    // ====== GENDER ONBOARDING & PERSONA ======
+    let userGender = localStorage.getItem('swm3_gender') || '';
+    const genderModal = document.getElementById('genderModal');
+    const genderBtn = document.getElementById('genderBtn');
+
+    function getHonorific() {
+      return userGender === 'female' ? 'tiểu thư' : 'cậu chủ';
+    }
+    function getGenderLabel() {
+      return userGender === 'female' ? 'Nữ' : userGender === 'male' ? 'Nam' : 'Chưa chọn';
+    }
+    function updateGenderUI() {
+      genderBtn.textContent = `Giới tính: ${getGenderLabel()}`;
+    }
+    function setUserGender(g, announce = true) {
+      userGender = g;
+      localStorage.setItem('swm3_gender', g);
+      genderModal.classList.remove('open');
+      updateGenderUI();
+      if (announce) {
+        const h = getHonorific();
+        pushBotMsg(`Đã nhớ rồi! Từ giờ Mèo Hoa sẽ gọi là ${h} nha 🌸`);
+        sayBubble(`Chào ${h}, đổi xưng hô xong rồi đó!`);
+      }
+    }
+    genderBtn.addEventListener('click', () => genderModal.classList.add('open'));
+    document.querySelectorAll('.gender-card').forEach(btn => {
+      btn.addEventListener('click', () => setUserGender(btn.dataset.gender, true));
+    });
+
+    // ====== HELPERS, FAVICON & STREAK ENGINE ======
     const pad2 = n => String(n).padStart(2, '0');
     const localDateKey = offset => {
       const d = new Date();
@@ -647,6 +710,18 @@
       count: 0, best: 0, lastActiveDate: null, lastMilestonePopped: 0
     };
 
+    function updateFaviconByFire(days) {
+      const palette =
+        days >= 365 ? ['#67e8f9', '#f472b6'] :
+        days >= 60  ? ['#38bdf8', '#c084fc'] :
+        days >= 28  ? ['#fde047', '#f97316'] :
+        days >= 7   ? ['#fb923c', '#ef4444'] :
+                      ['#7dd3fc', '#a7f3d0'];
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='${palette[0]}'/><stop offset='100%25' stop-color='${palette[1]}'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='%230e1419'/><circle cx='16' cy='16' r='10' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='48 16'/><path d='M16 9c3.5 3.6 4.5 7.5 2 11.2-1.4 2-3.8 2.4-5.4 1 1.6-1.1 2-3 .7-4.8-1.4 1.3-1.8 3.2-.6 5-2.6-1.9-3-5.8-.7-9.6.9-1.5 2.2-2.2 4-2.8z' fill='url(%23g)'/></svg>`;
+      const link = document.getElementById('dynamicFavicon');
+      if (link) link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
     function getStreakTier(days) {
       if (days >= 365) return { key: 'eternal', label: 'Eternal 12M', icon: '☄️', sparks: 34, power: 2.2 };
       if (days >= 180) return { key: 'mythic', label: 'Mythic 6M', icon: '🌋', sparks: 26, power: 1.9 };
@@ -660,8 +735,7 @@
 
     function nextMilestoneTarget(days) {
       const hit = STREAK_MILESTONES.find(m => m > days);
-      if (hit) return hit;
-      return (Math.floor(days / 30) + 1) * 30;
+      return hit || (Math.floor(days / 30) + 1) * 30;
     }
 
     function saveStreak() { localStorage.setItem('swm3_streak', JSON.stringify(streakData)); }
@@ -708,7 +782,7 @@
         saveStreak();
         renderStreakUI();
         triggerFlameBurst(streakData.count, `🔥 MỐC ${streakData.count} NGÀY! Lửa ${getStreakTier(streakData.count).label} bùng nổ!`);
-        if (typeof sayBubble === 'function') sayBubble(`Đỉnh! Chuỗi chạm mốc ${streakData.count} ngày rồi cậu chủ 🔥`);
+        sayBubble(`Đỉnh! Chuỗi chạm mốc ${streakData.count} ngày rồi ${getHonorific()} 🔥`);
       } else {
         saveStreak();
         renderStreakUI();
@@ -721,6 +795,7 @@
       const tier = getStreakTier(d);
       const nextM = nextMilestoneTarget(d);
       document.body.setAttribute('data-fire', tier.key);
+      updateFaviconByFire(d);
       document.getElementById('streakFlame').textContent = tier.icon;
       document.getElementById('streakCount').textContent = d;
       document.getElementById('streakTierLabel').textContent = tier.label;
@@ -728,7 +803,6 @@
       document.getElementById('streakSummary').innerHTML =
         `Cấp lửa: <b style="color:var(--fire-1)">${tier.label}</b> · Còn <b>${Math.max(0, nextM - d)} ngày</b> tới mốc <b>${nextM}d</b>.<br>` +
         `Chuỗi giữ nhịp: 7 → 14 → 21 → 28 → 30 → 60 → 90 → 180 → 365 (12 tháng) & tiếp tục mỗi 30d.`;
-
       const roadSteps = [7, 14, 21, 28, 30, 60, 180, 365];
       document.getElementById('streakRoad').innerHTML = roadSteps.map(m =>
         `<div class="streak-step ${d >= m ? 'done' : ''}">${m === 365 ? '365d (12M)' : m + 'd'}</div>`
@@ -750,7 +824,7 @@
     document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => {
       currentSubject = b.dataset.subj; localStorage.setItem('swm3_subj', currentSubject); renderSubjects();
       if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`;
-      sayBubble(`Đổi sang ${currentSubject} à? Nhớ ghi lại chỗ hay bẫy nhé.`);
+      sayBubble(`Đổi sang ${currentSubject} à ${getHonorific()}? Nhớ ghi chỗ hay bẫy nhé.`);
     }));
 
     // ====== CALENDAR 2026–2027 ======
@@ -808,25 +882,41 @@
     document.getElementById('nextMonth').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear = Math.min(2027, calYear + 1); } document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar(); });
     document.getElementById('evForm').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('evTitle').value.trim(), date = document.getElementById('evDate').value, type = document.getElementById('evType').value; if (!title || !date) return; events.push({ id: 'ev_' + Date.now(), title, date, type }); const y = Number(date.slice(0, 4)); if (y === 2026 || y === 2027) { calYear = y; calMonth = Number(date.slice(5, 7)) - 1; document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); } document.getElementById('evTitle').value = ''; saveEvents(); });
 
-    // ====== CANVAS AMBIENT FX + FLAME EMBERS ======
+    // ====== CANVAS AMBIENT FX + SEASON + FLAME EMBERS ======
     const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
-    let fxOn = true, particles = [], embers = [];
+    let fxOn = true, particles = [], embers = [], seasonParticles = [];
+    const SEASONS = [
+      { key: 'spring', name: 'Xuân', months: [2, 3, 4], color: 'rgba(244,114,182,0.55)' },
+      { key: 'summer', name: 'Hạ', months: [5, 6, 7], color: 'rgba(56,189,248,0.45)' },
+      { key: 'autumn', name: 'Thu', months: [8, 9, 10], color: 'rgba(251,146,60,0.55)' },
+      { key: 'winter', name: 'Đông', months: [11, 12, 1], color: 'rgba(226,232,240,0.55)' }
+    ];
+    let overrideSeasonKey = localStorage.getItem('swm3_season_override') || '';
+    function getCurrentSeason() {
+      if (overrideSeasonKey) return SEASONS.find(s => s.key === overrideSeasonKey) || SEASONS[3];
+      const m = new Date().getMonth() + 1;
+      return SEASONS.find(s => s.months.includes(m)) || SEASONS[3];
+    }
     function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
-    function initParticles() { particles = Array.from({ length: 58 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 })); }
+    function initParticles() {
+      particles = Array.from({ length: 55 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 }));
+      seasonParticles = Array.from({ length: 34 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, r: 2 + Math.random() * 3.5, vy: 0.7 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 1.2, rot: Math.random() * Math.PI * 2 }));
+    }
     function spawnFireBurst(count = 28) {
       const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
       const f2 = getComputedStyle(document.body).getPropertyValue('--fire-2').trim() || '#ef4444';
       for (let i = 0; i < count; i++) {
-        embers.push({
-          x: fxCanvas.width * (0.18 + Math.random() * 0.64),
-          y: fxCanvas.height - 16 - Math.random() * 40,
-          vx: (Math.random() - 0.5) * 3.8,
-          vy: -(2.4 + Math.random() * 5.2),
-          size: 2.5 + Math.random() * 5.2,
-          life: 1,
-          decay: 0.014 + Math.random() * 0.018,
-          color: Math.random() > 0.45 ? f1 : f2
-        });
+        embers.push({ x: fxCanvas.width * (0.18 + Math.random() * 0.64), y: fxCanvas.height - 16 - Math.random() * 40, vx: (Math.random() - 0.5) * 3.8, vy: -(2.4 + Math.random() * 5.2), size: 2.5 + Math.random() * 5.2, life: 1, decay: 0.014 + Math.random() * 0.018, color: Math.random() > 0.45 ? f1 : f2 });
+      }
+    }
+    function spawnFestivalFireworks(kind = 'tet') {
+      const palette = kind === 'tet' ? ['#ef4444', '#facc15', '#fb923c', '#fde047'] : ['#38bdf8', '#f472b6', '#fde047', '#a7f3d0'];
+      for (let b = 0; b < 4; b++) {
+        const cx = fxCanvas.width * (0.2 + Math.random() * 0.6), cy = fxCanvas.height * (0.18 + Math.random() * 0.35);
+        for (let i = 0; i < 22; i++) {
+          const ang = (Math.PI * 2 * i) / 22, spd = 1.8 + Math.random() * 3.8;
+          embers.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, size: 2.4 + Math.random() * 3.2, life: 1, decay: 0.016 + Math.random() * 0.012, color: palette[i % palette.length] });
+        }
       }
     }
     resizeFx(); initParticles(); window.addEventListener('resize', () => { resizeFx(); initParticles(); });
@@ -840,44 +930,55 @@
           if (theme === 'cafe') { fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill(); p.y -= p.speed * 0.28; p.x += Math.sin(p.y * 0.02) * 0.35; if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; } }
           else { fxCtx.lineWidth = 1.1; fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len); fxCtx.stroke(); p.x += p.drift; p.y += p.speed * 2.2; if (p.y > fxCanvas.height || p.x < 0) { p.y = -15; p.x = Math.random() * (fxCanvas.width + 120); } }
         }
-
-        // Ambient fire sparks from streak tier
+        const s = getCurrentSeason();
+        for (const p of seasonParticles) {
+          p.y += p.vy; p.x += p.vx + Math.sin(p.y * 0.015) * 0.5; p.rot += 0.03;
+          if (p.y > fxCanvas.height + 12) { p.y = -12; p.x = Math.random() * fxCanvas.width; }
+          fxCtx.fillStyle = s.color; fxCtx.beginPath();
+          if (s.key === 'spring') fxCtx.ellipse(p.x, p.y, p.r * 1.2, p.r * 0.7, p.rot, 0, Math.PI * 2);
+          else if (s.key === 'autumn') fxCtx.rect(p.x, p.y, p.r * 1.8, p.r * 0.9);
+          else fxCtx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
         const tier = getStreakTier(streakData.count);
         if (streakData.count >= 7 && Math.random() < tier.power * 0.22) {
           const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
-          embers.push({
-            x: Math.random() * fxCanvas.width,
-            y: fxCanvas.height + 6,
-            vx: (Math.random() - 0.5) * 1.4,
-            vy: -(1.4 + Math.random() * 2.6 * tier.power),
-            size: 1.8 + Math.random() * 3.4 * Math.min(tier.power, 1.8),
-            life: 1,
-            decay: 0.008 + Math.random() * 0.012,
-            color: f1
-          });
+          embers.push({ x: Math.random() * fxCanvas.width, y: fxCanvas.height + 6, vx: (Math.random() - 0.5) * 1.4, vy: -(1.4 + Math.random() * 2.6 * tier.power), size: 1.8 + Math.random() * 3.4 * Math.min(tier.power, 1.8), life: 1, decay: 0.008 + Math.random() * 0.012, color: f1 });
         }
-
         for (let i = embers.length - 1; i >= 0; i--) {
-          const e = embers[i];
-          e.x += e.vx + Math.sin(e.life * 10) * 0.4;
-          e.y += e.vy;
-          e.life -= e.decay;
+          const e = embers[i]; e.x += e.vx + Math.sin(e.life * 10) * 0.4; e.y += e.vy; e.life -= e.decay;
           if (e.life <= 0) { embers.splice(i, 1); continue; }
-          fxCtx.save();
-          fxCtx.globalAlpha = Math.max(0, e.life);
-          fxCtx.fillStyle = e.color;
-          fxCtx.shadowColor = e.color;
-          fxCtx.shadowBlur = 12;
-          fxCtx.beginPath();
-          fxCtx.arc(e.x, e.y, e.size * e.life, 0, Math.PI * 2);
-          fxCtx.fill();
-          fxCtx.restore();
+          fxCtx.save(); fxCtx.globalAlpha = Math.max(0, e.life); fxCtx.fillStyle = e.color; fxCtx.shadowColor = e.color; fxCtx.shadowBlur = 12;
+          fxCtx.beginPath(); fxCtx.arc(e.x, e.y, e.size * e.life, 0, Math.PI * 2); fxCtx.fill(); fxCtx.restore();
         }
       }
       requestAnimationFrame(drawFx);
     }
     drawFx();
     document.getElementById('fxBtn').addEventListener('click', e => { fxOn = !fxOn; e.target.textContent = `Hiệu ứng: ${fxOn ? 'Bật' : 'Tắt'}`; e.target.classList.toggle('active', fxOn); });
+
+    // Countdown Tết & Lễ
+    const FESTIVALS = [
+      { id: 'tet27', name: 'Tết Dương lịch 2027', date: '2027-01-01T00:00:00+07:00', fx: 'firework' },
+      { id: 'lunar27', name: 'Tết Nguyên đán 2027', date: '2027-02-06T00:00:00+07:00', fx: 'tet' },
+      { id: 'apr30', name: 'Nghỉ lễ 30/4 – 1/5', date: '2027-04-30T00:00:00+07:00', fx: 'fest' },
+      { id: 'sep2', name: 'Quốc khánh 2/9', date: '2027-09-02T00:00:00+07:00', fx: 'fest' }
+    ];
+    let activeFestId = 'tet27';
+    function renderCountdown() {
+      const fest = FESTIVALS.find(f => f.id === activeFestId) || FESTIVALS[0];
+      const diffMs = new Date(fest.date).getTime() - Date.now();
+      const s = getCurrentSeason();
+      document.getElementById('festTitle').textContent = fest.name;
+      document.getElementById('seasonBadge').textContent = `Mùa: ${s.name}${overrideSeasonKey ? ' (test)' : ''}`;
+      if (diffMs <= 0) { document.getElementById('festClock').textContent = 'ĐÃ TỚI MỐC!'; return; }
+      const d = Math.floor(diffMs / 86400000), h = Math.floor((diffMs % 86400000) / 3600000), m = Math.floor((diffMs % 3600000) / 60000), sec = Math.floor((diffMs % 60000) / 1000);
+      document.getElementById('festClock').textContent = `${d}d : ${pad2(h)}h : ${pad2(m)}m : ${pad2(sec)}s`;
+      if (diffMs <= 86400000 && sec === 0) spawnFestivalFireworks(fest.fx);
+    }
+    document.querySelectorAll('[data-fest]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-fest]').forEach(x => x.classList.remove('active')); b.classList.add('active'); activeFestId = b.dataset.fest; renderCountdown(); }));
+    document.getElementById('testFestFx').addEventListener('click', () => { const fest = FESTIVALS.find(f => f.id === activeFestId) || FESTIVALS[0]; spawnFestivalFireworks(fest.fx); sayBubble(`Bắn pháo hoa ${fest.name} cho ${getHonorific()}!`); });
+    document.getElementById('cycleSeasonFx').addEventListener('click', () => { const idx = SEASONS.findIndex(s => s.key === getCurrentSeason().key); const next = SEASONS[(idx + 1) % SEASONS.length]; overrideSeasonKey = next.key; localStorage.setItem('swm3_season_override', next.key); spawnFestivalFireworks('fest'); renderCountdown(); sayBubble(`Chuyển sang hiệu ứng mùa ${next.name} rồi đó.`); });
 
     // ====== POMODORO ======
     const CIRC = 2 * Math.PI * 96, ringFg = document.getElementById('ringFg');
@@ -894,7 +995,7 @@
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
     function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.6', { body: msg }); }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.8', { body: msg }); }
     function formatTime(sec) { return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`; }
 
     function renderWeekChart() {
@@ -908,34 +1009,26 @@
     function completeSession(label) {
       playChime(); notifyUser(label);
       if (!isBreak) {
-        const mins = Math.round(totalSec / 60);
-        sessions++; focusMins += mins;
+        const mins = Math.round(totalSec / 60); sessions++; focusMins += mins;
         subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins;
         localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins));
-        renderStats();
-        recordStreakActivity();
+        renderStats(); recordStreakActivity();
       }
-      statusText.textContent = label;
-      syncCatMood(); playMewPop();
-      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, chuỗi lửa đang chạy đó cậu chủ.`);
+      statusText.textContent = label; syncCatMood(); playMewPop();
+      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, chuỗi lửa đang chạy đó ${getHonorific()}.`);
     }
     function toggleTimer() {
       const wasRunning = Boolean(timerId);
       if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = `Tạm dừng · ${currentSubject}`; syncCatMood(); playMewPop(); return; }
       startBtn.textContent = 'Tạm dừng'; statusText.textContent = isBreak ? currentLabel : `${currentLabel} · ${currentSubject}`;
       resetStreak = 0; syncCatMood(); playMewPop();
-      if (!wasRunning && !isBreak) {
-        sayBubble(pickUnique([
-          `Vào guồng ${currentSubject} rồi đó cậu chủ, giữ chuỗi lửa nha!`,
-          `Bắt đầu phiên ${currentSubject}. Mình canh giờ cho.`
-        ]));
-      }
+      if (!wasRunning && !isBreak) sayBubble(pickUnique([`Vào guồng ${currentSubject} rồi đó ${getHonorific()}, giữ chuỗi lửa nha!`, `Bắt đầu phiên ${currentSubject}. Mình canh giờ cho.`]));
       timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : `Xong 1 phiên ${currentSubject}! Nghỉ nhẹ nhé ☕`); } }, 1000);
     }
     function resetTimer() {
       clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = `Sẵn sàng · ${currentSubject}`; updateUI();
       resetStreak++; syncCatMood();
-      if (resetStreak >= 3) { sayBubble('Reset 3 lần liền rồi kìa... có đang trốn bài không đấy?'); resetStreak = 0; }
+      if (resetStreak >= 3) { sayBubble(`Reset 3 lần liền rồi kìa... có đang trốn bài không đấy ${getHonorific()}?`); resetStreak = 0; }
     }
 
     document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetStreak = 0; resetTimer(); }));
@@ -946,18 +1039,10 @@
     document.getElementById('skipBtn').addEventListener('click', () => { isBreak = false; completeSession(`Đã ghi nhận +1 phiên ${currentSubject}`); });
     startBtn.addEventListener('click', toggleTimer); document.getElementById('resetBtn').addEventListener('click', resetTimer);
 
-    // Streak controls
     document.getElementById('streakPill').addEventListener('click', () => triggerFlameBurst(streakData.count));
     document.getElementById('streakBurstBtn').addEventListener('click', () => triggerFlameBurst(streakData.count || 28));
-    document.getElementById('streakInfoBtn').addEventListener('click', () => {
-      const m = nextMilestoneTarget(streakData.count);
-      triggerFlameBurst(m, `Mô phỏng hào quang mốc ${m} ngày (${getStreakTier(m).label})!`);
-    });
-    document.getElementById('streakResetBtn').addEventListener('click', () => {
-      if (!confirm('Reset chuỗi hiện tại về 0 (vẫn giữ kỷ lục)?')) return;
-      streakData.count = 0; streakData.lastActiveDate = null; streakData.lastMilestonePopped = 0;
-      saveStreak(); renderStreakUI();
-    });
+    document.getElementById('streakInfoBtn').addEventListener('click', () => { const m = nextMilestoneTarget(streakData.count); triggerFlameBurst(m, `Mô phỏng hào quang mốc ${m} ngày (${getStreakTier(m).label})!`); });
+    document.getElementById('streakResetBtn').addEventListener('click', () => { if (!confirm('Reset chuỗi hiện tại về 0 (vẫn giữ kỷ lục)?')) return; streakData.count = 0; streakData.lastActiveDate = null; streakData.lastMilestonePopped = 0; saveStreak(); renderStreakUI(); });
 
     const savedTheme = localStorage.getItem('swm2_theme') || 'night';
     function applyTheme(t) { document.body.setAttribute('data-theme', t); localStorage.setItem('swm2_theme', t); document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === t)); }
@@ -969,7 +1054,6 @@
     lockBtn.addEventListener('click', () => { const locked = document.body.classList.toggle('locked'); lockBtn.classList.toggle('active', locked); lockBtn.textContent = locked ? 'Mở khóa game' : 'Khóa game'; });
     window.addEventListener('keydown', e => { if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); toggleTimer(); } if (e.key.toLowerCase() === 'r') resetTimer(); if (e.key.toLowerCase() === 'z') toggleZen(); });
 
-    // Noise Mixer
     function createNoise(type) {
       const len = 2 * audioCtx.sampleRate, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), data = buf.getChannelData(0);
       if (type === 'brown') { let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; data[i] = last * 3.5; } } else for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -982,12 +1066,10 @@
     document.getElementById('presetRain').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,45); setNoiseVol('brown','brownVol','brownPct',0.22,20); });
     document.getElementById('muteAll').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,0); setNoiseVol('white','whiteVol','whitePct',0.08,0); setNoiseVol('brown','brownVol','brownPct',0.22,0); });
 
-    // YouTube
     const ytFrame = document.getElementById('ytFrame'), ytStatus = document.getElementById('ytStatus');
     document.querySelectorAll('.presets .chip').forEach(ch => ch.addEventListener('click', () => { document.querySelectorAll('.presets .chip').forEach(x => x.classList.remove('active')); ch.classList.add('active'); ytFrame.src = `https://www.youtube.com/embed/${ch.dataset.yt}?rel=0`; ytStatus.textContent = `Đang nạp preset: ${ch.textContent}`; }));
     document.getElementById('loadYt').addEventListener('click', () => { const m = document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/); if (m) { ytFrame.src = `https://www.youtube.com/embed/${m[1]}?rel=0`; ytStatus.textContent = 'Đã nạp link YouTube.'; } else { ytStatus.textContent = 'Link YouTube chưa hợp lệ.'; } });
 
-    // Todos, Note & Backup
     let todos = JSON.parse(localStorage.getItem('swm2_todos') || '[]');
     const todoList = document.getElementById('todoList'), todoInput = document.getElementById('todoText');
     function renderTodos() { todoList.innerHTML = ''; todos.forEach((t, i) => { const li = document.createElement('li'); li.className = 'todo-item' + (t.done ? ' done' : ''); li.innerHTML = `<span>${t.text}</span><button class="del-btn">×</button>`; li.querySelector('span').onclick = () => { todos[i].done = !todos[i].done; saveTodos(); }; li.querySelector('.del-btn').onclick = () => { todos.splice(i, 1); saveTodos(); }; todoList.appendChild(li); }); }
@@ -1016,7 +1098,7 @@
       try { const data = JSON.parse(await file.text()); Object.entries(data).forEach(([k, v]) => { if (k.startsWith('swm2_') || k.startsWith('swm3_')) localStorage.setItem(k, v); }); alert('Đã nhập backup! Trang sẽ tải lại.'); location.reload(); } catch { alert('File JSON không hợp lệ.'); }
     });
 
-    // ====== BREAK MINIGAME + FISHING TANK ======
+    // Break Minigame + Fishing Tank
     const modal = document.getElementById('gameModal'), gamePanel = document.getElementById('gamePanel');
     let breathTimer = null, recallTimer = null, fishRaf = null, biteTimeout = null, missTimeout = null;
     const FISH_POOL = [
@@ -1074,7 +1156,7 @@
     modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
     document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
 
-    // ====== MÈO HOA BOT (v3.6 + STREAK + HANOI WEATHER) ======
+    // ====== MÈO HOA BOT (v3.8 GENDER-AWARE + STREAK + HANOI WEATHER) ======
     const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
     const botBubble = document.getElementById('botBubble'), catSvg = botLauncher.querySelector('.pixel-cat');
     const keyInput = document.getElementById('geminiKeyInput');
@@ -1086,56 +1168,28 @@
 
     function sayBubble(text, ms = 4800) {
       if (!text || botDrawer.classList.contains('open')) return;
-      botBubble.textContent = text;
-      botBubble.classList.add('show');
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => botBubble.classList.remove('show'), ms);
+      botBubble.textContent = text; botBubble.classList.add('show');
+      clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => botBubble.classList.remove('show'), ms);
     }
-
     function playMewPop() {
       if (!soundOn) return;
-      try {
-        ensureAudio();
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520, t);
-        osc.frequency.exponentialRampToValueAtTime(760, t + 0.08);
-        g.gain.setValueAtTime(0.05, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + 0.13);
-      } catch {}
+      try { ensureAudio(); const t = audioCtx.currentTime; const osc = audioCtx.createOscillator(), g = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(760, t + 0.08); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); osc.connect(g); g.connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.13); } catch {}
     }
-
-    function pickUnique(arr) {
-      const pool = arr.filter(x => !recentLines.has(x));
-      const chosen = (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length ? pool.length : arr.length))];
-      recentLines.add(chosen);
-      if (recentLines.size > 10) recentLines.clear();
-      return chosen;
-    }
+    function pickUnique(arr) { const pool = arr.filter(x => !recentLines.has(x)); const chosen = (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length ? pool.length : arr.length))]; recentLines.add(chosen); if (recentLines.size > 10) recentLines.clear(); return chosen; }
 
     function formatHanoiClock() {
       const now = new Date();
-      const timeStr = new Intl.DateTimeFormat('vi-VN', {
-        timeZone: 'Asia/Bangkok',
-        hour: '2-digit', minute: '2-digit', second: '2-digit',
-        weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
-      }).format(now);
-      const hour = Number(new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false
-      }).format(now));
+      const timeStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
+      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false }).format(now));
       return { timeStr, hour };
     }
-
     function getGreetingByHour(hour) {
-      if (hour >= 5 && hour < 12) return 'Chào buổi sáng cậu chủ';
-      if (hour >= 12 && hour < 18) return 'Chào buổi chiều cậu chủ';
-      if (hour >= 18 && hour < 23) return 'Chào buổi tối cậu chủ';
-      return 'Khuya rồi đó cậu chủ';
+      const h = getHonorific();
+      if (hour >= 5 && hour < 12) return `Chào buổi sáng ${h}`;
+      if (hour >= 12 && hour < 18) return `Chào buổi chiều ${h}`;
+      if (hour >= 18 && hour < 23) return `Chào buổi tối ${h}`;
+      return `Khuya rồi đó ${h}`;
     }
-
     function weatherText(code) {
       if (code === 0) return 'trời quang';
       if ([1, 2, 3].includes(code)) return 'nhiều mây';
@@ -1144,7 +1198,6 @@
       if ([95, 96, 99].includes(code)) return 'có dông';
       return 'ổn định';
     }
-
     function syncCatMood() {
       const { hour } = formatHanoiClock();
       let mood = 'chill';
@@ -1154,231 +1207,132 @@
       else if (timerId && !isBreak) mood = 'grind';
       botLauncher.dataset.mood = mood;
     }
-
     function renderBotMeta() {
       const { timeStr } = formatHanoiClock();
-      const tempPart = hanoiWeather.temp !== null
-        ? `${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}`
-        : 'đang cập nhật nhiệt độ';
-      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart} · 🔥${streakData.count}d`;
+      const tempPart = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}` : 'đang cập nhật nhiệt độ';
+      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart} · 🔥${streakData.count}d · ${getGenderLabel()}`;
     }
-
     async function fetchHanoiWeather() {
       try {
-        const url = 'https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,weather_code&timezone=Asia%2FBangkok';
-        const res = await fetch(url);
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,weather_code&timezone=Asia%2FBangkok');
         if (!res.ok) throw new Error('weather fetch failed');
         const data = await res.json();
         hanoiWeather.temp = Math.round(data.current?.temperature_2m);
         hanoiWeather.code = data.current?.weather_code;
-        hanoiWeather.updated = data.current?.time || '';
       } catch {}
-      renderBotMeta();
-      syncCatMood();
+      renderBotMeta(); syncCatMood();
     }
 
     function getActionAdvice(hour, temp, code) {
+      const h = getHonorific();
       const isWet = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code);
       const actions = [];
-
-      if (temp !== null && temp <= 15) {
-        actions.push(isWet
-          ? 'Trời vừa lạnh vừa ướt: khỏi ra ngoài vô ích, bật đèn ấm, pha trà/nước ấm rồi cày luôn tại bàn.'
-          : 'Ngoài trời đang rét: mặc áo giữ nhiệt/khoác dày, nếu định vận động thì đổi sang giãn cơ hoặc bài ngắn trong nhà.'
-        );
-      } else if (temp !== null && temp >= 31) {
-        actions.push('Trời oi nóng: giữ phòng thoáng/mát, để sẵn chai nước lọc, hạn chế chạy việc ngoài trời khung nắng gắt.');
-      } else if (isWet) {
-        actions.push('Có mưa: ưu tiên việc trong nhà, nhớ mang áo mưa nếu bắt buộc di chuyển.');
-      }
+      if (temp !== null && temp <= 15) actions.push(isWet ? `Trời lạnh & mưa: pha đồ uống ấm, ngồi bàn cày luôn đi ${h}.` : `Ngoài trời rét: mặc ấm, giữ tay chân đỡ cứng rồi hẵng học.`);
+      else if (temp !== null && temp >= 31) actions.push('Trời oi nóng: giữ phòng thoáng, để sẵn nước lọc.');
+      else if (isWet) actions.push('Có mưa: ưu tiên việc trong nhà, nhớ mang áo mưa nếu ra ngoài.');
 
       const left = Math.max(0, goal - sessions);
-      if (hour >= 5 && hour < 12) {
-        actions.push(`Khung sáng đầu óc tỉnh nhất: làm 1 phiên ${currentSubject} khó trước, xong hẵng lướt.`);
-      } else if (hour >= 12 && hour < 18) {
-        actions.push(left > 0
-          ? `Khung chiều dễ tụt mood: bấm 1 Pomodoro ngắn rồi xử lý mục tiêu còn lại (còn ${left} phiên mới đủ KPI).`
-          : 'KPI hôm nay xong rồi: tranh thủ ra ngoài hít thở 10 phút hoặc câu cá xả đầu.'
-        );
-      } else if (hour >= 18 && hour < 23) {
-        actions.push('Khung tối hợp để rà lỗi sai, tóm tắt 3 ý vào Ghi chú và chuẩn bị đồ cho mai.');
-      } else {
-        actions.push('Quá khuya rồi: lưu ghi chú, tắt màn hình sớm — ngủ đủ giấc giữ điểm tốt hơn thức cố.');
-      }
+      if (hour >= 5 && hour < 12) actions.push(`Khung sáng tỉnh táo: làm 1 phiên ${currentSubject} khó trước.`);
+      else if (hour >= 12 && hour < 18) actions.push(left > 0 ? `Khung chiều: còn ${left} phiên mới đủ KPI, vào guồng 1 phiên ngắn nhé.` : `KPI xong rồi, ${h} đi câu cá xả đầu đi.`);
+      else if (hour >= 18 && hour < 23) actions.push('Khung tối hợp rà lỗi sai và tóm tắt 3 ý vào Ghi chú.');
+      else actions.push(`Khuya rồi ${h}, lưu ghi chú rồi ngủ sớm giữ sức.`);
 
-      if (streakData.lastActiveDate !== today) {
-        actions.push(`Chuỗi ${streakData.count} ngày chưa kích hoạt hôm nay: xong 1 phiên để giữ lửa.`);
-      }
-
+      if (streakData.lastActiveDate !== today) actions.push(`Chuỗi ${streakData.count}d chưa kích hoạt hôm nay: xong 1 phiên để giữ lửa.`);
       const ev = getNextEventInfo();
-      if (ev && ev.diff >= 0 && ev.diff <= 14) {
-        actions.push(`Mốc "${ev.title}" còn ${ev.diff} ngày: ưu tiên ôn trọng tâm thay vì mở dàn trải.`);
-      }
-
+      if (ev && ev.diff >= 0 && ev.diff <= 14) actions.push(`Mốc "${ev.title}" còn ${ev.diff} ngày: ưu tiên trọng tâm.`);
       return actions.map(x => `• ${x}`).join('\n');
     }
 
     function buildMasterGreeting() {
       const { timeStr, hour } = formatHanoiClock();
-      const greet = getGreetingByHour(hour);
-      const weatherLine = hanoiWeather.temp !== null
-        ? `Hà Nội đang ${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)}).`
-        : 'Chưa kéo được nhiệt độ trực tiếp.';
-      const advice = getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code);
-      return `${greet}! Hôm nay là ${timeStr} · ${weatherLine}\nGợi ý ngay lúc này:\n${advice}`;
+      const weatherLine = hanoiWeather.temp !== null ? `Hà Nội đang ${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)}).` : 'Chưa kéo được nhiệt độ trực tiếp.';
+      return `${getGreetingByHour(hour)}! Hôm nay là ${timeStr} · ${weatherLine}\nGợi ý ngay lúc này:\n${getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code)}`;
     }
 
-    botLauncher.addEventListener('click', () => {
-      botBubble.classList.remove('show');
-      botDrawer.classList.toggle('open');
-      botLauncher.classList.add('bounce');
-      playMewPop();
-      setTimeout(() => botLauncher.classList.remove('bounce'), 1100);
-    });
-    botBubble.addEventListener('click', () => {
-      botBubble.classList.remove('show');
-      botDrawer.classList.add('open');
-      playMewPop();
-    });
+    botLauncher.addEventListener('click', () => { botBubble.classList.remove('show'); botDrawer.classList.toggle('open'); botLauncher.classList.add('bounce'); playMewPop(); setTimeout(() => botLauncher.classList.remove('bounce'), 1100); });
+    botBubble.addEventListener('click', () => { botBubble.classList.remove('show'); botDrawer.classList.add('open'); playMewPop(); });
     document.getElementById('botClose').addEventListener('click', () => botDrawer.classList.remove('open'));
-    document.getElementById('botKeyToggle').addEventListener('click', () => {
-      const r = document.getElementById('botKeyRow');
-      r.style.display = r.style.display === 'none' ? 'flex' : 'none';
-    });
-    document.getElementById('saveGeminiKey').addEventListener('click', () => {
-      localStorage.setItem('swm3_gemini_key', keyInput.value.trim());
-      pushBotMsg('Đã lưu API key cục bộ cho cậu chủ. Giờ chat tự do cũng mở rồi đó 🌸');
-    });
+    document.getElementById('botKeyToggle').addEventListener('click', () => { const r = document.getElementById('botKeyRow'); r.style.display = r.style.display === 'none' ? 'flex' : 'none'; });
+    document.getElementById('saveGeminiKey').addEventListener('click', () => { localStorage.setItem('swm3_gemini_key', keyInput.value.trim()); pushBotMsg(`Đã lưu API key cục bộ cho ${getHonorific()}. Giờ chat tự do cũng mở rồi đó 🌸`); });
 
     function pushBotMsg(text, role = 'bot') {
-      const div = document.createElement('div');
-      div.className = `msg ${role}`;
-      div.textContent = text;
+      const div = document.createElement('div'); div.className = `msg ${role}`; div.textContent = text;
       if (role === 'bot') {
-        const act = document.createElement('div');
-        act.className = 'msg-actions';
-        const toNote = document.createElement('button');
-        toNote.className = 'chip'; toNote.textContent = '+ Ghi chú';
+        const act = document.createElement('div'); act.className = 'msg-actions';
+        const toNote = document.createElement('button'); toNote.className = 'chip'; toNote.textContent = '+ Ghi chú';
         toNote.onclick = () => { noteEl.value = (noteEl.value ? noteEl.value + '\n' : '') + text; localStorage.setItem('swm2_note', noteEl.value); toNote.textContent = 'Đã lưu'; };
-        const toTodo = document.createElement('button');
-        toTodo.className = 'chip'; toTodo.textContent = '+ Todo';
+        const toTodo = document.createElement('button'); toTodo.className = 'chip'; toTodo.textContent = '+ Todo';
         toTodo.onclick = () => { todos.push({ text: text.slice(0, 75), done: false }); saveTodos(); toTodo.textContent = 'Đã thêm'; };
-        act.append(toNote, toTodo);
-        div.appendChild(act);
+        act.append(toNote, toTodo); div.appendChild(act);
       }
-      botLog.appendChild(div);
-      botLog.scrollTop = botLog.scrollHeight;
+      botLog.appendChild(div); botLog.scrollTop = botLog.scrollHeight;
     }
 
     function runOfflineCommand(raw) {
-      const cmd = raw.trim().toLowerCase();
-      if (cmd === '/plan') {
-        const { hour } = formatHanoiClock();
-        return getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code);
-      }
-      if (cmd === '/streak') {
-        const tier = getStreakTier(streakData.count);
-        const nextM = nextMilestoneTarget(streakData.count);
-        return `${tier.icon} Chuỗi hiện tại: ${streakData.count} ngày (Kỷ lục: ${streakData.best}d) · Cấp ${tier.label}. Còn ${Math.max(0, nextM - streakData.count)} ngày nữa tới mốc ${nextM}d.`;
-      }
-      if (cmd === '/status') {
-        const left = Math.max(0, goal - sessions);
-        return `Hôm nay cậu chủ đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút), chuỗi ${streakData.count}d. ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI 😼` : 'Đủ KPI rồi, giữ lửa tiếp!'}`;
-      }
-      if (cmd === '/next') {
-        const ev = getNextEventInfo();
-        return ev ? `Mốc gần nhất là "${ev.title}" (${ev.date}), còn ${ev.diff} ngày. ${ev.diff <= 14 ? 'Sát đít rồi đó, bớt lướt!' : 'Vẫn kịp giữ nhịp đều.'}` : 'Chưa có mốc sắp tới nào trong lịch.';
-      }
-      if (cmd === '/tank') {
-        if (!fishTank.length) return 'Bể cá đang trống trơn, chưa có con nào bơi cả. Mở Break Game → Câu cá & Bể thả mồi đi cậu chủ!';
-        const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1);
-        return `Bể có ${fishTank.length} con: ` + Object.entries(counts).map(([k, v]) => `${k} x${v}`).join(', ') + '.';
-      }
-      if (cmd === '/quiz') {
-        const q = RECALL_BANK[Math.floor(Math.random() * RECALL_BANK.length)];
-        return `Quiz nhanh (${currentSubject} vibe): ${q.q}\n- ${q.opts.join(' | ')}\n(Đáp án: ${q.opts[q.a]})`;
-      }
-      if (cmd === '/roast') {
-        const left = Math.max(0, goal - sessions);
-        return left > 0
-          ? `Mới xong ${sessions}/${goal} phiên mà đã định nghỉ à cậu chủ? Còn ${left} phiên nữa đấy 😼`
-          : `Đủ ${goal}/${goal} phiên rồi, nay không cà khịa được — cho đi câu cá 1 lúc.`;
-      }
-      if (cmd === '/check') {
-        return `Bí câu ${currentSubject} thì làm 3 bước: 1) Khoanh dữ kiện/bẫy đề, 2) Viết công thức gốc, 3) Kẹt quá 90s thì đánh dấu rồi lướt câu dễ trước.`;
-      }
-      if (cmd === '/tip') {
-        const tips = [
-          'Làm câu dễ trước cho lên mood, mắc quá 90s thì đánh dấu rồi lướt.',
-          'Ghi 1 dòng tóm tắt sau mỗi phiên thay vì gạch chân cả trang.',
-          'Đau mắt thì bật Zen Mode + nhìn ra xa 20 giây rồi quay lại.'
-        ];
-        return tips[Math.floor(Math.random() * tips.length)];
-      }
+      const cmd = raw.trim().toLowerCase(), h = getHonorific();
+      if (cmd === '/plan') { const { hour } = formatHanoiClock(); return getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code); }
+      if (cmd === '/streak') { const tier = getStreakTier(streakData.count); const nextM = nextMilestoneTarget(streakData.count); return `${tier.icon} Chuỗi hiện tại: ${streakData.count} ngày (Kỷ lục: ${streakData.best}d) · Cấp ${tier.label}. Còn ${Math.max(0, nextM - streakData.count)} ngày nữa tới mốc ${nextM}d.`; }
+      if (cmd === '/status') { const left = Math.max(0, goal - sessions); return `Hôm nay ${h} đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút), chuỗi ${streakData.count}d. ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI 😼` : 'Đủ KPI rồi, giữ lửa tiếp!'}`; }
+      if (cmd === '/next') { const ev = getNextEventInfo(); return ev ? `Mốc gần nhất là "${ev.title}" (${ev.date}), còn ${ev.diff} ngày.` : 'Chưa có mốc sắp tới nào trong lịch.'; }
+      if (cmd === '/tank') { if (!fishTank.length) return `Bể cá đang trống trơn, ${h} mở Break Game thả mồi đi!`; const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1); return `Bể có ${fishTank.length} con: ` + Object.entries(counts).map(([k, v]) => `${k} x${v}`).join(', ') + '.'; }
+      if (cmd === '/quiz') { const q = RECALL_BANK[Math.floor(Math.random() * RECALL_BANK.length)]; return `Quiz nhanh: ${q.q}\n- ${q.opts.join(' | ')}\n(Đáp án: ${q.opts[q.a]})`; }
+      if (cmd === '/roast') { const left = Math.max(0, goal - sessions); return left > 0 ? `Mới xong ${sessions}/${goal} phiên mà đã định nghỉ à ${h}? Còn ${left} phiên nữa đấy 😼` : `Đủ ${goal}/${goal} phiên rồi, nay không cà khịa được.`; }
+      if (cmd === '/check') { return `Bí câu ${currentSubject} thì: 1) Khoanh bẫy đề, 2) Viết công thức gốc, 3) Kẹt quá 90s thì đánh dấu rồi lướt câu dễ.`; }
+      if (cmd === '/tip') { const tips = ['Làm câu dễ trước cho lên mood.', 'Ghi 1 dòng tóm tắt sau mỗi phiên.', 'Đau mắt thì bật Zen Mode + nhìn ra xa 20s.']; return tips[Math.floor(Math.random() * tips.length)]; }
       return null;
     }
 
     async function askGemini(prompt) {
       const apiKey = localStorage.getItem('swm3_gemini_key') || '';
-      if (!apiKey) {
-        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /streak, /plan, /status, /roast, /check hoặc bấm API để gắn key chat tự do.';
-      }
+      if (!apiKey) return `Chưa có Gemini API key nên mình trả lời offline thôi: thử /streak, /plan, /status, /roast, /check hoặc bấm API.`;
       const ev = getNextEventInfo();
       const weatherCtx = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)})` : 'không rõ';
-      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "cậu chủ", vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Streak: ${streakData.count}d (${getStreakTier(streakData.count).label}). Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
+      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "${getHonorific()}" (giới tính: ${getGenderLabel()}), vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Streak: ${streakData.count}d (${getStreakTier(streakData.count).label}). Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\nCậu chủ: ${prompt}` }] }] })
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\n${getHonorific()}: ${prompt}` }] }] })
       });
       if (!res.ok) throw new Error('API lỗi ' + res.status);
       const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé cậu chủ.';
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé.';
     }
 
-    document.querySelectorAll('.bot-cmds .chip').forEach(b => b.addEventListener('click', () => {
-      const cmd = b.dataset.cmd;
-      pushBotMsg(cmd, 'user');
-      pushBotMsg(runOfflineCommand(cmd));
-    }));
-
+    document.querySelectorAll('.bot-cmds .chip').forEach(b => b.addEventListener('click', () => { const cmd = b.dataset.cmd; pushBotMsg(cmd, 'user'); pushBotMsg(runOfflineCommand(cmd)); }));
     document.getElementById('botForm').addEventListener('submit', async e => {
-      e.preventDefault();
-      const inp = document.getElementById('botInput'), text = inp.value.trim();
-      if (!text) return;
-      inp.value = '';
+      e.preventDefault(); const inp = document.getElementById('botInput'), text = inp.value.trim(); if (!text) return; inp.value = '';
       pushBotMsg(text, 'user');
       const localReply = runOfflineCommand(text);
       if (localReply) { pushBotMsg(localReply); return; }
-      const thinking = document.createElement('div');
-      thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
+      const thinking = document.createElement('div'); thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
       botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
       try { thinking.firstChild.textContent = await askGemini(text); }
       catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /streak, /plan, /status.'; }
     });
 
-    setInterval(() => {
-      if (Math.random() < 0.65) {
-        catSvg.classList.add('blink');
-        setTimeout(() => catSvg.classList.remove('blink'), 150);
-      }
-    }, 3600);
+    setInterval(() => { if (Math.random() < 0.65) { catSvg.classList.add('blink'); setTimeout(() => catSvg.classList.remove('blink'), 150); } }, 3600);
+
+    updateGenderUI();
+    if (!userGender) genderModal.classList.add('open');
+
+    const curSeason = getCurrentSeason();
+    const lastSeasonKey = localStorage.getItem('swm3_last_season');
+    if (lastSeasonKey && lastSeasonKey !== curSeason.key) {
+      spawnFestivalFireworks('fest');
+      sayBubble(`Sang mùa ${curSeason.name} rồi kìa ${getHonorific()}!`);
+    }
+    localStorage.setItem('swm3_last_season', curSeason.key);
 
     renderStreakUI();
+    renderCountdown();
     renderBotMeta();
     syncCatMood();
+    setInterval(renderCountdown, 1000);
     setInterval(renderBotMeta, 1000);
     setInterval(syncCatMood, 10000);
     setInterval(fetchHanoiWeather, 15 * 60 * 1000);
     fetchHanoiWeather().then(() => {
       pushBotMsg(buildMasterGreeting());
-      sayBubble(
-        streakData.count >= 7
-          ? `Chuỗi ${streakData.count} ngày rồi đó cậu chủ, giữ lửa tiếp nha 🔥`
-          : (hanoiWeather.temp !== null && hanoiWeather.temp <= 15
-            ? `Hà Nội ${hanoiWeather.temp}°C rét đậm đó cậu chủ, mặc ấm rồi hẵng cày.`
-            : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.')
-      );
+      sayBubble(streakData.count >= 7 ? `Chuỗi ${streakData.count} ngày rồi đó ${getHonorific()}, giữ lửa nha 🔥` : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.');
     });
 
     renderCalendar(); renderTodos(); renderStats(); updateUI();

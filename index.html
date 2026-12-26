@@ -1386,6 +1386,20 @@ function pickMaleVoice() {
   );
 }
 
+function pickMaleVoice() {
+  const voices = speechSynthesis.getVoices() || [];
+  const viVoices = voices.filter(v => /vi/i.test(v.lang));
+  const maleHints = /nam|minh|an|hoai|male|man|guy|davis|christopher|ryan/i;
+
+  return (
+    viVoices.find(v => maleHints.test(v.name)) ||
+    viVoices[0] ||
+    voices.find(v => maleHints.test(v.name) && /en/i.test(v.lang)) ||
+    voices[0] ||
+    null
+  );
+}
+
 function speakGojo(text) {
   if (!voiceOn || !('speechSynthesis' in window) || !text) return;
   try {
@@ -1412,6 +1426,12 @@ function speakGojo(text) {
       avatars.forEach(a => a.classList.remove('speaking'));
     };
     speechSynthesis.speak(u);
+  } catch (_) {
+    isDucking = false;
+    applyNoiseGains();
+    avatars.forEach(a => a.classList.remove('speaking'));
+  }
+}
   } catch (_) {
     isDucking = false;
     applyNoiseGains();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.5 — Pomodoro & Chill</title>
+  <title>Study With Me v3.6 — Pomodoro & Chill</title>
   <style>
     :root {
       --bg: #0e1419;
@@ -18,6 +18,9 @@
       --warn: #fde68a;
       --ring: #7dd3fc;
       --fx: rgba(167, 243, 208, 0.35);
+      --fire-1: #fb923c;
+      --fire-2: #f97316;
+      --fire-glow: rgba(251, 146, 60, 0.35);
     }
 
     body[data-theme="matcha"] {
@@ -39,6 +42,15 @@
       --accent: #38bdf8; --accent-2: #67e8f9; --ring: #38bdf8; --fx: rgba(103, 232, 249, 0.35);
     }
 
+    /* Streak Flame Tiers */
+    body[data-fire="ember"] { --fire-1: #fb923c; --fire-2: #ef4444; --fire-glow: rgba(249, 115, 22, 0.45); }
+    body[data-fire="blaze"] { --fire-1: #f97316; --fire-2: #dc2626; --fire-glow: rgba(239, 68, 68, 0.58); }
+    body[data-fire="inferno"] { --fire-1: #f43f5e; --fire-2: #a855f7; --fire-glow: rgba(244, 63, 94, 0.65); }
+    body[data-fire="solar"] { --fire-1: #fde047; --fire-2: #f97316; --fire-glow: rgba(253, 224, 71, 0.72); }
+    body[data-fire="nova"] { --fire-1: #38bdf8; --fire-2: #c084fc; --fire-glow: rgba(56, 189, 248, 0.72); }
+    body[data-fire="mythic"] { --fire-1: #f472b6; --fire-2: #facc15; --fire-glow: rgba(244, 114, 182, 0.78); }
+    body[data-fire="eternal"] { --fire-1: #67e8f9; --fire-2: #f472b6; --fire-glow: rgba(103, 232, 249, 0.88); }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: Inter, system-ui, -apple-system, sans-serif;
@@ -47,7 +59,7 @@
       transition: background 0.45s ease; overflow-x: hidden;
     }
 
-    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.75; }
+    #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.82; }
 
     .app {
       position: relative; z-index: 1; width: 100%; max-width: 1160px;
@@ -65,7 +77,55 @@
     }
 
     .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
+
+    /* TikTok-style Streak Pill */
+    .streak-pill {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+      color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
+      border: 1px solid color-mix(in srgb, var(--fire-1) 65%, transparent);
+      box-shadow: 0 0 14px var(--fire-glow); cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+    .streak-pill:hover { transform: translateY(-1px) scale(1.03); }
+    .streak-flame { display: inline-block; font-size: 1rem; transform-origin: 50% 80%; animation: flameIdle 1.3s ease-in-out infinite; }
+    body[data-fire="ember"] .streak-flame { animation: flameEmber 0.9s ease-in-out infinite; }
+    body[data-fire="blaze"] .streak-flame { animation: flameBlaze 0.7s ease-in-out infinite; }
+    body[data-fire="inferno"] .streak-flame,
+    body[data-fire="solar"] .streak-flame,
+    body[data-fire="nova"] .streak-flame,
+    body[data-fire="mythic"] .streak-flame,
+    body[data-fire="eternal"] .streak-flame {
+      animation: flameInferno 0.52s ease-in-out infinite;
+      filter: drop-shadow(0 0 8px var(--fire-1));
+    }
+    .streak-pill.burst { animation: streakPop 0.7s cubic-bezier(0.2, 1.4, 0.3, 1); }
+
+    @keyframes flameIdle { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(3deg); } }
+    @keyframes flameEmber { 0%,100% { transform: scale(1.05) rotate(-4deg); } 50% { transform: scale(1.2) rotate(5deg); } }
+    @keyframes flameBlaze { 0%,100% { transform: scale(1.12) rotate(-6deg); } 50% { transform: scale(1.3) rotate(6deg); } }
+    @keyframes flameInferno {
+      0% { transform: scale(1.16) rotate(-7deg) translateY(0); }
+      50% { transform: scale(1.38) rotate(7deg) translateY(-2px); }
+      100% { transform: scale(1.16) rotate(-7deg) translateY(0); }
+    }
+    @keyframes streakPop {
+      0% { transform: scale(1); box-shadow: 0 0 14px var(--fire-glow); }
+      45% { transform: scale(1.18); box-shadow: 0 0 34px var(--fire-1); }
+      100% { transform: scale(1); box-shadow: 0 0 20px var(--fire-glow); }
+    }
+
+    .streak-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 14px; margin-bottom: 14px; font-size: 0.82rem;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--fire-2) 24%, transparent), color-mix(in srgb, var(--fire-1) 16%, transparent));
+      border: 1px solid color-mix(in srgb, var(--fire-1) 55%, transparent);
+      box-shadow: inset 0 0 20px var(--fire-glow);
+    }
+    .streak-banner.show { display: flex; }
+
     .toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .chip, .theme-dot {
@@ -171,6 +231,17 @@
     @media (max-width: 520px) { .ev-form { grid-template-columns: 1fr 1fr; } }
     .backup-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
+    .streak-road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .streak-step {
+      padding: 7px 6px; border-radius: 10px; text-align: center; font-size: 0.72rem;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--muted);
+    }
+    .streak-step.done {
+      color: #fff; border-color: color-mix(in srgb, var(--fire-1) 70%, transparent);
+      background: color-mix(in srgb, var(--fire-2) 22%, transparent);
+      box-shadow: 0 0 12px var(--fire-glow);
+    }
+
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 9, 13, 0.72);
       backdrop-filter: blur(8px); display: none; place-items: center; z-index: 50; padding: 16px;
@@ -189,7 +260,7 @@
     .fish-dex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; font-size: 0.76rem; }
     .fish-pill { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
 
-    /* Pixel Cat Bot Launcher, Bubble & Drawer */
+    /* Pixel Cat Bot Bubble, Launcher & Drawer */
     .bot-bubble {
       position: fixed; right: 24px; bottom: 78px; z-index: 44;
       max-width: 248px; padding: 8px 12px; border-radius: 14px;
@@ -214,6 +285,7 @@
     .bot-launcher[data-mood="cold"] { border-color: #7dd3fc; }
     .bot-launcher[data-mood="grind"] { border-color: var(--accent-2); }
     .bot-launcher[data-mood="late"] { border-color: var(--warn); }
+    .bot-launcher[data-mood="inferno"] { border-color: var(--fire-1); box-shadow: 0 0 24px var(--fire-glow); }
     .pixel-cat { width: 38px; height: 34px; shape-rendering: crispEdges; flex-shrink: 0; }
     .pixel-cat.blink rect.eye { opacity: 0.15; }
     .bot-launcher.bounce .pixel-cat { animation: catBob 0.55s ease 2; }
@@ -253,14 +325,21 @@
     .bot-form { display: flex; gap: 6px; }
   </style>
 </head>
-<body data-theme="night">
+<body data-theme="night" data-fire="spark">
   <canvas id="fxCanvas"></canvas>
 
   <div class="app">
     <div class="stack">
       <div class="card">
         <div class="header">
-          <div class="brand">☕ Study With Me v3.5</div>
+          <div class="brand-row">
+            <div class="brand">☕ Study With Me v3.6</div>
+            <button class="streak-pill" id="streakPill" title="Xem chi tiết chuỗi & mốc lửa">
+              <span class="streak-flame" id="streakFlame">🔥</span>
+              <span id="streakCount">0</span>
+              <span id="streakTierLabel" style="opacity:0.85;font-size:0.72rem;">Spark</span>
+            </button>
+          </div>
           <div class="toolbar">
             <div class="theme-row" title="Đổi không gian">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
@@ -273,6 +352,11 @@
             <button class="chip" id="lockGameBtn" title="Ẩn nút game khi đang cày">Khóa game</button>
             <button class="chip" id="zenBtn">Zen Mode</button>
           </div>
+        </div>
+
+        <div class="streak-banner" id="streakBanner">
+          <span id="streakBannerText"></span>
+          <button class="chip" id="streakBurstBtn">Test lửa</button>
         </div>
 
         <div class="modes">
@@ -361,6 +445,19 @@
     </div>
 
     <div class="stack side-col">
+      <div class="card">
+        <h3>
+          <span>🔥 Chuỗi Lửa TikTok</span>
+          <span id="streakBestBadge" class="chip">Kỷ lục: 0d</span>
+        </h3>
+        <div id="streakSummary" style="font-size:0.83rem;color:var(--muted);line-height:1.45;"></div>
+        <div class="streak-road" id="streakRoad"></div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+          <button class="chip" id="streakInfoBtn">Bắn hiệu ứng mốc</button>
+          <button class="chip" id="streakResetBtn">Reset chuỗi</button>
+        </div>
+      </div>
+
       <div class="card">
         <h3>
           <span>📅 Lịch 2026–2027 & Thi ĐH</span>
@@ -515,6 +612,7 @@
 
     <div class="bot-cmds">
       <button class="chip" data-cmd="/plan">/plan</button>
+      <button class="chip" data-cmd="/streak">/streak</button>
       <button class="chip" data-cmd="/status">/status</button>
       <button class="chip" data-cmd="/next">/next</button>
       <button class="chip" data-cmd="/quiz">/quiz</button>
@@ -527,16 +625,119 @@
     <div class="bot-log" id="botLog"></div>
 
     <form class="bot-form" id="botForm">
-      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /plan, /roast hoặc cà khịa nhẹ..." autocomplete="off" />
+      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /streak, /plan hoặc cà khịa..." autocomplete="off" />
       <button class="btn btn-primary" style="padding:8px 12px;font-size:0.82rem;">Gửi</button>
     </form>
   </div>
 
   <script>
+    // ====== HELPERS & STREAK ENGINE ======
+    const pad2 = n => String(n).padStart(2, '0');
+    const localDateKey = offset => {
+      const d = new Date();
+      d.setDate(d.getDate() - offset);
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    };
+    const dateKey = localDateKey;
+    const today = localDateKey(0);
+    const yesterday = localDateKey(1);
+
+    const STREAK_MILESTONES = [7, 14, 21, 28, 30, 60, 90, 180, 365];
+    let streakData = JSON.parse(localStorage.getItem('swm3_streak') || 'null') || {
+      count: 0, best: 0, lastActiveDate: null, lastMilestonePopped: 0
+    };
+
+    function getStreakTier(days) {
+      if (days >= 365) return { key: 'eternal', label: 'Eternal 12M', icon: '☄️', sparks: 34, power: 2.2 };
+      if (days >= 180) return { key: 'mythic', label: 'Mythic 6M', icon: '🌋', sparks: 26, power: 1.9 };
+      if (days >= 60) return { key: 'nova', label: 'Nova 2M', icon: '💠', sparks: 20, power: 1.65 };
+      if (days >= 28) return { key: 'solar', label: 'Solar 28d', icon: '☀️', sparks: 16, power: 1.45 };
+      if (days >= 21) return { key: 'inferno', label: 'Inferno 21d', icon: '🧨', sparks: 13, power: 1.3 };
+      if (days >= 14) return { key: 'blaze', label: 'Blaze 14d', icon: '🔥', sparks: 10, power: 1.15 };
+      if (days >= 7) return { key: 'ember', label: 'Ember 7d', icon: '🔥', sparks: 7, power: 1.0 };
+      return { key: 'spark', label: 'Spark', icon: '🕯️', sparks: 3, power: 0.75 };
+    }
+
+    function nextMilestoneTarget(days) {
+      const hit = STREAK_MILESTONES.find(m => m > days);
+      if (hit) return hit;
+      return (Math.floor(days / 30) + 1) * 30;
+    }
+
+    function saveStreak() { localStorage.setItem('swm3_streak', JSON.stringify(streakData)); }
+
+    function syncStreakBrokenState() {
+      if (streakData.lastActiveDate && streakData.lastActiveDate !== today && streakData.lastActiveDate !== yesterday) {
+        streakData.count = 0;
+        saveStreak();
+      }
+    }
+
+    function triggerFlameBurst(days, customMsg) {
+      const tier = getStreakTier(days);
+      const pill = document.getElementById('streakPill');
+      const banner = document.getElementById('streakBanner');
+      const bannerText = document.getElementById('streakBannerText');
+      pill.classList.remove('burst');
+      void pill.offsetWidth;
+      pill.classList.add('burst');
+      spawnFireBurst(tier.sparks + 24);
+      bannerText.textContent = customMsg || `${tier.icon} Chuỗi ${days} ngày (${tier.label}) — Lửa đang rực cháy!`;
+      banner.classList.add('show');
+      clearTimeout(window._streakBannerTimer);
+      window._streakBannerTimer = setTimeout(() => banner.classList.remove('show'), 6500);
+    }
+
+    function recordStreakActivity() {
+      syncStreakBrokenState();
+      const prev = streakData.count;
+      if (streakData.lastActiveDate === today) {
+        if (streakData.count === 0) streakData.count = 1;
+      } else if (streakData.lastActiveDate === yesterday) {
+        streakData.count += 1;
+      } else {
+        streakData.count = 1;
+      }
+      streakData.lastActiveDate = today;
+      if (streakData.count > streakData.best) streakData.best = streakData.count;
+
+      const isMilestone = STREAK_MILESTONES.includes(streakData.count) || (streakData.count > 365 && streakData.count % 30 === 0);
+      const reachedNew = streakData.count !== prev && isMilestone && streakData.lastMilestonePopped !== streakData.count;
+      if (reachedNew) {
+        streakData.lastMilestonePopped = streakData.count;
+        saveStreak();
+        renderStreakUI();
+        triggerFlameBurst(streakData.count, `🔥 MỐC ${streakData.count} NGÀY! Lửa ${getStreakTier(streakData.count).label} bùng nổ!`);
+        if (typeof sayBubble === 'function') sayBubble(`Đỉnh! Chuỗi chạm mốc ${streakData.count} ngày rồi cậu chủ 🔥`);
+      } else {
+        saveStreak();
+        renderStreakUI();
+      }
+    }
+
+    function renderStreakUI() {
+      syncStreakBrokenState();
+      const d = streakData.count;
+      const tier = getStreakTier(d);
+      const nextM = nextMilestoneTarget(d);
+      document.body.setAttribute('data-fire', tier.key);
+      document.getElementById('streakFlame').textContent = tier.icon;
+      document.getElementById('streakCount').textContent = d;
+      document.getElementById('streakTierLabel').textContent = tier.label;
+      document.getElementById('streakBestBadge').textContent = `Kỷ lục: ${streakData.best}d`;
+      document.getElementById('streakSummary').innerHTML =
+        `Cấp lửa: <b style="color:var(--fire-1)">${tier.label}</b> · Còn <b>${Math.max(0, nextM - d)} ngày</b> tới mốc <b>${nextM}d</b>.<br>` +
+        `Chuỗi giữ nhịp: 7 → 14 → 21 → 28 → 30 → 60 → 90 → 180 → 365 (12 tháng) & tiếp tục mỗi 30d.`;
+
+      const roadSteps = [7, 14, 21, 28, 30, 60, 180, 365];
+      document.getElementById('streakRoad').innerHTML = roadSteps.map(m =>
+        `<div class="streak-step ${d >= m ? 'done' : ''}">${m === 365 ? '365d (12M)' : m + 'd'}</div>`
+      ).join('');
+      if (typeof syncCatMood === 'function') syncCatMood();
+    }
+
     // ====== SUBJECTS ======
     let currentSubject = localStorage.getItem('swm3_subj') || 'Sinh';
-    const dateKey = offset => { const d = new Date(); d.setDate(d.getDate() - offset); return d.toISOString().slice(0, 10); };
-    const today = dateKey(0);
     const subjKey = 'swm3_subj_mins_' + today;
     let subjMins = JSON.parse(localStorage.getItem(subjKey) || '{}');
 
@@ -578,13 +779,13 @@
       title.textContent = `Tháng ${calMonth + 1}/${calYear}`;
       const filtered = eventFilter === 'all' ? events : events.filter(e => e.type === eventFilter);
       const byDate = {}; filtered.forEach(ev => { (byDate[ev.date] ||= []).push(ev); });
-      const now = new Date(), todayStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const now = new Date(), todayStr = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
       const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7, daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
       for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
-        const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`, list = byDate[ds] || [], cls = ['cal-day'];
+        const ds = `${calYear}-${pad2(calMonth+1)}-${pad2(day)}`, list = byDate[ds] || [], cls = ['cal-day'];
         if (ds === todayStr) cls.push('today');
         if (list.some(x => x.type === 'exam')) cls.push('exam'); else if (list.some(x => x.type === 'holiday')) cls.push('holiday');
         html += `<div class="${cls.join(' ')}" title="${list.map(x => x.title).join(' | ')}">${day}</div>`;
@@ -607,12 +808,29 @@
     document.getElementById('nextMonth').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear = Math.min(2027, calYear + 1); } document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar(); });
     document.getElementById('evForm').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('evTitle').value.trim(), date = document.getElementById('evDate').value, type = document.getElementById('evType').value; if (!title || !date) return; events.push({ id: 'ev_' + Date.now(), title, date, type }); const y = Number(date.slice(0, 4)); if (y === 2026 || y === 2027) { calYear = y; calMonth = Number(date.slice(5, 7)) - 1; document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); } document.getElementById('evTitle').value = ''; saveEvents(); });
 
-    // ====== CANVAS AMBIENT FX ======
+    // ====== CANVAS AMBIENT FX + FLAME EMBERS ======
     const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
-    let fxOn = true, particles = [];
+    let fxOn = true, particles = [], embers = [];
     function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
-    function initParticles() { particles = Array.from({ length: 65 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 })); }
+    function initParticles() { particles = Array.from({ length: 58 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 })); }
+    function spawnFireBurst(count = 28) {
+      const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
+      const f2 = getComputedStyle(document.body).getPropertyValue('--fire-2').trim() || '#ef4444';
+      for (let i = 0; i < count; i++) {
+        embers.push({
+          x: fxCanvas.width * (0.18 + Math.random() * 0.64),
+          y: fxCanvas.height - 16 - Math.random() * 40,
+          vx: (Math.random() - 0.5) * 3.8,
+          vy: -(2.4 + Math.random() * 5.2),
+          size: 2.5 + Math.random() * 5.2,
+          life: 1,
+          decay: 0.014 + Math.random() * 0.018,
+          color: Math.random() > 0.45 ? f1 : f2
+        });
+      }
+    }
     resizeFx(); initParticles(); window.addEventListener('resize', () => { resizeFx(); initParticles(); });
+
     function drawFx() {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       if (fxOn) {
@@ -621,6 +839,39 @@
         for (const p of particles) {
           if (theme === 'cafe') { fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill(); p.y -= p.speed * 0.28; p.x += Math.sin(p.y * 0.02) * 0.35; if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; } }
           else { fxCtx.lineWidth = 1.1; fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len); fxCtx.stroke(); p.x += p.drift; p.y += p.speed * 2.2; if (p.y > fxCanvas.height || p.x < 0) { p.y = -15; p.x = Math.random() * (fxCanvas.width + 120); } }
+        }
+
+        // Ambient fire sparks from streak tier
+        const tier = getStreakTier(streakData.count);
+        if (streakData.count >= 7 && Math.random() < tier.power * 0.22) {
+          const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
+          embers.push({
+            x: Math.random() * fxCanvas.width,
+            y: fxCanvas.height + 6,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -(1.4 + Math.random() * 2.6 * tier.power),
+            size: 1.8 + Math.random() * 3.4 * Math.min(tier.power, 1.8),
+            life: 1,
+            decay: 0.008 + Math.random() * 0.012,
+            color: f1
+          });
+        }
+
+        for (let i = embers.length - 1; i >= 0; i--) {
+          const e = embers[i];
+          e.x += e.vx + Math.sin(e.life * 10) * 0.4;
+          e.y += e.vy;
+          e.life -= e.decay;
+          if (e.life <= 0) { embers.splice(i, 1); continue; }
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, e.life);
+          fxCtx.fillStyle = e.color;
+          fxCtx.shadowColor = e.color;
+          fxCtx.shadowBlur = 12;
+          fxCtx.beginPath();
+          fxCtx.arc(e.x, e.y, e.size * e.life, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
         }
       }
       requestAnimationFrame(drawFx);
@@ -643,8 +894,8 @@
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
     function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.5', { body: msg }); }
-    function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.6', { body: msg }); }
+    function formatTime(sec) { return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`; }
 
     function renderWeekChart() {
       const svg = document.getElementById('weekChart');
@@ -656,10 +907,17 @@
     function updateUI() { timeDisplay.textContent = formatTime(remainingSec); ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec)); document.title = `${formatTime(remainingSec)} · ${currentSubject}`; }
     function completeSession(label) {
       playChime(); notifyUser(label);
-      if (!isBreak) { const mins = Math.round(totalSec / 60); sessions++; focusMins += mins; subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins; localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins)); renderStats(); }
+      if (!isBreak) {
+        const mins = Math.round(totalSec / 60);
+        sessions++; focusMins += mins;
+        subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins;
+        localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins));
+        renderStats();
+        recordStreakActivity();
+      }
       statusText.textContent = label;
       syncCatMood(); playMewPop();
-      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, đứng dậy giãn lưng 1 phút đi cậu chủ.`);
+      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, chuỗi lửa đang chạy đó cậu chủ.`);
     }
     function toggleTimer() {
       const wasRunning = Boolean(timerId);
@@ -668,7 +926,7 @@
       resetStreak = 0; syncCatMood(); playMewPop();
       if (!wasRunning && !isBreak) {
         sayBubble(pickUnique([
-          `Vào guồng ${currentSubject} rồi đó cậu chủ, bớt liếc tab khác nha!`,
+          `Vào guồng ${currentSubject} rồi đó cậu chủ, giữ chuỗi lửa nha!`,
           `Bắt đầu phiên ${currentSubject}. Mình canh giờ cho.`
         ]));
       }
@@ -687,6 +945,19 @@
     document.getElementById('notifyBtn').addEventListener('click', async () => { if (!('Notification' in window)) return alert('Trình duyệt không hỗ trợ thông báo.'); alert((await Notification.requestPermission()) === 'granted' ? 'Đã bật thông báo!' : 'Chưa được cấp quyền.'); });
     document.getElementById('skipBtn').addEventListener('click', () => { isBreak = false; completeSession(`Đã ghi nhận +1 phiên ${currentSubject}`); });
     startBtn.addEventListener('click', toggleTimer); document.getElementById('resetBtn').addEventListener('click', resetTimer);
+
+    // Streak controls
+    document.getElementById('streakPill').addEventListener('click', () => triggerFlameBurst(streakData.count));
+    document.getElementById('streakBurstBtn').addEventListener('click', () => triggerFlameBurst(streakData.count || 28));
+    document.getElementById('streakInfoBtn').addEventListener('click', () => {
+      const m = nextMilestoneTarget(streakData.count);
+      triggerFlameBurst(m, `Mô phỏng hào quang mốc ${m} ngày (${getStreakTier(m).label})!`);
+    });
+    document.getElementById('streakResetBtn').addEventListener('click', () => {
+      if (!confirm('Reset chuỗi hiện tại về 0 (vẫn giữ kỷ lục)?')) return;
+      streakData.count = 0; streakData.lastActiveDate = null; streakData.lastMilestonePopped = 0;
+      saveStreak(); renderStreakUI();
+    });
 
     const savedTheme = localStorage.getItem('swm2_theme') || 'night';
     function applyTheme(t) { document.body.setAttribute('data-theme', t); localStorage.setItem('swm2_theme', t); document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === t)); }
@@ -728,7 +999,7 @@
     document.getElementById('copySummaryBtn').addEventListener('click', async () => {
       const done = todos.filter(t => t.done).map(t => `- ${t.text}`).join('\n') || '- (chưa tích mục nào)';
       const subjLine = Object.entries(subjMins).filter(([, m]) => m > 0).map(([k, m]) => `${k}: ${m}p`).join(', ') || 'chưa có';
-      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút | ${subjLine})\nHoàn thành:\n${done}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
+      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút | ${subjLine}) | Streak: ${streakData.count}d\nHoàn thành:\n${done}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
       try { await navigator.clipboard.writeText(summary); alert('Đã copy tóm tắt!'); } catch { alert(summary); }
     });
 
@@ -803,7 +1074,7 @@
     modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
     document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
 
-    // ====== MÈO HOA BOT (v3.5 ALIVE + HANOI WEATHER & TIME ADVICE) ======
+    // ====== MÈO HOA BOT (v3.6 + STREAK + HANOI WEATHER) ======
     const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
     const botBubble = document.getElementById('botBubble'), catSvg = botLauncher.querySelector('.pixel-cat');
     const keyInput = document.getElementById('geminiKeyInput');
@@ -877,7 +1148,8 @@
     function syncCatMood() {
       const { hour } = formatHanoiClock();
       let mood = 'chill';
-      if (hour >= 23 || hour < 5) mood = 'late';
+      if (streakData.count >= 28) mood = 'inferno';
+      else if (hour >= 23 || hour < 5) mood = 'late';
       else if (hanoiWeather.temp !== null && hanoiWeather.temp <= 15) mood = 'cold';
       else if (timerId && !isBreak) mood = 'grind';
       botLauncher.dataset.mood = mood;
@@ -888,7 +1160,7 @@
       const tempPart = hanoiWeather.temp !== null
         ? `${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}`
         : 'đang cập nhật nhiệt độ';
-      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart}`;
+      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart} · 🔥${streakData.count}d`;
     }
 
     async function fetchHanoiWeather() {
@@ -900,9 +1172,7 @@
         hanoiWeather.temp = Math.round(data.current?.temperature_2m);
         hanoiWeather.code = data.current?.weather_code;
         hanoiWeather.updated = data.current?.time || '';
-      } catch {
-        // Fallback giữ trạng thái cũ nếu mất mạng
-      }
+      } catch {}
       renderBotMeta();
       syncCatMood();
     }
@@ -934,6 +1204,10 @@
         actions.push('Khung tối hợp để rà lỗi sai, tóm tắt 3 ý vào Ghi chú và chuẩn bị đồ cho mai.');
       } else {
         actions.push('Quá khuya rồi: lưu ghi chú, tắt màn hình sớm — ngủ đủ giấc giữ điểm tốt hơn thức cố.');
+      }
+
+      if (streakData.lastActiveDate !== today) {
+        actions.push(`Chuỗi ${streakData.count} ngày chưa kích hoạt hôm nay: xong 1 phiên để giữ lửa.`);
       }
 
       const ev = getNextEventInfo();
@@ -1002,9 +1276,14 @@
         const { hour } = formatHanoiClock();
         return getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code);
       }
+      if (cmd === '/streak') {
+        const tier = getStreakTier(streakData.count);
+        const nextM = nextMilestoneTarget(streakData.count);
+        return `${tier.icon} Chuỗi hiện tại: ${streakData.count} ngày (Kỷ lục: ${streakData.best}d) · Cấp ${tier.label}. Còn ${Math.max(0, nextM - streakData.count)} ngày nữa tới mốc ${nextM}d.`;
+      }
       if (cmd === '/status') {
         const left = Math.max(0, goal - sessions);
-        return `Hôm nay cậu chủ đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút). ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI, đừng trốn sang bể cá sớm quá nha 😼` : 'Đủ KPI rồi, đi câu cá xả đầu xứng đáng!'}`;
+        return `Hôm nay cậu chủ đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút), chuỗi ${streakData.count}d. ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI 😼` : 'Đủ KPI rồi, giữ lửa tiếp!'}`;
       }
       if (cmd === '/next') {
         const ev = getNextEventInfo();
@@ -1042,11 +1321,11 @@
     async function askGemini(prompt) {
       const apiKey = localStorage.getItem('swm3_gemini_key') || '';
       if (!apiKey) {
-        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /plan, /status, /next, /quiz, /tank, /roast, /check hoặc bấm API để gắn key chat tự do.';
+        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /streak, /plan, /status, /roast, /check hoặc bấm API để gắn key chat tự do.';
       }
       const ev = getNextEventInfo();
       const weatherCtx = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)})` : 'không rõ';
-      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "cậu chủ", vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
+      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "cậu chủ", vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Streak: ${streakData.count}d (${getStreakTier(streakData.count).label}). Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1075,7 +1354,7 @@
       thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
       botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
       try { thinking.firstChild.textContent = await askGemini(text); }
-      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /plan, /status, /roast, /check.'; }
+      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /streak, /plan, /status.'; }
     });
 
     setInterval(() => {
@@ -1085,6 +1364,7 @@
       }
     }, 3600);
 
+    renderStreakUI();
     renderBotMeta();
     syncCatMood();
     setInterval(renderBotMeta, 1000);
@@ -1093,9 +1373,11 @@
     fetchHanoiWeather().then(() => {
       pushBotMsg(buildMasterGreeting());
       sayBubble(
-        hanoiWeather.temp !== null && hanoiWeather.temp <= 15
-          ? `Hà Nội ${hanoiWeather.temp}°C rét đậm đó cậu chủ, mặc ấm rồi hẵng cày.`
-          : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.'
+        streakData.count >= 7
+          ? `Chuỗi ${streakData.count} ngày rồi đó cậu chủ, giữ lửa tiếp nha 🔥`
+          : (hanoiWeather.temp !== null && hanoiWeather.temp <= 15
+            ? `Hà Nội ${hanoiWeather.temp}°C rét đậm đó cậu chủ, mặc ấm rồi hẵng cày.`
+            : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.')
       );
     });
 

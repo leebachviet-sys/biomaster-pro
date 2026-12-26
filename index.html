@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v4.3 — Pomodoro, Notes, Feedback & TKB</title>
+  <title>Study With Me v4.4 — Pomodoro, Notes, Feedback & TKB</title>
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%230e1419'/%3E%3Cpath d='M8 10l4 4h8l4-4v11a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5V10z' fill='%23f8fafc'/%3E%3Crect x='11' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Crect x='18' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Cpath d='M25 5c2.8 2.6 3.5 6.2 1.8 9.2-1.2 2-3.5 2.8-5.3 1.7 1.4-1.3 1.7-3.4.5-5.1-1.3 1.2-1.7 3.2-.6 5-2.6-1.7-3.3-5.6-1.4-9.1.9-1.7 2.4-3.1 5-4.7z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -274,6 +274,15 @@
     .milestone-list { list-style: none; display: grid; gap: 6px; margin-top: 10px; max-height: 170px; overflow-y: auto; }
     .milestone-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.8rem; }
     .milestone-item.urgent { border-color: rgba(252, 165, 165, 0.55); background: rgba(252, 165, 165, 0.08); }
+    .milestone-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cd-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      font-variant-numeric: tabular-nums; border: 1px solid var(--border);
+      background: rgba(125, 211, 252, 0.12); color: var(--accent);
+    }
+    .cd-badge.today { background: rgba(167, 243, 208, 0.22); color: var(--accent-2); border-color: var(--accent-2); }
+    .cd-badge.soon { background: rgba(252, 165, 165, 0.18); color: var(--danger); border-color: rgba(252, 165, 165, 0.5); }
+    .cd-badge.past { opacity: 0.65; color: var(--muted); }
     .badge-exam { color: var(--warn); font-weight: 700; }
     .badge-holiday { color: var(--accent-2); font-weight: 700; }
     .ev-form { display: grid; grid-template-columns: 1fr 96px 76px auto; gap: 6px; margin-top: 10px; }
@@ -385,7 +394,7 @@
       <div class="card">
         <div class="header">
           <div class="brand-row">
-            <div class="brand">☕ Study With Me v4.3</div>
+            <div class="brand">☕ Study With Me v4.4</div>
             <span class="live-clock" id="headerClock">--:--:--</span>
             <button class="streak-pill" id="streakPill" title="Xem chi tiết chuỗi & mốc lửa">
               <span class="streak-flame" id="streakFlame">🔥</span>
@@ -628,6 +637,9 @@
         <div style="display:flex;gap:6px;margin-bottom:8px;"><button class="chip active" data-filter="all">Tất cả</button><button class="chip" data-filter="exam">Thi</button><button class="chip" data-filter="holiday">Nghỉ</button></div>
         <div class="cal-grid" id="calGrid"></div>
         <div class="legend"><span><i style="background:rgba(253,230,138,0.5)"></i>Thi / Kiểm tra</span><span><i style="background:rgba(167,243,208,0.45)"></i>Nghỉ / Lễ</span><span><i style="border:1px solid var(--accent)"></i>Hôm nay</span></div>
+        <div id="selectedEventCountdown" style="margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:0.79rem;color:var(--accent-2);font-variant-numeric:tabular-nums;">
+          ⏳ Chọn 1 mốc để đếm ngược chi tiết...
+        </div>
         <form class="ev-form" id="evForm"><input class="ev-input" id="evTitle" placeholder="Tên mốc..." required /><input class="ev-input" type="date" id="evDate" required /><select class="ev-select" id="evType"><option value="exam">Thi ĐH</option><option value="holiday">Nghỉ</option></select><button class="btn btn-primary" style="padding:7px 10px;font-size:0.82rem;">+</button></form>
         <ul class="milestone-list" id="milestoneList"></ul>
       </div>
@@ -840,7 +852,7 @@
     }
     document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => { currentSubject = b.dataset.subj; localStorage.setItem('swm3_subj', currentSubject); renderSubjects(); if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`; }));
 
-    // CALENDAR & COUNTDOWN
+    // CALENDAR & COUNTDOWN (KÈM ĐẾM NGƯỢC TỪNG MỐC + SỐ DAYS CÒN LẠI)
     const DEFAULT_EVENTS = [
       { id: 'h27-1', date: '2027-01-01', title: 'Tết Dương lịch 2027', type: 'holiday' },
       { id: 'h27-2', date: '2027-02-06', title: 'Nghỉ Tết Nguyên đán (dự kiến)', type: 'holiday' },
@@ -849,11 +861,36 @@
     ];
     let events = JSON.parse(localStorage.getItem('swm3_events') || 'null') || DEFAULT_EVENTS;
     let calYear = 2026, calMonth = 11, eventFilter = 'all';
+    let selectedEventId = null;
+
     function saveEvents() { localStorage.setItem('swm3_events', JSON.stringify(events)); renderCalendar(); }
     function getNextEventInfo() {
       const now = new Date(), startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const next = [...events].sort((a,b)=>a.date.localeCompare(b.date)).find(e => new Date(e.date+'T00:00:00') >= startToday);
       return next ? { ...next, diff: Math.round((new Date(next.date+'T00:00:00') - startToday)/86400000) } : null;
+    }
+    function formatDayDiffBadge(diff) {
+      if (diff > 0) return { text: `còn ${diff} days`, cls: diff <= 14 ? 'soon' : '' };
+      if (diff === 0) return { text: 'hôm nay', cls: 'today' };
+      return { text: `qua ${Math.abs(diff)}d`, cls: 'past' };
+    }
+    function renderSelectedEventCountdown() {
+      const box = document.getElementById('selectedEventCountdown');
+      if (!box) return;
+      const target = events.find(e => e.id === selectedEventId) || getNextEventInfo();
+      if (!target) { box.textContent = '⏳ Chưa có mốc lịch nào.'; return; }
+
+      const targetMs = new Date(`${target.date}T00:00:00+07:00`).getTime();
+      const diffMs = targetMs - Date.now();
+      const days = Math.floor(Math.abs(diffMs) / 86400000);
+      const h = Math.floor((Math.abs(diffMs) % 86400000) / 3600000);
+      const m = Math.floor((Math.abs(diffMs) % 3600000) / 60000);
+      const s = Math.floor((Math.abs(diffMs) % 60000) / 1000);
+      const clock = `${days} days · ${pad2(h)}h:${pad2(m)}m:${pad2(s)}s`;
+
+      box.textContent = diffMs >= 0
+        ? `⏳ ${target.title} (${target.date}): còn ${clock}`
+        : `⌛ ${target.title} (${target.date}): đã qua ${clock}`;
     }
     function renderCalendar() {
       const grid = document.getElementById('calGrid');
@@ -872,20 +909,24 @@
       }
       grid.innerHTML = html;
       const next = getNextEventInfo();
-      document.getElementById('nextCountdown').textContent = next ? (next.diff===0?`Hôm nay: ${next.title}`:`Còn ${next.diff} ngày`) : 'Chưa có mốc';
+      document.getElementById('nextCountdown').textContent = next ? (next.diff===0?`Hôm nay: ${next.title}`:`Còn ${next.diff} days`) : 'Chưa có mốc';
       const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const yearEvents = [...events].sort((a,b)=>a.date.localeCompare(b.date)).filter(e=>e.date.startsWith(String(calYear)) && (eventFilter==='all'||e.type===eventFilter));
       document.getElementById('milestoneList').innerHTML = yearEvents.map(ev => {
         const diff = Math.round((new Date(ev.date+'T00:00:00')-startToday)/86400000);
-        return `<li class="milestone-item ${diff>=0&&diff<=14?'urgent':''}"><div><span class="${ev.type==='exam'?'badge-exam':'badge-holiday'}">[${ev.type==='exam'?'THI':'NGHỈ'}]</span> <b>${ev.date.slice(5)}</b> · ${ev.title}</div><button class="del-btn" data-id="${ev.id}">×</button></li>`;
+        const badge = formatDayDiffBadge(diff);
+        const activeStyle = ev.id === selectedEventId ? 'border-color:var(--accent);' : '';
+        return `<li class="milestone-item ${diff>=0&&diff<=14?'urgent':''}" data-pick="${ev.id}" style="cursor:pointer;${activeStyle}"><div><span class="${ev.type==='exam'?'badge-exam':'badge-holiday'}">[${ev.type==='exam'?'THI':'NGHỈ'}]</span> <b>${ev.date.slice(5)}</b> · ${ev.title}</div><div class="milestone-right"><span class="cd-badge ${badge.cls}">${badge.text}</span><button class="del-btn" data-id="${ev.id}" title="Xóa mốc">×</button></div></li>`;
       }).join('') || '<li class="milestone-item" style="color:var(--muted)">Chưa có mốc.</li>';
-      document.getElementById('milestoneList').querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',()=>{events=events.filter(x=>x.id!==b.dataset.id);saveEvents();}));
+      document.getElementById('milestoneList').querySelectorAll('[data-pick]').forEach(li => li.addEventListener('click', () => { selectedEventId = li.dataset.pick; renderCalendar(); renderSelectedEventCountdown(); }));
+      document.getElementById('milestoneList').querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(selectedEventId===b.dataset.id)selectedEventId=null;events=events.filter(x=>x.id!==b.dataset.id);saveEvents();}));
+      renderSelectedEventCountdown();
     }
     document.querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-year]').forEach(x=>x.classList.remove('active'));b.classList.add('active');calYear=Number(b.dataset.year);renderCalendar();}));
     document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');eventFilter=b.dataset.filter;renderCalendar();}));
     document.getElementById('prevMonth').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear=Math.max(2026,calYear-1);}renderCalendar();});
     document.getElementById('nextMonth').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear=Math.min(2027,calYear+1);}renderCalendar();});
-    document.getElementById('evForm').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('evTitle').value.trim(),d=document.getElementById('evDate').value,ty=document.getElementById('evType').value;if(!t||!d)return;events.push({id:'ev_'+Date.now(),title:t,date:d,type:ty});document.getElementById('evTitle').value='';saveEvents();});
+    document.getElementById('evForm').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('evTitle').value.trim(),d=document.getElementById('evDate').value,ty=document.getElementById('evType').value;if(!t||!d)return;const newEv={id:'ev_'+Date.now(),title:t,date:d,type:ty};events.push(newEv);selectedEventId=newEv.id;document.getElementById('evTitle').value='';saveEvents();});
 
     // FX 4 MÙA + PHÁO HOA + LỬA
     const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
@@ -1026,7 +1067,7 @@
       location.reload();
     }
     let backupMode='replace';
-    document.getElementById('exportBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(collectBackupObj(),null,2)],{type:'application/json'}));a.download=`study-v4-3-${today}.json`;a.click();});
+    document.getElementById('exportBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(collectBackupObj(),null,2)],{type:'application/json'}));a.download=`study-v4-4-${today}.json`;a.click();});
     const importFile=document.getElementById('importFile');
     document.getElementById('importBtn').addEventListener('click',()=>{backupMode='replace';importFile.click();});
     document.getElementById('mergeBtn').addEventListener('click',()=>{backupMode='merge';importFile.click();});
@@ -1269,7 +1310,7 @@
       if(cmd==='/plan')return `Hôm nay ${h} ưu tiên ${currentSubject}, còn ${Math.max(0,goal-sessions)} phiên đủ KPI.`;
       if(cmd==='/streak')return `Chuỗi ${streakData.count}d (Kỷ lục ${streakData.best}d).`;
       if(cmd==='/status')return `Môn ${currentSubject}: ${sessions}/${goal} phiên (${focusMins}p) · ${getAgeSummary()}.`;
-      if(cmd==='/next'){const ev=getNextEventInfo();return ev?`${ev.title} (${ev.date}), còn ${ev.diff} ngày.`:'Chưa có mốc.';}
+      if(cmd==='/next'){const ev=getNextEventInfo();return ev?`${ev.title} (${ev.date}), còn ${ev.diff} days.`:'Chưa có mốc.';}
       if(cmd==='/tank')return `Bể có ${fishTank.length} con cá.`;
       if(cmd==='/recap')return buildDailyRecap();
       if(cmd==='/quiz')return 'Bổ sung trên mARN (mạch khuôn 3\'-TAG-5\') là 5\'-AUC-3\'.';
@@ -1300,8 +1341,9 @@
     setInterval(()=>{if(Math.random()<0.6){catSvg.classList.add('blink');setTimeout(()=>catSvg.classList.remove('blink'),150);}},3600);
     syncOnboardingUI();
     if(!userGender)genderModal.classList.add('open');
-    renderStreakUI();renderCountdown();renderBotMeta();renderStickies();renderFeedbacks();renderTimetable();renderCalendar();renderTodos();renderStats();updateUI();
-    setInterval(renderCountdown,1000);setInterval(renderBotMeta,1000);setInterval(checkTimetableReminders,20000);setInterval(fetchHanoiWeather,15*60*1000);
+    renderStreakUI();renderCountdown();renderSelectedEventCountdown();renderBotMeta();renderStickies();renderFeedbacks();renderTimetable();renderCalendar();renderTodos();renderStats();updateUI();
+    setInterval(()=>{renderCountdown();renderSelectedEventCountdown();},1000);
+    setInterval(renderBotMeta,1000);setInterval(checkTimetableReminders,20000);setInterval(fetchHanoiWeather,15*60*1000);
     fetchHanoiWeather().then(()=>{const g=`Chào ${getHonorific()}, ${formatHanoiClock().timeStr}. Mèo Hoa đã sẵn sàng nhắc giờ học nhẹ nhàng.`;pushBotMsg(g,false);sayBubble(`Chào ${getHonorific()}!`);});
   </script>
 </body>

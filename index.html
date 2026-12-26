@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.3 — Pomodoro & Chill</title>
+  <title>Study With Me v3.4 — Pomodoro & Chill</title>
   <style>
     :root {
       --bg: #0e1419;
@@ -205,7 +205,7 @@
 
     .bot-drawer {
       position: fixed; right: 20px; bottom: 74px; z-index: 46;
-      width: min(390px, calc(100vw - 32px)); max-height: 74vh;
+      width: min(390px, calc(100vw - 32px)); max-height: 76vh;
       display: none; flex-direction: column; gap: 10px;
       background: var(--card); border: 1px solid var(--border); border-radius: 22px;
       padding: 16px; backdrop-filter: blur(18px); box-shadow: 0 24px 64px rgba(0,0,0,0.55);
@@ -213,6 +213,10 @@
     .bot-drawer.open { display: flex; }
     .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .bot-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--accent-2); }
+    .bot-meta {
+      font-size: 0.76rem; color: var(--muted); padding: 6px 10px;
+      border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    }
     .bot-cmds { display: flex; gap: 5px; flex-wrap: wrap; }
     .bot-log {
       flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
@@ -240,7 +244,7 @@
     <div class="stack">
       <div class="card">
         <div class="header">
-          <div class="brand">☕ Study With Me v3.3</div>
+          <div class="brand">☕ Study With Me v3.4</div>
           <div class="toolbar">
             <div class="theme-row" title="Đổi không gian">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
@@ -443,14 +447,12 @@
   <!-- Pixel Cat Bot Launcher & Drawer -->
   <button class="bot-launcher" id="botLauncher" title="Mở Mèo Hoa Bot">
     <svg class="pixel-cat" viewBox="0 0 18 16">
-      <!-- flower -->
       <rect x="14" y="1" width="3" height="3" fill="#ec4899"/>
       <rect x="13" y="2" width="1" height="2" fill="#f472b6"/>
       <rect x="17" y="2" width="1" height="2" fill="#f472b6"/>
       <rect x="15" y="2" width="1" height="1" fill="#facc15"/>
       <rect x="15" y="4" width="1" height="4" fill="#22c55e"/>
       <rect x="16" y="7" width="1" height="3" fill="#16a34a"/>
-      <!-- cat outline -->
       <rect x="4" y="2" width="1" height="2" fill="#0f172a"/>
       <rect x="5" y="4" width="2" height="1" fill="#0f172a"/>
       <rect x="10" y="1" width="3" height="1" fill="#0f172a"/>
@@ -462,11 +464,9 @@
       <rect x="5" y="14" width="2" height="1" fill="#0f172a"/>
       <rect x="7" y="13" width="6" height="1" fill="#0f172a"/>
       <rect x="13" y="10" width="2" height="3" fill="#0f172a"/>
-      <!-- cat body -->
       <rect x="5" y="5" width="8" height="8" fill="#f8fafc"/>
       <rect x="4" y="8" width="2" height="3" fill="#f8fafc"/>
       <rect x="12" y="9" width="2" height="3" fill="#f8fafc"/>
-      <!-- stripes & face -->
       <rect x="7" y="3" width="1" height="3" fill="#334155"/>
       <rect x="9" y="2" width="1" height="4" fill="#334155"/>
       <rect x="11" y="2" width="1" height="3" fill="#334155"/>
@@ -488,12 +488,15 @@
       </div>
     </div>
 
+    <div class="bot-meta" id="botMeta">📍 Hà Nội · Đang tải giờ & nhiệt độ...</div>
+
     <div class="bot-key-row" id="botKeyRow" style="display:none;">
       <input type="password" id="geminiKeyInput" placeholder="Gemini API key (lưu cục bộ)..." />
       <button class="chip" id="saveGeminiKey">Lưu</button>
     </div>
 
     <div class="bot-cmds">
+      <button class="chip" data-cmd="/plan">/plan</button>
       <button class="chip" data-cmd="/status">/status</button>
       <button class="chip" data-cmd="/next">/next</button>
       <button class="chip" data-cmd="/quiz">/quiz</button>
@@ -504,7 +507,7 @@
     <div class="bot-log" id="botLog"></div>
 
     <form class="bot-form" id="botForm">
-      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /quiz hoặc cà khịa nhẹ..." autocomplete="off" />
+      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /plan hoặc cà khịa nhẹ..." autocomplete="off" />
       <button class="btn btn-primary" style="padding:8px 12px;font-size:0.82rem;">Gửi</button>
     </form>
   </div>
@@ -619,7 +622,7 @@
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
     function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.3', { body: msg }); }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.4', { body: msg }); }
     function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
     function renderWeekChart() {
@@ -757,10 +760,111 @@
     modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
     document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
 
-    // ====== MÈO HOA BOT (HYBRID + FUNNY) ======
+    // ====== MÈO HOA BOT (HYBRID + HANOI WEATHER & TIME ADVICE) ======
     const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
     const keyInput = document.getElementById('geminiKeyInput');
     keyInput.value = localStorage.getItem('swm3_gemini_key') || '';
+
+    let hanoiWeather = { temp: null, code: null, updated: '' };
+
+    function formatHanoiClock() {
+      const now = new Date();
+      const timeStr = new Intl.DateTimeFormat('vi-VN', {
+        timeZone: 'Asia/Bangkok',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
+      }).format(now);
+      const hour = Number(new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false
+      }).format(now));
+      return { timeStr, hour };
+    }
+
+    function getGreetingByHour(hour) {
+      if (hour >= 5 && hour < 12) return 'Chào buổi sáng cậu chủ';
+      if (hour >= 12 && hour < 18) return 'Chào buổi chiều cậu chủ';
+      if (hour >= 18 && hour < 23) return 'Chào buổi tối cậu chủ';
+      return 'Khuya rồi đó cậu chủ';
+    }
+
+    function weatherText(code) {
+      if (code === 0) return 'trời quang';
+      if ([1, 2, 3].includes(code)) return 'nhiều mây';
+      if ([45, 48].includes(code)) return 'sương mù';
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return 'có mưa';
+      if ([95, 96, 99].includes(code)) return 'có dông';
+      return 'ổn định';
+    }
+
+    function renderBotMeta() {
+      const { timeStr } = formatHanoiClock();
+      const tempPart = hanoiWeather.temp !== null
+        ? `${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}`
+        : 'đang cập nhật nhiệt độ';
+      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart}`;
+    }
+
+    async function fetchHanoiWeather() {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,weather_code&timezone=Asia%2FBangkok';
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('weather fetch failed');
+        const data = await res.json();
+        hanoiWeather.temp = Math.round(data.current?.temperature_2m);
+        hanoiWeather.code = data.current?.weather_code;
+        hanoiWeather.updated = data.current?.time || '';
+      } catch {
+        // Fallback giữ trạng thái cũ nếu mất mạng
+      }
+      renderBotMeta();
+    }
+
+    function getActionAdvice(hour, temp, code) {
+      const isWet = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code);
+      const actions = [];
+
+      if (temp !== null && temp <= 15) {
+        actions.push(isWet
+          ? 'Trời vừa lạnh vừa ướt: khỏi ra ngoài vô ích, bật đèn ấm, pha trà/nước ấm rồi cày luôn tại bàn.'
+          : 'Ngoài trời đang rét: mặc áo giữ nhiệt/khoác dày, nếu định vận động thì đổi sang giãn cơ hoặc bài ngắn trong nhà.'
+        );
+      } else if (temp !== null && temp >= 31) {
+        actions.push('Trời oi nóng: giữ phòng thoáng/mát, để sẵn chai nước lọc, hạn chế chạy việc ngoài trời khung nắng gắt.');
+      } else if (isWet) {
+        actions.push('Có mưa: ưu tiên việc trong nhà, nhớ mang áo mưa nếu bắt buộc di chuyển.');
+      }
+
+      const left = Math.max(0, goal - sessions);
+      if (hour >= 5 && hour < 12) {
+        actions.push(`Khung sáng đầu óc tỉnh nhất: làm 1 phiên ${currentSubject} khó trước, xong hẵng lướt.`);
+      } else if (hour >= 12 && hour < 18) {
+        actions.push(left > 0
+          ? `Khung chiều dễ tụt mood: bấm 1 Pomodoro ngắn rồi xử lý mục tiêu còn lại (còn ${left} phiên mới đủ KPI).`
+          : 'KPI hôm nay xong rồi: tranh thủ ra ngoài hít thở 10 phút hoặc câu cá xả đầu.'
+        );
+      } else if (hour >= 18 && hour < 23) {
+        actions.push('Khung tối hợp để rà lỗi sai, tóm tắt 3 ý vào Ghi chú và chuẩn bị đồ cho mai.');
+      } else {
+        actions.push('Quá khuya rồi: lưu ghi chú, tắt màn hình sớm — ngủ đủ giấc giữ điểm tốt hơn thức cố.');
+      }
+
+      const ev = getNextEventInfo();
+      if (ev && ev.diff >= 0 && ev.diff <= 14) {
+        actions.push(`Mốc "${ev.title}" còn ${ev.diff} ngày: ưu tiên ôn trọng tâm thay vì mở dàn trải.`);
+      }
+
+      return actions.map(x => `• ${x}`).join('\n');
+    }
+
+    function buildMasterGreeting() {
+      const { timeStr, hour } = formatHanoiClock();
+      const greet = getGreetingByHour(hour);
+      const weatherLine = hanoiWeather.temp !== null
+        ? `Hà Nội đang ${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)}).`
+        : 'Chưa kéo được nhiệt độ trực tiếp.';
+      const advice = getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code);
+      return `${greet}! Hôm nay là ${timeStr} · ${weatherLine}\nGợi ý ngay lúc này:\n${advice}`;
+    }
 
     botLauncher.addEventListener('click', () => {
       botDrawer.classList.toggle('open');
@@ -774,7 +878,7 @@
     });
     document.getElementById('saveGeminiKey').addEventListener('click', () => {
       localStorage.setItem('swm3_gemini_key', keyInput.value.trim());
-      pushBotMsg('Đã lưu API key cục bộ. Giờ chat tự do cũng mở rồi đó 🌸');
+      pushBotMsg('Đã lưu API key cục bộ cho cậu chủ. Giờ chat tự do cũng mở rồi đó 🌸');
     });
 
     function pushBotMsg(text, role = 'bot') {
@@ -799,16 +903,20 @@
 
     function runOfflineCommand(raw) {
       const cmd = raw.trim().toLowerCase();
+      if (cmd === '/plan') {
+        const { hour } = formatHanoiClock();
+        return getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code);
+      }
       if (cmd === '/status') {
         const left = Math.max(0, goal - sessions);
-        return `Hôm nay bạn đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút). ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI, đừng trốn sang bể cá sớm quá nha 😼` : 'Đủ KPI rồi, đi câu cá xả đầu xứng đáng!'}`;
+        return `Hôm nay cậu chủ đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút). ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI, đừng trốn sang bể cá sớm quá nha 😼` : 'Đủ KPI rồi, đi câu cá xả đầu xứng đáng!'}`;
       }
       if (cmd === '/next') {
         const ev = getNextEventInfo();
         return ev ? `Mốc gần nhất là "${ev.title}" (${ev.date}), còn ${ev.diff} ngày. ${ev.diff <= 14 ? 'Sát đít rồi đó, bớt lướt!' : 'Vẫn kịp giữ nhịp đều.'}` : 'Chưa có mốc sắp tới nào trong lịch.';
       }
       if (cmd === '/tank') {
-        if (!fishTank.length) return 'Bể cá đang trống trơn, chưa có con nào bơi cả. Mở Break Game → Câu cá & Bể thả mồi đi!';
+        if (!fishTank.length) return 'Bể cá đang trống trơn, chưa có con nào bơi cả. Mở Break Game → Câu cá & Bể thả mồi đi cậu chủ!';
         const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1);
         return `Bể có ${fishTank.length} con: ` + Object.entries(counts).map(([k, v]) => `${k} x${v}`).join(', ') + '.';
       }
@@ -830,18 +938,19 @@
     async function askGemini(prompt) {
       const apiKey = localStorage.getItem('swm3_gemini_key') || '';
       if (!apiKey) {
-        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /status, /next, /quiz, /tank hoặc bấm API để gắn key chat tự do.';
+        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /plan, /status, /next, /quiz, /tank hoặc bấm API để gắn key chat tự do.';
       }
       const ev = getNextEventInfo();
-      const sys = `Bạn là Mèo Hoa, trợ lý học tập vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
+      const weatherCtx = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)})` : 'không rõ';
+      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "cậu chủ", vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\nNgười dùng: ${prompt}` }] }] })
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\nCậu chủ: ${prompt}` }] }] })
       });
       if (!res.ok) throw new Error('API lỗi ' + res.status);
       const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé.';
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé cậu chủ.';
     }
 
     document.querySelectorAll('.bot-cmds .chip').forEach(b => b.addEventListener('click', () => {
@@ -862,10 +971,13 @@
       thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
       botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
       try { thinking.firstChild.textContent = await askGemini(text); }
-      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /status, /quiz.'; }
+      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /plan, /status, /quiz.'; }
     });
 
-    pushBotMsg('Chào bạn, Mèo Hoa ôm bông đây 🌸 Gõ /status, /next, /quiz, /tank hoặc hỏi thẳng bài luôn.');
+    renderBotMeta();
+    setInterval(renderBotMeta, 1000);
+    setInterval(fetchHanoiWeather, 15 * 60 * 1000);
+    fetchHanoiWeather().then(() => pushBotMsg(buildMasterGreeting()));
 
     renderCalendar(); renderTodos(); renderStats(); updateUI();
   </script>

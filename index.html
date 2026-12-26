@@ -1364,7 +1364,6 @@
     document.getElementById('closeGame').addEventListener('click',()=>{stopGameLoops();modal.classList.remove('open');});
 
     // GOJO BOT + VOICE + AUTO-DUCK
-    document.querySelectorAll('.gojo-avatar').forEach(el => el.tagName === 'IMG' ? (el.src = './gojo.jpg?v=' + Date.now()) : (el.style.backgroundImage = `url("./gojo.jpg?v=${Date.now()}")`));
     const GOJO_IMG = './assets/gojo.jpg';
 avatars.forEach((el) => {
   if (el.tagName === 'IMG') {

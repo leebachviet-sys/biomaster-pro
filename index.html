@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.4 — Pomodoro & Chill</title>
+  <title>Study With Me v3.5 — Pomodoro & Chill</title>
   <style>
     :root {
       --bg: #0e1419;
@@ -54,7 +54,7 @@
       display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start;
     }
     body.zen .app { grid-template-columns: minmax(320px, 680px); justify-content: center; }
-    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls, body.zen .bot-launcher, body.zen .bot-drawer { display: none; }
+    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls, body.zen .bot-launcher, body.zen .bot-drawer, body.zen .bot-bubble { display: none; }
     body.locked #gameBtn { display: none; }
     @media (max-width: 920px) { .app { grid-template-columns: 1fr; } }
     .stack { display: grid; gap: 20px; }
@@ -189,7 +189,19 @@
     .fish-dex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; font-size: 0.76rem; }
     .fish-pill { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
 
-    /* Pixel Cat Bot Launcher & Drawer */
+    /* Pixel Cat Bot Launcher, Bubble & Drawer */
+    .bot-bubble {
+      position: fixed; right: 24px; bottom: 78px; z-index: 44;
+      max-width: 248px; padding: 8px 12px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--accent);
+      color: var(--text); font-size: 0.78rem; line-height: 1.35;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4); opacity: 0;
+      transform: translateY(6px); cursor: pointer;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .bot-bubble.show { opacity: 1; transform: translateY(0); }
+    .bot-bubble:not(.show) { pointer-events: none; }
+
     .bot-launcher {
       position: fixed; right: 20px; bottom: 20px; z-index: 45;
       display: flex; align-items: center; gap: 8px;
@@ -199,7 +211,11 @@
       transition: transform 0.2s ease, border-color 0.2s ease;
     }
     .bot-launcher:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .bot-launcher[data-mood="cold"] { border-color: #7dd3fc; }
+    .bot-launcher[data-mood="grind"] { border-color: var(--accent-2); }
+    .bot-launcher[data-mood="late"] { border-color: var(--warn); }
     .pixel-cat { width: 38px; height: 34px; shape-rendering: crispEdges; flex-shrink: 0; }
+    .pixel-cat.blink rect.eye { opacity: 0.15; }
     .bot-launcher.bounce .pixel-cat { animation: catBob 0.55s ease 2; }
     @keyframes catBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
@@ -244,7 +260,7 @@
     <div class="stack">
       <div class="card">
         <div class="header">
-          <div class="brand">☕ Study With Me v3.4</div>
+          <div class="brand">☕ Study With Me v3.5</div>
           <div class="toolbar">
             <div class="theme-row" title="Đổi không gian">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
@@ -444,7 +460,9 @@
     </div>
   </div>
 
-  <!-- Pixel Cat Bot Launcher & Drawer -->
+  <!-- Pixel Cat Bot Bubble, Launcher & Drawer -->
+  <div class="bot-bubble" id="botBubble"></div>
+
   <button class="bot-launcher" id="botLauncher" title="Mở Mèo Hoa Bot">
     <svg class="pixel-cat" viewBox="0 0 18 16">
       <rect x="14" y="1" width="3" height="3" fill="#ec4899"/>
@@ -470,8 +488,8 @@
       <rect x="7" y="3" width="1" height="3" fill="#334155"/>
       <rect x="9" y="2" width="1" height="4" fill="#334155"/>
       <rect x="11" y="2" width="1" height="3" fill="#334155"/>
-      <rect x="5" y="7" width="2" height="2" fill="#0f172a"/>
-      <rect x="11" y="7" width="2" height="2" fill="#0f172a"/>
+      <rect class="eye" x="5" y="7" width="2" height="2" fill="#0f172a"/>
+      <rect class="eye" x="11" y="7" width="2" height="2" fill="#0f172a"/>
       <rect x="4" y="9" width="1" height="1" fill="#f472b6"/>
       <rect x="8" y="8" width="2" height="2" fill="#0f172a"/>
       <rect x="9" y="8" width="1" height="2" fill="#ec4899"/>
@@ -501,13 +519,15 @@
       <button class="chip" data-cmd="/next">/next</button>
       <button class="chip" data-cmd="/quiz">/quiz</button>
       <button class="chip" data-cmd="/tank">/tank</button>
+      <button class="chip" data-cmd="/roast">/roast</button>
+      <button class="chip" data-cmd="/check">/check</button>
       <button class="chip" data-cmd="/tip">/tip</button>
     </div>
 
     <div class="bot-log" id="botLog"></div>
 
     <form class="bot-form" id="botForm">
-      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /plan hoặc cà khịa nhẹ..." autocomplete="off" />
+      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /plan, /roast hoặc cà khịa nhẹ..." autocomplete="off" />
       <button class="btn btn-primary" style="padding:8px 12px;font-size:0.82rem;">Gửi</button>
     </form>
   </div>
@@ -529,6 +549,7 @@
     document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => {
       currentSubject = b.dataset.subj; localStorage.setItem('swm3_subj', currentSubject); renderSubjects();
       if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`;
+      sayBubble(`Đổi sang ${currentSubject} à? Nhớ ghi lại chỗ hay bẫy nhé.`);
     }));
 
     // ====== CALENDAR 2026–2027 ======
@@ -610,7 +631,7 @@
     // ====== POMODORO ======
     const CIRC = 2 * Math.PI * 96, ringFg = document.getElementById('ringFg');
     ringFg.style.strokeDasharray = CIRC;
-    let totalSec = 25 * 60, remainingSec = totalSec, timerId = null, currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true;
+    let totalSec = 25 * 60, remainingSec = totalSec, timerId = null, currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true, resetStreak = 0;
     const sessionKey = 'swm2_sessions_' + today, minKey = 'swm2_mins_' + today;
     let sessions = Number(localStorage.getItem(sessionKey) || 0), focusMins = Number(localStorage.getItem(minKey) || 0);
     let goal = Number(localStorage.getItem('swm2_goal') || 6);
@@ -622,7 +643,7 @@
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
     function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.4', { body: msg }); }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.5', { body: msg }); }
     function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
     function renderWeekChart() {
@@ -633,12 +654,34 @@
     }
     function renderStats() { document.getElementById('sessionCount').textContent = sessions; document.getElementById('goalShow').textContent = goal; document.getElementById('focusMinutes').textContent = `${focusMins} phút`; document.getElementById('progressFill').style.width = Math.min(100, Math.round((sessions / Math.max(1, goal)) * 100)) + '%'; renderWeekChart(); renderSubjects(); }
     function updateUI() { timeDisplay.textContent = formatTime(remainingSec); ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec)); document.title = `${formatTime(remainingSec)} · ${currentSubject}`; }
-    function completeSession(label) { playChime(); notifyUser(label); if (!isBreak) { const mins = Math.round(totalSec / 60); sessions++; focusMins += mins; subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins; localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins)); renderStats(); } statusText.textContent = label; }
-    function toggleTimer() { if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = `Tạm dừng · ${currentSubject}`; return; } startBtn.textContent = 'Tạm dừng'; statusText.textContent = isBreak ? currentLabel : `${currentLabel} · ${currentSubject}`; timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : `Xong 1 phiên ${currentSubject}! Nghỉ nhẹ nhé ☕`); } }, 1000); }
-    function resetTimer() { clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = `Sẵn sàng · ${currentSubject}`; updateUI(); }
+    function completeSession(label) {
+      playChime(); notifyUser(label);
+      if (!isBreak) { const mins = Math.round(totalSec / 60); sessions++; focusMins += mins; subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins; localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins)); renderStats(); }
+      statusText.textContent = label;
+      syncCatMood(); playMewPop();
+      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, đứng dậy giãn lưng 1 phút đi cậu chủ.`);
+    }
+    function toggleTimer() {
+      const wasRunning = Boolean(timerId);
+      if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = `Tạm dừng · ${currentSubject}`; syncCatMood(); playMewPop(); return; }
+      startBtn.textContent = 'Tạm dừng'; statusText.textContent = isBreak ? currentLabel : `${currentLabel} · ${currentSubject}`;
+      resetStreak = 0; syncCatMood(); playMewPop();
+      if (!wasRunning && !isBreak) {
+        sayBubble(pickUnique([
+          `Vào guồng ${currentSubject} rồi đó cậu chủ, bớt liếc tab khác nha!`,
+          `Bắt đầu phiên ${currentSubject}. Mình canh giờ cho.`
+        ]));
+      }
+      timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : `Xong 1 phiên ${currentSubject}! Nghỉ nhẹ nhé ☕`); } }, 1000);
+    }
+    function resetTimer() {
+      clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = `Sẵn sàng · ${currentSubject}`; updateUI();
+      resetStreak++; syncCatMood();
+      if (resetStreak >= 3) { sayBubble('Reset 3 lần liền rồi kìa... có đang trốn bài không đấy?'); resetStreak = 0; }
+    }
 
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetTimer(); }));
-    document.getElementById('applyCustom').addEventListener('click', () => { const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25)); document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false; resetTimer(); });
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetStreak = 0; resetTimer(); }));
+    document.getElementById('applyCustom').addEventListener('click', () => { const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25)); document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false; resetStreak = 0; resetTimer(); });
     goalInput.addEventListener('change', () => { goal = Math.max(1, Math.min(24, Number(goalInput.value) || 6)); localStorage.setItem('swm2_goal', goal); renderStats(); });
     document.getElementById('soundToggle').addEventListener('click', e => { soundOn = !soundOn; e.target.textContent = `Chuông: ${soundOn ? 'Bật' : 'Tắt'}`; });
     document.getElementById('notifyBtn').addEventListener('click', async () => { if (!('Notification' in window)) return alert('Trình duyệt không hỗ trợ thông báo.'); alert((await Notification.requestPermission()) === 'granted' ? 'Đã bật thông báo!' : 'Chưa được cấp quyền.'); });
@@ -729,7 +772,7 @@
       actionBtn.addEventListener('click', () => {
         if (state === 'idle') { setState('waiting', 'Đang chờ cá cắn...'); biteTimeout = setTimeout(() => { if (!modal.classList.contains('open') || state !== 'waiting') return; setState('bite', 'CÁ CẮN! Bấm GIẬT CẦN ngay!'); missTimeout = setTimeout(() => { if (state === 'bite') setState('idle', 'Cá sổng mất rồi, thả lại nhé.'); }, 1850); }, 1600 + Math.random() * 2600); }
         else if (state === 'waiting') { clearTimeout(biteTimeout); setState('idle', 'Đã thu cần.'); }
-        else { clearTimeout(missTimeout); const caught = pickFish(); fishTank.push({ name: caught.name, rarity: caught.rarity, color: caught.color }); saveFishTank(); swimmers.push({ ...caught, x: 220, y: 132, vx: 0.7 }); renderDex(); if (soundOn) { try { ensureAudio(); tone(784, 0, 0.2, 0.08); } catch {} } setState('idle', `Câu được ${caught.name} (${caught.rarity})!`); }
+        else { clearTimeout(missTimeout); const caught = pickFish(); fishTank.push({ name: caught.name, rarity: caught.rarity, color: caught.color }); saveFishTank(); swimmers.push({ ...caught, x: 220, y: 132, vx: 0.7 }); renderDex(); if (soundOn) { try { ensureAudio(); tone(784, 0, 0.2, 0.08); } catch {} } setState('idle', `Câu được ${caught.name} (${caught.rarity})!`); sayBubble(`Khoe nhẹ: vừa câu được ${caught.name} (${caught.rarity})!`); }
       });
       document.getElementById('clearTankBtn').addEventListener('click', () => { fishTank = []; swimmers.length = 0; saveFishTank(); renderDex(); });
       let t = 0;
@@ -760,12 +803,47 @@
     modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
     document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
 
-    // ====== MÈO HOA BOT (HYBRID + HANOI WEATHER & TIME ADVICE) ======
+    // ====== MÈO HOA BOT (v3.5 ALIVE + HANOI WEATHER & TIME ADVICE) ======
     const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
+    const botBubble = document.getElementById('botBubble'), catSvg = botLauncher.querySelector('.pixel-cat');
     const keyInput = document.getElementById('geminiKeyInput');
     keyInput.value = localStorage.getItem('swm3_gemini_key') || '';
 
     let hanoiWeather = { temp: null, code: null, updated: '' };
+    let bubbleTimer = null;
+    const recentLines = new Set();
+
+    function sayBubble(text, ms = 4800) {
+      if (!text || botDrawer.classList.contains('open')) return;
+      botBubble.textContent = text;
+      botBubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => botBubble.classList.remove('show'), ms);
+    }
+
+    function playMewPop() {
+      if (!soundOn) return;
+      try {
+        ensureAudio();
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(760, t + 0.08);
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.13);
+      } catch {}
+    }
+
+    function pickUnique(arr) {
+      const pool = arr.filter(x => !recentLines.has(x));
+      const chosen = (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length ? pool.length : arr.length))];
+      recentLines.add(chosen);
+      if (recentLines.size > 10) recentLines.clear();
+      return chosen;
+    }
 
     function formatHanoiClock() {
       const now = new Date();
@@ -796,6 +874,15 @@
       return 'ổn định';
     }
 
+    function syncCatMood() {
+      const { hour } = formatHanoiClock();
+      let mood = 'chill';
+      if (hour >= 23 || hour < 5) mood = 'late';
+      else if (hanoiWeather.temp !== null && hanoiWeather.temp <= 15) mood = 'cold';
+      else if (timerId && !isBreak) mood = 'grind';
+      botLauncher.dataset.mood = mood;
+    }
+
     function renderBotMeta() {
       const { timeStr } = formatHanoiClock();
       const tempPart = hanoiWeather.temp !== null
@@ -817,6 +904,7 @@
         // Fallback giữ trạng thái cũ nếu mất mạng
       }
       renderBotMeta();
+      syncCatMood();
     }
 
     function getActionAdvice(hour, temp, code) {
@@ -867,9 +955,16 @@
     }
 
     botLauncher.addEventListener('click', () => {
+      botBubble.classList.remove('show');
       botDrawer.classList.toggle('open');
       botLauncher.classList.add('bounce');
+      playMewPop();
       setTimeout(() => botLauncher.classList.remove('bounce'), 1100);
+    });
+    botBubble.addEventListener('click', () => {
+      botBubble.classList.remove('show');
+      botDrawer.classList.add('open');
+      playMewPop();
     });
     document.getElementById('botClose').addEventListener('click', () => botDrawer.classList.remove('open'));
     document.getElementById('botKeyToggle').addEventListener('click', () => {
@@ -924,6 +1019,15 @@
         const q = RECALL_BANK[Math.floor(Math.random() * RECALL_BANK.length)];
         return `Quiz nhanh (${currentSubject} vibe): ${q.q}\n- ${q.opts.join(' | ')}\n(Đáp án: ${q.opts[q.a]})`;
       }
+      if (cmd === '/roast') {
+        const left = Math.max(0, goal - sessions);
+        return left > 0
+          ? `Mới xong ${sessions}/${goal} phiên mà đã định nghỉ à cậu chủ? Còn ${left} phiên nữa đấy 😼`
+          : `Đủ ${goal}/${goal} phiên rồi, nay không cà khịa được — cho đi câu cá 1 lúc.`;
+      }
+      if (cmd === '/check') {
+        return `Bí câu ${currentSubject} thì làm 3 bước: 1) Khoanh dữ kiện/bẫy đề, 2) Viết công thức gốc, 3) Kẹt quá 90s thì đánh dấu rồi lướt câu dễ trước.`;
+      }
       if (cmd === '/tip') {
         const tips = [
           'Làm câu dễ trước cho lên mood, mắc quá 90s thì đánh dấu rồi lướt.',
@@ -938,7 +1042,7 @@
     async function askGemini(prompt) {
       const apiKey = localStorage.getItem('swm3_gemini_key') || '';
       if (!apiKey) {
-        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /plan, /status, /next, /quiz, /tank hoặc bấm API để gắn key chat tự do.';
+        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /plan, /status, /next, /quiz, /tank, /roast, /check hoặc bấm API để gắn key chat tự do.';
       }
       const ev = getNextEventInfo();
       const weatherCtx = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)})` : 'không rõ';
@@ -971,13 +1075,29 @@
       thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
       botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
       try { thinking.firstChild.textContent = await askGemini(text); }
-      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /plan, /status, /quiz.'; }
+      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /plan, /status, /roast, /check.'; }
     });
 
+    setInterval(() => {
+      if (Math.random() < 0.65) {
+        catSvg.classList.add('blink');
+        setTimeout(() => catSvg.classList.remove('blink'), 150);
+      }
+    }, 3600);
+
     renderBotMeta();
+    syncCatMood();
     setInterval(renderBotMeta, 1000);
+    setInterval(syncCatMood, 10000);
     setInterval(fetchHanoiWeather, 15 * 60 * 1000);
-    fetchHanoiWeather().then(() => pushBotMsg(buildMasterGreeting()));
+    fetchHanoiWeather().then(() => {
+      pushBotMsg(buildMasterGreeting());
+      sayBubble(
+        hanoiWeather.temp !== null && hanoiWeather.temp <= 15
+          ? `Hà Nội ${hanoiWeather.temp}°C rét đậm đó cậu chủ, mặc ấm rồi hẵng cày.`
+          : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.'
+      );
+    });
 
     renderCalendar(); renderTodos(); renderStats(); updateUI();
   </script>

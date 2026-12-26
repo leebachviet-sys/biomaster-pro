@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.8 — Pomodoro & Chill</title>
+  <title>Study With Me v4.0 — Pomodoro, Notes, Feedback & TKB</title>
   <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237dd3fc'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%230e1419'/%3E%3Cpath d='M8 10l4 4h8l4-4v11a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5V10z' fill='%23f8fafc'/%3E%3Crect x='11' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Crect x='18' y='17' width='3' height='3' rx='1' fill='%230e1419'/%3E%3Cpath d='M25 5c2.8 2.6 3.5 6.2 1.8 9.2-1.2 2-3.5 2.8-5.3 1.7 1.4-1.3 1.7-3.4.5-5.1-1.3 1.2-1.7 3.2-.6 5-2.6-1.7-3.3-5.6-1.4-9.1.9-1.7 2.4-3.1 5-4.7z' fill='url(%23g)'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -25,22 +25,16 @@
     }
 
     body[data-theme="matcha"] {
-      --bg: #0c1713;
-      --bg-grad: radial-gradient(circle at 20% 10%, #1c3a2e 0%, #0c1713 64%);
-      --card: rgba(17, 33, 27, 0.86);
-      --accent: #6ee7b7; --accent-2: #bef264; --ring: #6ee7b7; --fx: rgba(190, 242, 100, 0.35);
+      --bg: #0c1713; --bg-grad: radial-gradient(circle at 20% 10%, #1c3a2e 0%, #0c1713 64%);
+      --card: rgba(17, 33, 27, 0.86); --accent: #6ee7b7; --accent-2: #bef264; --ring: #6ee7b7; --fx: rgba(190, 242, 100, 0.35);
     }
     body[data-theme="cafe"] {
-      --bg: #17110d;
-      --bg-grad: radial-gradient(circle at 20% 12%, #3a261b 0%, #17110d 64%);
-      --card: rgba(34, 24, 19, 0.88);
-      --accent: #fdba74; --accent-2: #fde68a; --ring: #fdba74; --fx: rgba(253, 230, 138, 0.3);
+      --bg: #17110d; --bg-grad: radial-gradient(circle at 20% 12%, #3a261b 0%, #17110d 64%);
+      --card: rgba(34, 24, 19, 0.88); --accent: #fdba74; --accent-2: #fde68a; --ring: #fdba74; --fx: rgba(253, 230, 138, 0.3);
     }
     body[data-theme="ocean"] {
-      --bg: #08131d;
-      --bg-grad: radial-gradient(circle at 22% 10%, #123652 0%, #08131d 65%);
-      --card: rgba(12, 26, 40, 0.86);
-      --accent: #38bdf8; --accent-2: #67e8f9; --ring: #38bdf8; --fx: rgba(103, 232, 249, 0.35);
+      --bg: #08131d; --bg-grad: radial-gradient(circle at 22% 10%, #123652 0%, #08131d 65%);
+      --card: rgba(12, 26, 40, 0.86); --accent: #38bdf8; --accent-2: #67e8f9; --ring: #38bdf8; --fx: rgba(103, 232, 249, 0.35);
     }
 
     body[data-fire="ember"] { --fire-1: #fb923c; --fire-2: #ef4444; --fire-glow: rgba(249, 115, 22, 0.45); }
@@ -62,13 +56,13 @@
     #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.84; }
 
     .app {
-      position: relative; z-index: 1; width: 100%; max-width: 1160px;
-      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start;
+      position: relative; z-index: 1; width: 100%; max-width: 1180px;
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start;
     }
-    body.zen .app { grid-template-columns: minmax(320px, 680px); justify-content: center; }
-    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls, body.zen .bot-launcher, body.zen .bot-drawer, body.zen .bot-bubble { display: none; }
+    body.zen .app { grid-template-columns: minmax(320px, 720px); justify-content: center; }
+    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls, body.zen .bot-launcher, body.zen .bot-drawer, body.zen .bot-bubble, body.zen .nav-tabs { display: none; }
     body.locked #gameBtn { display: none; }
-    @media (max-width: 920px) { .app { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } }
     .stack { display: grid; gap: 20px; }
 
     .card {
@@ -76,9 +70,28 @@
       padding: 22px; backdrop-filter: blur(16px); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.36);
     }
 
-    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent-2); }
+    .live-clock {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      font-variant-numeric: tabular-nums; color: var(--accent);
+      background: rgba(125, 211, 252, 0.09); border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 640px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .nav-tab {
+      padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--muted); font-weight: 800;
+      font-size: 0.82rem; cursor: pointer; transition: all 0.18s ease;
+    }
+    .nav-tab.active {
+      color: #0b141a; border-color: transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     .streak-pill {
       position: relative; display: inline-flex; align-items: center; gap: 6px;
@@ -88,19 +101,8 @@
       box-shadow: 0 0 14px var(--fire-glow); cursor: pointer;
     }
     .streak-flame { display: inline-block; font-size: 1rem; animation: flameIdle 1.2s ease-in-out infinite; }
-    body[data-fire="ember"] .streak-flame { animation: flameEmber 0.9s ease-in-out infinite; }
-    body[data-fire="blaze"] .streak-flame { animation: flameBlaze 0.7s ease-in-out infinite; }
-    body[data-fire="inferno"] .streak-flame,
-    body[data-fire="solar"] .streak-flame,
-    body[data-fire="nova"] .streak-flame,
-    body[data-fire="mythic"] .streak-flame,
-    body[data-fire="eternal"] .streak-flame { animation: flameInferno 0.52s ease-in-out infinite; }
     .streak-pill.burst { animation: streakPop 0.7s cubic-bezier(0.2, 1.4, 0.3, 1); }
-
     @keyframes flameIdle { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(3deg); } }
-    @keyframes flameEmber { 0%,100% { transform: scale(1.05) rotate(-4deg); } 50% { transform: scale(1.2) rotate(5deg); } }
-    @keyframes flameBlaze { 0%,100% { transform: scale(1.12) rotate(-6deg); } 50% { transform: scale(1.3) rotate(6deg); } }
-    @keyframes flameInferno { 0%,100% { transform: scale(1.18) rotate(-7deg); } 50% { transform: scale(1.38) rotate(7deg) translateY(-2px); } }
     @keyframes streakPop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
     .streak-banner {
@@ -173,9 +175,67 @@
     .yt-wrap { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: #000; aspect-ratio: 16 / 9; }
     .yt-wrap iframe { width: 100%; height: 100%; border: 0; }
     .yt-input, .todo-input { display: flex; gap: 8px; margin-top: 10px; }
-    .yt-input input, .todo-input input, .note-area, .game-input, .ev-input, .ev-select {
+    .yt-input input, .todo-input input, .note-area, .game-input, .ev-input, .ev-select, .fb-input {
       width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
       background: rgba(0,0,0,0.28); color: var(--text); font-size: 0.85rem;
+    }
+
+    /* Sticky Notes */
+    .sticky-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .sticky-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .sticky-note {
+      border-radius: 14px; padding: 12px; color: #1b1d21; min-height: 150px;
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+    }
+    .sticky-note[data-color="yellow"] { background: #fef08a; }
+    .sticky-note[data-color="mint"] { background: #bbf7d0; }
+    .sticky-note[data-color="sky"] { background: #bae6fd; }
+    .sticky-note[data-color="rose"] { background: #fbcfe8; }
+    .sticky-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 800; opacity: 0.8; }
+    .sticky-text { flex: 1; width: 100%; border: none; background: transparent; color: inherit; font-family: inherit; font-size: 0.85rem; line-height: 1.4; resize: none; outline: none; }
+    .sticky-del { border: none; background: rgba(0,0,0,0.12); color: #111; border-radius: 6px; padding: 2px 7px; cursor: pointer; font-weight: 800; }
+
+    /* Feedbacks */
+    .fb-list { display: grid; gap: 8px; margin-top: 12px; max-height: 280px; overflow-y: auto; }
+    .fb-item { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.84rem; }
+    .fb-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+
+    /* IV. Thời Khóa Biểu */
+    .tt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tt-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; width: 100%; }
+    .tt-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: rgba(0,0,0,0.2); }
+    .tt-table { width: 100%; border-collapse: collapse; min-width: 740px; font-size: 0.79rem; }
+    .tt-table th, .tt-table td { border: 1px solid var(--border); padding: 6px; vertical-align: top; }
+    .tt-table th { background: rgba(255,255,255,0.05); color: var(--accent); font-weight: 800; text-align: center; }
+    .tt-slot { min-height: 82px; display: flex; flex-direction: column; gap: 5px; border-radius: 10px; padding: 4px; transition: background 0.15s ease, outline 0.15s ease; }
+    .tt-slot.drag-over { background: rgba(125, 211, 252, 0.14); outline: 1px dashed var(--accent); }
+    .subj-tile {
+      display: flex; flex-direction: column; gap: 4px; padding: 6px 7px; border-radius: 9px;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border); cursor: grab;
+    }
+    .subj-tile:active { cursor: grabbing; }
+    .subj-tile-top { display: flex; align-items: center; gap: 4px; }
+    .subj-tile input[type="text"] {
+      flex: 1; min-width: 0; border: none; background: transparent; color: var(--text);
+      font-size: 0.8rem; font-weight: 700; outline: none;
+    }
+    .subj-tile-bot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .subj-tile input[type="time"] {
+      border: 1px solid var(--border); border-radius: 6px; background: rgba(0,0,0,0.28);
+      color: var(--accent-2); font-size: 0.72rem; padding: 1px 4px; width: 92px;
+    }
+    .tile-btn { border: none; background: rgba(255,255,255,0.08); color: var(--muted); border-radius: 6px; padding: 2px 6px; cursor: pointer; font-size: 0.72rem; }
+    .tile-btn:hover { color: var(--danger); }
+
+    .tt-trash-box {
+      margin-top: 12px; padding: 12px; border-radius: 14px;
+      border: 1px dashed rgba(252, 165, 165, 0.45); background: rgba(252, 165, 165, 0.05);
+    }
+    .tt-trash-box.full { border-color: var(--danger); background: rgba(252, 165, 165, 0.16); }
+    .tt-trash-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .trash-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); font-size: 0.78rem;
     }
 
     .mixer { display: grid; gap: 11px; }
@@ -183,10 +243,7 @@
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
     .todo-list { list-style: none; display: grid; gap: 8px; max-height: 200px; overflow-y: auto; margin-top: 10px; }
-    .todo-item {
-      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 11px;
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.88rem;
-    }
+    .todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); font-size: 0.88rem; }
     .todo-item.done span { text-decoration: line-through; color: var(--muted); opacity: 0.65; }
     .todo-item span { flex: 1; cursor: pointer; }
     .del-btn { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.05rem; }
@@ -216,127 +273,78 @@
     .backup-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
     .streak-road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-    .streak-step {
-      padding: 7px 6px; border-radius: 10px; text-align: center; font-size: 0.72rem;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--muted);
-    }
-    .streak-step.done {
-      color: #fff; border-color: color-mix(in srgb, var(--fire-1) 70%, transparent);
-      background: color-mix(in srgb, var(--fire-2) 22%, transparent);
-    }
+    .streak-step { padding: 7px 6px; border-radius: 10px; text-align: center; font-size: 0.72rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--muted); }
+    .streak-step.done { color: #fff; border-color: color-mix(in srgb, var(--fire-1) 70%, transparent); background: color-mix(in srgb, var(--fire-2) 22%, transparent); }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(5, 9, 13, 0.78);
-      backdrop-filter: blur(10px); display: none; place-items: center; z-index: 60; padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(5, 9, 13, 0.78); backdrop-filter: blur(10px); display: none; place-items: center; z-index: 60; padding: 16px; }
     .modal-backdrop.open { display: grid; }
-    .modal {
-      width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 22px; padding: 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55);
-    }
+    .modal { width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px; box-shadow: 0 24px 64px rgba(0,0,0,0.55); }
     .gender-modal { max-width: 420px; text-align: center; }
     .gender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
-    .gender-card {
-      padding: 18px 12px; border-radius: 16px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-    }
+    .gender-card { padding: 18px 12px; border-radius: 16px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 800; }
     .gender-card:hover { transform: translateY(-2px); border-color: var(--accent); background: rgba(125,211,252,0.12); }
     .gender-card small { font-weight: 500; color: var(--muted); }
 
     .game-tabs { display: flex; gap: 6px; margin: 12px 0 16px; flex-wrap: wrap; }
     .game-box { background: rgba(0,0,0,0.22); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
     .game-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .breath-circle { width: 124px; height: 124px; border-radius: 50%; margin: 10px auto; border: 3px solid var(--accent); display: grid; place-items: center; font-weight: 800; transition: transform 1s ease; }
+    .breath-circle { width: 124px; height: 124px; border-radius: 50%; margin: 10px auto; border: 3px solid var(--accent); display: grid; place-items: center; font-weight: 800; }
     .game-meta { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
     #fishCanvas { width: 100%; height: 185px; border-radius: 12px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(14,32,48,0.55) 0%, rgba(8,24,38,0.92) 52%, rgba(5,16,28,0.98) 100%); display: block; }
     .fish-dex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; font-size: 0.76rem; }
     .fish-pill { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
 
     .bot-bubble {
-      position: fixed; right: 24px; bottom: 78px; z-index: 44;
-      max-width: 248px; padding: 8px 12px; border-radius: 14px;
-      background: var(--card); border: 1px solid var(--accent);
-      color: var(--text); font-size: 0.78rem; line-height: 1.35;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.4); opacity: 0;
-      transform: translateY(6px); cursor: pointer;
+      position: fixed; right: 24px; bottom: 78px; z-index: 44; max-width: 268px; padding: 8px 12px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--accent); color: var(--text); font-size: 0.78rem; line-height: 1.35;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4); opacity: 0; transform: translateY(6px); cursor: pointer;
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .bot-bubble.show { opacity: 1; transform: translateY(0); }
     .bot-bubble:not(.show) { pointer-events: none; }
 
     .bot-launcher {
-      position: fixed; right: 20px; bottom: 20px; z-index: 45;
-      display: flex; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
-      padding: 6px 14px 6px 8px; color: var(--text); font-weight: 700; font-size: 0.84rem;
-      cursor: pointer; box-shadow: 0 14px 36px rgba(0,0,0,0.45); backdrop-filter: blur(14px);
+      position: fixed; right: 20px; bottom: 20px; z-index: 45; display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px 6px 8px;
+      color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer; box-shadow: 0 14px 36px rgba(0,0,0,0.45); backdrop-filter: blur(14px);
     }
-    .bot-launcher[data-mood="cold"] { border-color: #7dd3fc; }
-    .bot-launcher[data-mood="grind"] { border-color: var(--accent-2); }
-    .bot-launcher[data-mood="late"] { border-color: var(--warn); }
-    .bot-launcher[data-mood="inferno"] { border-color: var(--fire-1); box-shadow: 0 0 24px var(--fire-glow); }
     .pixel-cat { width: 38px; height: 34px; shape-rendering: crispEdges; flex-shrink: 0; }
     .pixel-cat.blink rect.eye { opacity: 0.15; }
     .bot-launcher.bounce .pixel-cat { animation: catBob 0.55s ease 2; }
     @keyframes catBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
     .bot-drawer {
-      position: fixed; right: 20px; bottom: 74px; z-index: 46;
-      width: min(390px, calc(100vw - 32px)); max-height: 76vh;
-      display: none; flex-direction: column; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; backdrop-filter: blur(18px); box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+      position: fixed; right: 20px; bottom: 74px; z-index: 46; width: min(395px, calc(100vw - 32px)); max-height: 76vh;
+      display: none; flex-direction: column; gap: 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px; backdrop-filter: blur(18px); box-shadow: 0 24px 64px rgba(0,0,0,0.55);
     }
     .bot-drawer.open { display: flex; }
     .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .bot-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--accent-2); }
-    .bot-meta {
-      font-size: 0.76rem; color: var(--muted); padding: 6px 10px;
-      border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-    }
+    .bot-meta { font-size: 0.76rem; color: var(--muted); padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
     .bot-cmds { display: flex; gap: 5px; flex-wrap: wrap; }
-    .bot-log {
-      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-      padding-right: 2px; min-height: 170px; max-height: 300px;
-    }
-    .msg {
-      padding: 9px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.45;
-      white-space: pre-wrap; border: 1px solid var(--border);
-    }
+    .bot-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; min-height: 170px; max-height: 300px; }
+    .msg { padding: 9px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.45; white-space: pre-wrap; border: 1px solid var(--border); }
     .msg.bot { background: rgba(255,255,255,0.05); align-self: flex-start; max-width: 92%; }
     .msg.user { background: rgba(125,211,252,0.16); border-color: rgba(125,211,252,0.35); align-self: flex-end; max-width: 86%; }
     .msg-actions { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
     .bot-key-row { display: flex; gap: 6px; }
-    .bot-key-row input, .bot-form input {
-      width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(0,0,0,0.3); color: var(--text); font-size: 0.82rem;
-    }
+    .bot-key-row input, .bot-form input { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0,0,0,0.3); color: var(--text); font-size: 0.82rem; }
     .bot-form { display: flex; gap: 6px; }
   </style>
 </head>
 <body data-theme="night" data-fire="spark">
   <canvas id="fxCanvas"></canvas>
 
-  <!-- Onboarding Gender Modal -->
   <div class="modal-backdrop" id="genderModal">
     <div class="modal gender-modal">
       <div class="brand" style="font-size:1.25rem;">🌸 Mèo Hoa hỏi nhẹ trước khi vào bàn</div>
       <p style="margin-top:8px;color:var(--muted);font-size:0.88rem;line-height:1.45;">
-        Bạn là nam hay nữ để Mèo Hoa chỉnh cách xưng hô, lời nhắc và độ cà khịa cho hợp?
+        Bạn là nam hay nữ để Mèo Hoa chỉnh cách xưng hô và giọng nhắc cho hợp?
       </p>
       <div class="gender-grid">
-        <button class="gender-card" data-gender="male">
-          <span style="font-size:1.6rem;">🧢</span>
-          <span>Nam</span>
-          <small>Mèo Hoa gọi "cậu chủ"</small>
-        </button>
-        <button class="gender-card" data-gender="female">
-          <span style="font-size:1.6rem;">🎀</span>
-          <span>Nữ</span>
-          <small>Mèo Hoa gọi "tiểu thư"</small>
-        </button>
+        <button class="gender-card" data-gender="male"><span style="font-size:1.6rem;">🧢</span><span>Nam</span><small>Mèo Hoa gọi "cậu chủ"</small></button>
+        <button class="gender-card" data-gender="female"><span style="font-size:1.6rem;">🎀</span><span>Nữ</span><small>Mèo Hoa gọi "tiểu thư"</small></button>
       </div>
     </div>
   </div>
@@ -346,7 +354,8 @@
       <div class="card">
         <div class="header">
           <div class="brand-row">
-            <div class="brand">☕ Study With Me v3.8</div>
+            <div class="brand">☕ Study With Me v4.0</div>
+            <span class="live-clock" id="headerClock">--:--:--</span>
             <button class="streak-pill" id="streakPill" title="Xem chi tiết chuỗi & mốc lửa">
               <span class="streak-flame" id="streakFlame">🔥</span>
               <span id="streakCount">0</span>
@@ -354,18 +363,25 @@
             </button>
           </div>
           <div class="toolbar">
-            <div class="theme-row" title="Đổi không gian">
+            <div class="theme-row">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
               <button class="theme-dot" data-theme="matcha" style="background:#6ee7b7" title="Matcha Rain"></button>
               <button class="theme-dot" data-theme="cafe" style="background:#fdba74" title="Warm Cafe"></button>
               <button class="theme-dot" data-theme="ocean" style="background:#0284c7" title="Deep Ocean"></button>
             </div>
-            <button class="chip" id="genderBtn" title="Đổi giới tính cho Mèo Hoa">Giới tính: ...</button>
+            <button class="chip" id="genderBtn">Giới tính: ...</button>
             <button class="chip active" id="fxBtn">Hiệu ứng: Bật</button>
             <button class="chip" id="gameBtn">Break Game</button>
-            <button class="chip" id="lockGameBtn" title="Ẩn nút game khi đang cày">Khóa game</button>
+            <button class="chip" id="lockGameBtn">Khóa game</button>
             <button class="chip" id="zenBtn">Zen Mode</button>
           </div>
+        </div>
+
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="pomodoro">I. Pomodoro</button>
+          <button class="nav-tab" data-tab="notes">II. Notes</button>
+          <button class="nav-tab" data-tab="feedbacks">III. Feedbacks</button>
+          <button class="nav-tab" data-tab="timetable">IV. Thời Khóa Biểu</button>
         </div>
 
         <div class="streak-banner" id="streakBanner">
@@ -373,68 +389,151 @@
           <button class="chip" id="streakBurstBtn">Test lửa</button>
         </div>
 
-        <div class="modes">
-          <button class="mode-btn active" data-min="25" data-label="Đang tập trung (25p)">Học 25p</button>
-          <button class="mode-btn" data-min="50" data-label="Học sâu (50p)">Học sâu 50p</button>
-          <button class="mode-btn" data-min="5" data-label="Nghỉ ngắn (5p)">Nghỉ 5p</button>
-          <button class="mode-btn" data-min="15" data-label="Nghỉ dài (15p)">Nghỉ 15p</button>
-        </div>
-
-        <div class="subjects" id="subjectBar">
-          <button class="subj-chip active" data-subj="Sinh">Sinh</button>
-          <button class="subj-chip" data-subj="Toán">Toán</button>
-          <button class="subj-chip" data-subj="Hóa">Hóa</button>
-          <button class="subj-chip" data-subj="TSA">TSA</button>
-          <button class="subj-chip" data-subj="SAT">SAT</button>
-          <button class="subj-chip" data-subj="Khác">Khác</button>
-        </div>
-
-        <div class="ring-wrap">
-          <svg viewBox="0 0 220 220">
-            <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
-            <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"></circle>
-          </svg>
-          <div class="ring-center">
-            <div class="time" id="timeDisplay">25:00</div>
-            <div class="status-text" id="statusText">Sẵn sàng · Sinh</div>
+        <!-- I. POMODORO -->
+        <div class="tab-pane active" id="tab-pomodoro">
+          <div class="modes">
+            <button class="mode-btn active" data-min="25" data-label="Đang tập trung (25p)">Học 25p</button>
+            <button class="mode-btn" data-min="50" data-label="Học sâu (50p)">Học sâu 50p</button>
+            <button class="mode-btn" data-min="5" data-label="Nghỉ ngắn (5p)">Nghỉ 5p</button>
+            <button class="mode-btn" data-min="15" data-label="Nghỉ dài (15p)">Nghỉ 15p</button>
           </div>
-        </div>
 
-        <div class="controls">
-          <button class="btn btn-primary" id="startBtn">Bắt đầu</button>
-          <button class="btn btn-ghost" id="resetBtn">Đặt lại</button>
-          <button class="btn btn-ghost" id="skipBtn">+1 phiên</button>
-        </div>
-
-        <div class="progress-wrap">
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
-            <span>Tiến độ hôm nay: <b id="sessionCount" style="color:var(--text)">0</b>/<span id="goalShow">6</span> phiên</span>
-            <span id="focusMinutes">0 phút</span>
+          <div class="subjects" id="subjectBar">
+            <button class="subj-chip active" data-subj="Sinh">Sinh</button>
+            <button class="subj-chip" data-subj="Toán">Toán</button>
+            <button class="subj-chip" data-subj="Hóa">Hóa</button>
+            <button class="subj-chip" data-subj="TSA">TSA</button>
+            <button class="subj-chip" data-subj="SAT">SAT</button>
+            <button class="subj-chip" data-subj="Khác">Khác</button>
           </div>
-          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-          <div class="subj-breakdown" id="subjBreakdown"></div>
+
+          <div class="ring-wrap">
+            <svg viewBox="0 0 220 220">
+              <circle class="ring-bg" cx="110" cy="110" r="96"></circle>
+              <circle class="ring-fg" id="ringFg" cx="110" cy="110" r="96"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="time" id="timeDisplay">25:00</div>
+              <div class="status-text" id="statusText">Sẵn sàng · Sinh</div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-primary" id="startBtn">Bắt đầu</button>
+            <button class="btn btn-ghost" id="resetBtn">Đặt lại</button>
+            <button class="btn btn-ghost" id="skipBtn">+1 phiên</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
+              <span>Tiến độ hôm nay: <b id="sessionCount" style="color:var(--text)">0</b>/<span id="goalShow">6</span> phiên</span>
+              <span id="focusMinutes">0 phút</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="subj-breakdown" id="subjBreakdown"></div>
+          </div>
+
+          <div class="extra-controls">
+            <div class="custom-row">
+              <span>Tùy chỉnh:</span>
+              <input type="number" id="customMin" min="1" max="180" value="45" />
+              <button class="chip" id="applyCustom">Áp dụng</button>
+            </div>
+            <div class="custom-row">
+              <span>KPI:</span>
+              <input type="number" id="goalInput" min="1" max="24" value="6" />
+              <select id="chimeStyle">
+                <option value="bell">Chuông nhẹ</option>
+                <option value="double">Chime đôi</option>
+                <option value="pulse">Soft pulse</option>
+              </select>
+              <button class="chip" id="soundToggle">Chuông: Bật</button>
+              <button class="chip" id="notifyBtn">Thông báo</button>
+            </div>
+          </div>
+
+          <div class="hint">Phím tắt: <b>Space</b> (Chạy/Tạm dừng) · <b>R</b> (Đặt lại) · <b>Z</b> (Zen Mode)</div>
         </div>
 
-        <div class="extra-controls">
-          <div class="custom-row">
-            <span>Tùy chỉnh:</span>
-            <input type="number" id="customMin" min="1" max="180" value="45" />
-            <button class="chip" id="applyCustom">Áp dụng</button>
-          </div>
-          <div class="custom-row">
-            <span>KPI:</span>
-            <input type="number" id="goalInput" min="1" max="24" value="6" />
-            <select id="chimeStyle" title="Kiểu chuông">
-              <option value="bell">Chuông nhẹ</option>
-              <option value="double">Chime đôi</option>
-              <option value="pulse">Soft pulse</option>
+        <!-- II. NOTES -->
+        <div class="tab-pane" id="tab-notes">
+          <div class="sticky-toolbar">
+            <button class="btn btn-primary" id="addStickyBtn" style="padding:7px 14px;font-size:0.82rem;">+ Dán Sticky Note</button>
+            <select id="stickyColor" style="padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,0.28);color:var(--text);font-size:0.82rem;">
+              <option value="yellow">Vàng</option><option value="mint">Xanh mint</option><option value="sky">Xanh trời</option><option value="rose">Hồng</option>
             </select>
-            <button class="chip" id="soundToggle">Chuông: Bật</button>
-            <button class="chip" id="notifyBtn">Thông báo</button>
+            <button class="chip" id="clearStickiesBtn">Xóa tất cả note</button>
+          </div>
+          <div class="sticky-grid" id="stickyGrid"></div>
+          <h3 style="margin-top:8px;"><span>📌 Ghi chú nhanh & Backup</span><button class="chip" id="copySummaryBtn">Copy tóm tắt</button></h3>
+          <textarea class="note-area" id="quickNote" placeholder="Công thức dễ quên, ý cần tra lại sau phiên..."></textarea>
+          <div class="backup-row">
+            <button class="chip" id="exportBtn">Xuất JSON</button>
+            <button class="chip" id="importBtn">Nhập JSON</button>
+            <input type="file" id="importFile" accept="application/json" style="display:none;" />
           </div>
         </div>
 
-        <div class="hint">Phím tắt: <b>Space</b> (Chạy/Tạm dừng) · <b>R</b> (Đặt lại) · <b>Z</b> (Zen Mode)</div>
+        <!-- III. FEEDBACKS -->
+        <div class="tab-pane" id="tab-feedbacks">
+          <h3>💬 Gửi Feedback / Lỗi / Ý tưởng</h3>
+          <form id="fbForm" style="display:grid;gap:8px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select class="fb-input" id="fbType" style="max-width:170px;">
+                <option value="idea">Ý tưởng</option><option value="bug">Báo lỗi</option><option value="bot">Giọng / Mèo Hoa</option>
+              </select>
+              <input class="fb-input" id="fbText" placeholder="Viết góp ý cho Study With Me hoặc Mèo Hoa..." required />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" style="padding:8px 14px;font-size:0.84rem;">Lưu feedback</button>
+              <button type="button" class="chip" id="askBotFeedbackBtn">Nhờ Mèo Hoa tổng hợp</button>
+            </div>
+          </form>
+          <div class="fb-list" id="fbList"></div>
+        </div>
+
+        <!-- IV. THỜI KHÓA BIỂU -->
+        <div class="tab-pane" id="tab-timetable">
+          <div class="tt-head">
+            <h3>🗓️ Thời Khóa Biểu (Thứ 2 – CN · Sáng / Chiều / Tối)</h3>
+            <div class="tt-controls">
+              <input class="fb-input" id="ttNewSubj" placeholder="Tên môn (VD: Sinh / Anh)..." style="max-width:190px;" />
+              <input class="fb-input" type="time" id="ttNewTime" value="19:30" style="max-width:120px;" title="Giờ vào học" />
+              <select class="fb-input" id="ttNewDay" style="max-width:110px;">
+                <option value="0">Thứ 2</option><option value="1">Thứ 3</option><option value="2">Thứ 4</option>
+                <option value="3">Thứ 5</option><option value="4">Thứ 6</option><option value="5">Thứ 7</option><option value="6">Chủ nhật</option>
+              </select>
+              <select class="fb-input" id="ttNewPeriod" style="max-width:100px;">
+                <option value="morning">Sáng</option><option value="afternoon">Chiều</option><option value="evening">Tối</option>
+              </select>
+              <button class="btn btn-primary" id="ttAddBtn" style="padding:7px 12px;font-size:0.82rem;">+ Thêm</button>
+              <button class="chip" id="ttTestRemindBtn">Test nhắc giờ</button>
+            </div>
+          </div>
+          <div id="ttAlert" style="font-size:0.8rem;color:var(--warn);margin-bottom:8px;min-height:18px;"></div>
+          <div class="tt-wrap">
+            <table class="tt-table">
+              <thead>
+                <tr>
+                  <th style="width:72px;">Buổi</th>
+                  <th>Thứ 2</th><th>Thứ 3</th><th>Thứ 4</th><th>Thứ 5</th><th>Thứ 6</th><th>Thứ 7</th><th>Chủ nhật</th>
+                </tr>
+              </thead>
+              <tbody id="ttBody"></tbody>
+            </table>
+          </div>
+
+          <div class="tt-trash-box" id="ttTrashBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.86rem;">🗑️ Thùng rác môn học (<span id="ttTrashCount">0</span>/5)</strong>
+              <div style="display:flex;gap:6px;">
+                <button class="chip" id="ttRestoreAll">Khôi phục hết</button>
+                <button class="chip" id="ttEmptyTrash">Dọn sạch thùng rác</button>
+              </div>
+            </div>
+            <div class="tt-trash-items" id="ttTrashList"></div>
+          </div>
+        </div>
       </div>
 
       <div class="card yt-card">
@@ -445,88 +544,41 @@
           <button class="chip" data-yt="mPZbdJK6Z7A">Rain Study</button>
           <button class="chip" data-yt="4xDzrJKXOOY">Synth Focus</button>
         </div>
-        <div class="yt-wrap">
-          <iframe id="ytFrame" src="https://www.youtube.com/embed/jfKfPfyJRdk?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-        <div class="yt-input">
-          <input type="text" id="ytUrl" placeholder="Dán link YouTube bất kỳ..." />
-          <button class="btn btn-ghost" id="loadYt">Phát</button>
-        </div>
-        <div id="ytStatus" style="font-size:0.75rem;color:var(--muted);margin-top:6px;">
-          Nếu video báo không nhúng được, hãy mở trực tiếp trên YouTube hoặc đổi preset khác.
-        </div>
+        <div class="yt-wrap"><iframe id="ytFrame" src="https://www.youtube.com/embed/jfKfPfyJRdk?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+        <div class="yt-input"><input type="text" id="ytUrl" placeholder="Dán link YouTube bất kỳ..." /><button class="btn btn-ghost" id="loadYt">Phát</button></div>
+        <div id="ytStatus" style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Nếu video báo không nhúng được, hãy mở trực tiếp trên YouTube hoặc đổi preset khác.</div>
       </div>
     </div>
 
     <div class="stack side-col">
       <div class="card" id="festCard">
-        <h3>
-          <span>🎆 Countdown Tết & Lễ</span>
-          <span class="chip" id="seasonBadge">Mùa: ...</span>
-        </h3>
+        <h3><span>🎆 Countdown Tết & Lễ</span><span class="chip" id="seasonBadge">Mùa: ...</span></h3>
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
-          <button class="chip active" data-fest="tet27">Tết Dương</button>
-          <button class="chip" data-fest="lunar27">Tết Âm</button>
-          <button class="chip" data-fest="apr30">30/4–1/5</button>
-          <button class="chip" data-fest="sep2">2/9</button>
+          <button class="chip active" data-fest="tet27">Tết Dương</button><button class="chip" data-fest="lunar27">Tết Âm</button>
+          <button class="chip" data-fest="apr30">30/4–1/5</button><button class="chip" data-fest="sep2">2/9</button>
         </div>
         <div id="festTitle" style="font-weight:800;font-size:0.92rem;color:var(--accent-2);"></div>
         <div id="festClock" style="font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0;">00d : 00h : 00m : 00s</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button class="chip" id="testFestFx">Test pháo hoa</button>
-          <button class="chip" id="cycleSeasonFx">Đổi/Test mùa</button>
-        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"><button class="chip" id="testFestFx">Test pháo hoa</button><button class="chip" id="cycleSeasonFx">Đổi/Test mùa</button></div>
       </div>
 
       <div class="card">
-        <h3>
-          <span>🔥 Chuỗi Lửa TikTok</span>
-          <span id="streakBestBadge" class="chip">Kỷ lục: 0d</span>
-        </h3>
+        <h3><span>🔥 Chuỗi Lửa TikTok</span><span id="streakBestBadge" class="chip">Kỷ lục: 0d</span></h3>
         <div id="streakSummary" style="font-size:0.83rem;color:var(--muted);line-height:1.45;"></div>
         <div class="streak-road" id="streakRoad"></div>
-        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-          <button class="chip" id="streakInfoBtn">Bắn hiệu ứng mốc</button>
-          <button class="chip" id="streakResetBtn">Reset chuỗi</button>
-        </div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><button class="chip" id="streakInfoBtn">Bắn hiệu ứng mốc</button><button class="chip" id="streakResetBtn">Reset chuỗi</button></div>
       </div>
 
       <div class="card">
-        <h3>
-          <span>📅 Lịch 2026–2027 & Thi ĐH</span>
-          <span id="nextCountdown" class="chip active">Đếm ngược...</span>
-        </h3>
+        <h3><span>📅 Lịch 2026–2027 & Thi ĐH</span><span id="nextCountdown" class="chip active">Đếm ngược...</span></h3>
         <div class="cal-bar">
-          <div style="display:flex;gap:6px;">
-            <button class="chip active" data-year="2026">2026</button>
-            <button class="chip" data-year="2027">2027</button>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="chip" id="prevMonth">‹</button>
-            <strong id="calTitle" style="font-size:0.86rem;min-width:86px;text-align:center;"></strong>
-            <button class="chip" id="nextMonth">›</button>
-          </div>
+          <div style="display:flex;gap:6px;"><button class="chip active" data-year="2026">2026</button><button class="chip" data-year="2027">2027</button></div>
+          <div style="display:flex;gap:6px;align-items:center;"><button class="chip" id="prevMonth">‹</button><strong id="calTitle" style="font-size:0.86rem;min-width:86px;text-align:center;"></strong><button class="chip" id="nextMonth">›</button></div>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <button class="chip active" data-filter="all">Tất cả</button>
-          <button class="chip" data-filter="exam">Thi</button>
-          <button class="chip" data-filter="holiday">Nghỉ</button>
-        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;"><button class="chip active" data-filter="all">Tất cả</button><button class="chip" data-filter="exam">Thi</button><button class="chip" data-filter="holiday">Nghỉ</button></div>
         <div class="cal-grid" id="calGrid"></div>
-        <div class="legend">
-          <span><i style="background:rgba(253,230,138,0.5)"></i>Thi / Kiểm tra</span>
-          <span><i style="background:rgba(167,243,208,0.45)"></i>Nghỉ / Lễ</span>
-          <span><i style="border:1px solid var(--accent)"></i>Hôm nay</span>
-        </div>
-        <form class="ev-form" id="evForm">
-          <input class="ev-input" id="evTitle" placeholder="Tên mốc (VD: TSA / SAT / Nghỉ Tết)" required />
-          <input class="ev-input" type="date" id="evDate" required />
-          <select class="ev-select" id="evType">
-            <option value="exam">Thi ĐH</option>
-            <option value="holiday">Nghỉ</option>
-          </select>
-          <button class="btn btn-primary" style="padding:7px 10px;font-size:0.82rem;">+</button>
-        </form>
+        <div class="legend"><span><i style="background:rgba(253,230,138,0.5)"></i>Thi / Kiểm tra</span><span><i style="background:rgba(167,243,208,0.45)"></i>Nghỉ / Lễ</span><span><i style="border:1px solid var(--accent)"></i>Hôm nay</span></div>
+        <form class="ev-form" id="evForm"><input class="ev-input" id="evTitle" placeholder="Tên mốc..." required /><input class="ev-input" type="date" id="evDate" required /><select class="ev-select" id="evType"><option value="exam">Thi ĐH</option><option value="holiday">Nghỉ</option></select><button class="btn btn-primary" style="padding:7px 10px;font-size:0.82rem;">+</button></form>
         <ul class="milestone-list" id="milestoneList"></ul>
       </div>
 
@@ -537,92 +589,39 @@
           <div class="sound-item"><span>White noise</span><input type="range" id="whiteVol" min="0" max="100" value="0" /><span id="whitePct">0%</span></div>
           <div class="sound-item"><span>Brown noise</span><input type="range" id="brownVol" min="0" max="100" value="0" /><span id="brownPct">0%</span></div>
         </div>
-        <div style="display:flex;gap:6px;margin-top:12px;">
-          <button class="chip" id="presetRain">Combo Mưa nhẹ</button>
-          <button class="chip" id="muteAll">Tắt hết</button>
-        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;"><button class="chip" id="presetRain">Combo Mưa nhẹ</button><button class="chip" id="muteAll">Tắt hết</button></div>
       </div>
 
-      <div class="card">
-        <h3>📊 7 ngày gần nhất</h3>
-        <svg class="chart-wrap" id="weekChart" viewBox="0 0 320 112"></svg>
-      </div>
+      <div class="card"><h3>📊 7 ngày gần nhất</h3><svg class="chart-wrap" id="weekChart" viewBox="0 0 320 112"></svg></div>
 
       <div class="card">
         <h3>📝 Mục tiêu buổi học</h3>
-        <div class="todo-input">
-          <input type="text" id="todoText" placeholder="VD: Ôn 2 chương Sinh / 1 đề..." />
-          <button class="btn btn-primary" id="addTodo">+</button>
-        </div>
+        <div class="todo-input"><input type="text" id="todoText" placeholder="VD: Ôn 2 chương Sinh / 1 đề..." /><button class="btn btn-primary" id="addTodo">+</button></div>
         <ul class="todo-list" id="todoList"></ul>
-      </div>
-
-      <div class="card">
-        <h3>
-          <span>📌 Ghi chú & Backup</span>
-          <button class="chip" id="copySummaryBtn">Copy tóm tắt</button>
-        </h3>
-        <textarea class="note-area" id="quickNote" placeholder="Công thức dễ quên, ý cần tra lại sau phiên..."></textarea>
-        <div class="backup-row">
-          <button class="chip" id="exportBtn">Xuất JSON</button>
-          <button class="chip" id="importBtn">Nhập JSON</button>
-          <input type="file" id="importFile" accept="application/json" style="display:none;" />
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Break Minigame Modal -->
   <div class="modal-backdrop" id="gameModal">
     <div class="modal">
-      <div class="header" style="margin-bottom:6px;">
-        <div class="brand">🎮 Break & Chill</div>
-        <button class="chip" id="closeGame">Đóng</button>
-      </div>
+      <div class="header" style="margin-bottom:6px;"><div class="brand">🎮 Break & Chill</div><button class="chip" id="closeGame">Đóng</button></div>
       <div id="focusWarning" style="font-size:0.8rem;color:var(--accent);margin-bottom:8px;"></div>
       <div class="game-tabs">
-        <button class="chip active" data-game="fishing">Câu cá & Bể</button>
-        <button class="chip" data-game="recall">Flash Recall 60s</button>
-        <button class="chip" data-game="memory">Nhớ chuỗi</button>
-        <button class="chip" data-game="breath">Thở 4-4-4-4</button>
+        <button class="chip active" data-game="fishing">Câu cá & Bể</button><button class="chip" data-game="recall">Flash Recall 60s</button>
+        <button class="chip" data-game="memory">Nhớ chuỗi</button><button class="chip" data-game="breath">Thở 4-4-4-4</button>
       </div>
       <div class="game-box" id="gamePanel"></div>
     </div>
   </div>
 
-  <!-- Pixel Cat Bot Bubble, Launcher & Drawer -->
   <div class="bot-bubble" id="botBubble"></div>
-
-  <button class="bot-launcher" id="botLauncher" title="Mở Mèo Hoa Bot">
+  <button class="bot-launcher" id="botLauncher">
     <svg class="pixel-cat" viewBox="0 0 18 16">
-      <rect x="14" y="1" width="3" height="3" fill="#ec4899"/>
-      <rect x="13" y="2" width="1" height="2" fill="#f472b6"/>
-      <rect x="17" y="2" width="1" height="2" fill="#f472b6"/>
-      <rect x="15" y="2" width="1" height="1" fill="#facc15"/>
-      <rect x="15" y="4" width="1" height="4" fill="#22c55e"/>
-      <rect x="16" y="7" width="1" height="3" fill="#16a34a"/>
-      <rect x="4" y="2" width="1" height="2" fill="#0f172a"/>
-      <rect x="5" y="4" width="2" height="1" fill="#0f172a"/>
-      <rect x="10" y="1" width="3" height="1" fill="#0f172a"/>
-      <rect x="13" y="2" width="1" height="2" fill="#0f172a"/>
-      <rect x="3" y="4" width="1" height="4" fill="#0f172a"/>
-      <rect x="1" y="6" width="2" height="1" fill="#0f172a"/>
-      <rect x="1" y="8" width="2" height="1" fill="#0f172a"/>
-      <rect x="4" y="11" width="1" height="4" fill="#0f172a"/>
-      <rect x="5" y="14" width="2" height="1" fill="#0f172a"/>
-      <rect x="7" y="13" width="6" height="1" fill="#0f172a"/>
-      <rect x="13" y="10" width="2" height="3" fill="#0f172a"/>
-      <rect x="5" y="5" width="8" height="8" fill="#f8fafc"/>
-      <rect x="4" y="8" width="2" height="3" fill="#f8fafc"/>
-      <rect x="12" y="9" width="2" height="3" fill="#f8fafc"/>
-      <rect x="7" y="3" width="1" height="3" fill="#334155"/>
-      <rect x="9" y="2" width="1" height="4" fill="#334155"/>
-      <rect x="11" y="2" width="1" height="3" fill="#334155"/>
-      <rect class="eye" x="5" y="7" width="2" height="2" fill="#0f172a"/>
-      <rect class="eye" x="11" y="7" width="2" height="2" fill="#0f172a"/>
-      <rect x="4" y="9" width="1" height="1" fill="#f472b6"/>
-      <rect x="8" y="8" width="2" height="2" fill="#0f172a"/>
-      <rect x="9" y="8" width="1" height="2" fill="#ec4899"/>
+      <rect x="14" y="1" width="3" height="3" fill="#ec4899"/><rect x="13" y="2" width="1" height="2" fill="#f472b6"/><rect x="17" y="2" width="1" height="2" fill="#f472b6"/><rect x="15" y="2" width="1" height="1" fill="#facc15"/><rect x="15" y="4" width="1" height="4" fill="#22c55e"/><rect x="16" y="7" width="1" height="3" fill="#16a34a"/>
+      <rect x="4" y="2" width="1" height="2" fill="#0f172a"/><rect x="5" y="4" width="2" height="1" fill="#0f172a"/><rect x="10" y="1" width="3" height="1" fill="#0f172a"/><rect x="13" y="2" width="1" height="2" fill="#0f172a"/><rect x="3" y="4" width="1" height="4" fill="#0f172a"/><rect x="1" y="6" width="2" height="1" fill="#0f172a"/><rect x="1" y="8" width="2" height="1" fill="#0f172a"/><rect x="4" y="11" width="1" height="4" fill="#0f172a"/><rect x="5" y="14" width="2" height="1" fill="#0f172a"/><rect x="7" y="13" width="6" height="1" fill="#0f172a"/><rect x="13" y="10" width="2" height="3" fill="#0f172a"/>
+      <rect x="5" y="5" width="8" height="8" fill="#f8fafc"/><rect x="4" y="8" width="2" height="3" fill="#f8fafc"/><rect x="12" y="9" width="2" height="3" fill="#f8fafc"/>
+      <rect x="7" y="3" width="1" height="3" fill="#334155"/><rect x="9" y="2" width="1" height="4" fill="#334155"/><rect x="11" y="2" width="1" height="3" fill="#334155"/>
+      <rect class="eye" x="5" y="7" width="2" height="2" fill="#0f172a"/><rect class="eye" x="11" y="7" width="2" height="2" fill="#0f172a"/><rect x="4" y="9" width="1" height="1" fill="#f472b6"/><rect x="8" y="8" width="2" height="2" fill="#0f172a"/><rect x="9" y="8" width="1" height="2" fill="#ec4899"/>
     </svg>
     <span>Mèo Hoa</span>
   </button>
@@ -631,97 +630,64 @@
     <div class="bot-head">
       <div class="bot-title"><span>🌸 Mèo Hoa Bot</span></div>
       <div style="display:flex;gap:5px;">
+        <button class="chip active" id="botVoiceToggle">Giọng: Nhẹ</button>
         <button class="chip" id="botKeyToggle">API</button>
         <button class="chip" id="botClose">×</button>
       </div>
     </div>
-
-    <div class="bot-meta" id="botMeta">📍 Hà Nội · Đang tải giờ & nhiệt độ...</div>
-
+    <div class="bot-meta" id="botMeta">📍 Hà Nội · Đang tải...</div>
     <div class="bot-key-row" id="botKeyRow" style="display:none;">
       <input type="password" id="geminiKeyInput" placeholder="Gemini API key (lưu cục bộ)..." />
       <button class="chip" id="saveGeminiKey">Lưu</button>
     </div>
-
     <div class="bot-cmds">
-      <button class="chip" data-cmd="/plan">/plan</button>
-      <button class="chip" data-cmd="/streak">/streak</button>
-      <button class="chip" data-cmd="/status">/status</button>
-      <button class="chip" data-cmd="/next">/next</button>
-      <button class="chip" data-cmd="/quiz">/quiz</button>
-      <button class="chip" data-cmd="/tank">/tank</button>
-      <button class="chip" data-cmd="/roast">/roast</button>
-      <button class="chip" data-cmd="/check">/check</button>
-      <button class="chip" data-cmd="/tip">/tip</button>
+      <button class="chip" data-cmd="/time">/time</button><button class="chip" data-cmd="/plan">/plan</button>
+      <button class="chip" data-cmd="/streak">/streak</button><button class="chip" data-cmd="/status">/status</button>
+      <button class="chip" data-cmd="/next">/next</button><button class="chip" data-cmd="/quiz">/quiz</button>
+      <button class="chip" data-cmd="/tank">/tank</button><button class="chip" data-cmd="/roast">/roast</button>
     </div>
-
     <div class="bot-log" id="botLog"></div>
-
     <form class="bot-form" id="botForm">
-      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /streak, /plan hoặc cà khịa..." autocomplete="off" />
+      <input type="text" id="botInput" placeholder="Hỏi mấy giờ, lịch học, hoặc cà khịa..." autocomplete="off" />
       <button class="btn btn-primary" style="padding:8px 12px;font-size:0.82rem;">Gửi</button>
     </form>
   </div>
 
   <script>
-    // ====== GENDER ONBOARDING & PERSONA ======
-    let userGender = localStorage.getItem('swm3_gender') || '';
-    const genderModal = document.getElementById('genderModal');
-    const genderBtn = document.getElementById('genderBtn');
-
-    function getHonorific() {
-      return userGender === 'female' ? 'tiểu thư' : 'cậu chủ';
-    }
-    function getGenderLabel() {
-      return userGender === 'female' ? 'Nữ' : userGender === 'male' ? 'Nam' : 'Chưa chọn';
-    }
-    function updateGenderUI() {
-      genderBtn.textContent = `Giới tính: ${getGenderLabel()}`;
-    }
-    function setUserGender(g, announce = true) {
-      userGender = g;
-      localStorage.setItem('swm3_gender', g);
-      genderModal.classList.remove('open');
-      updateGenderUI();
-      if (announce) {
-        const h = getHonorific();
-        pushBotMsg(`Đã nhớ rồi! Từ giờ Mèo Hoa sẽ gọi là ${h} nha 🌸`);
-        sayBubble(`Chào ${h}, đổi xưng hô xong rồi đó!`);
-      }
-    }
-    genderBtn.addEventListener('click', () => genderModal.classList.add('open'));
-    document.querySelectorAll('.gender-card').forEach(btn => {
-      btn.addEventListener('click', () => setUserGender(btn.dataset.gender, true));
+    // TABS
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
     });
 
-    // ====== HELPERS, FAVICON & STREAK ENGINE ======
-    const pad2 = n => String(n).padStart(2, '0');
-    const localDateKey = offset => {
-      const d = new Date();
-      d.setDate(d.getDate() - offset);
-      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    };
-    const dateKey = localDateKey;
-    const today = localDateKey(0);
-    const yesterday = localDateKey(1);
-
-    const STREAK_MILESTONES = [7, 14, 21, 28, 30, 60, 90, 180, 365];
-    let streakData = JSON.parse(localStorage.getItem('swm3_streak') || 'null') || {
-      count: 0, best: 0, lastActiveDate: null, lastMilestonePopped: 0
-    };
-
-    function updateFaviconByFire(days) {
-      const palette =
-        days >= 365 ? ['#67e8f9', '#f472b6'] :
-        days >= 60  ? ['#38bdf8', '#c084fc'] :
-        days >= 28  ? ['#fde047', '#f97316'] :
-        days >= 7   ? ['#fb923c', '#ef4444'] :
-                      ['#7dd3fc', '#a7f3d0'];
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='${palette[0]}'/><stop offset='100%25' stop-color='${palette[1]}'/></linearGradient></defs><rect width='32' height='32' rx='9' fill='%230e1419'/><circle cx='16' cy='16' r='10' fill='none' stroke='url(%23g)' stroke-width='3' stroke-dasharray='48 16'/><path d='M16 9c3.5 3.6 4.5 7.5 2 11.2-1.4 2-3.8 2.4-5.4 1 1.6-1.1 2-3 .7-4.8-1.4 1.3-1.8 3.2-.6 5-2.6-1.9-3-5.8-.7-9.6.9-1.5 2.2-2.2 4-2.8z' fill='url(%23g)'/></svg>`;
-      const link = document.getElementById('dynamicFavicon');
-      if (link) link.href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    // GENDER
+    let userGender = localStorage.getItem('swm3_gender') || '';
+    const genderModal = document.getElementById('genderModal'), genderBtn = document.getElementById('genderBtn');
+    const getHonorific = () => userGender === 'female' ? 'tiểu thư' : 'cậu chủ';
+    const getGenderLabel = () => userGender === 'female' ? 'Nữ' : userGender === 'male' ? 'Nam' : 'Chưa chọn';
+    function updateGenderUI() { genderBtn.textContent = `Giới tính: ${getGenderLabel()}`; }
+    function setUserGender(g, announce = true) {
+      userGender = g; localStorage.setItem('swm3_gender', g); genderModal.classList.remove('open'); updateGenderUI();
+      if (announce) { const msg = `Đã nhớ rồi, từ giờ Mèo Hoa gọi ${getHonorific()} nhẹ nhàng nha 🌸`; pushBotMsg(msg, true, { gentle: true }); sayBubble(msg); }
     }
+    genderBtn.addEventListener('click', () => genderModal.classList.add('open'));
+    document.querySelectorAll('.gender-card').forEach(btn => btn.addEventListener('click', () => setUserGender(btn.dataset.gender, true)));
 
+    // DATE & STREAK
+    const pad2 = n => String(n).padStart(2, '0');
+    const localDateKey = offset => { const d = new Date(); d.setDate(d.getDate() - offset); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+    const dateKey = localDateKey, today = localDateKey(0), yesterday = localDateKey(1);
+    const STREAK_MILESTONES = [7, 14, 21, 28, 30, 60, 90, 180, 365];
+    let streakData = JSON.parse(localStorage.getItem('swm3_streak') || 'null') || { count: 0, best: 0, lastActiveDate: null, lastMilestonePopped: 0 };
+    function updateFaviconByFire(days) {
+      const p = days >= 365 ? ['#67e8f9','#f472b6'] : days >= 60 ? ['#38bdf8','#c084fc'] : days >= 28 ? ['#fde047','#f97316'] : days >= 7 ? ['#fb923c','#ef4444'] : ['#7dd3fc','#a7f3d0'];
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%230e1419'/><circle cx='16' cy='16' r='10' fill='none' stroke='${p[0]}' stroke-width='3'/></svg>`;
+      document.getElementById('dynamicFavicon').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
     function getStreakTier(days) {
       if (days >= 365) return { key: 'eternal', label: 'Eternal 12M', icon: '☄️', sparks: 34, power: 2.2 };
       if (days >= 180) return { key: 'mythic', label: 'Mythic 6M', icon: '🌋', sparks: 26, power: 1.9 };
@@ -732,610 +698,397 @@
       if (days >= 7) return { key: 'ember', label: 'Ember 7d', icon: '🔥', sparks: 7, power: 1.0 };
       return { key: 'spark', label: 'Spark', icon: '🕯️', sparks: 3, power: 0.75 };
     }
-
-    function nextMilestoneTarget(days) {
-      const hit = STREAK_MILESTONES.find(m => m > days);
-      return hit || (Math.floor(days / 30) + 1) * 30;
-    }
-
+    const nextMilestoneTarget = days => STREAK_MILESTONES.find(m => m > days) || ((Math.floor(days / 30) + 1) * 30);
     function saveStreak() { localStorage.setItem('swm3_streak', JSON.stringify(streakData)); }
-
-    function syncStreakBrokenState() {
-      if (streakData.lastActiveDate && streakData.lastActiveDate !== today && streakData.lastActiveDate !== yesterday) {
-        streakData.count = 0;
-        saveStreak();
-      }
-    }
-
+    function syncStreakBrokenState() { if (streakData.lastActiveDate && streakData.lastActiveDate !== today && streakData.lastActiveDate !== yesterday) { streakData.count = 0; saveStreak(); } }
     function triggerFlameBurst(days, customMsg) {
-      const tier = getStreakTier(days);
-      const pill = document.getElementById('streakPill');
-      const banner = document.getElementById('streakBanner');
-      const bannerText = document.getElementById('streakBannerText');
-      pill.classList.remove('burst');
-      void pill.offsetWidth;
-      pill.classList.add('burst');
-      spawnFireBurst(tier.sparks + 24);
-      bannerText.textContent = customMsg || `${tier.icon} Chuỗi ${days} ngày (${tier.label}) — Lửa đang rực cháy!`;
-      banner.classList.add('show');
-      clearTimeout(window._streakBannerTimer);
-      window._streakBannerTimer = setTimeout(() => banner.classList.remove('show'), 6500);
+      const t = getStreakTier(days);
+      document.getElementById('streakPill').classList.remove('burst'); void document.getElementById('streakPill').offsetWidth; document.getElementById('streakPill').classList.add('burst');
+      spawnFireBurst(t.sparks + 24);
+      document.getElementById('streakBannerText').textContent = customMsg || `${t.icon} Chuỗi ${days} ngày (${t.label}) — Lửa đang rực cháy!`;
+      document.getElementById('streakBanner').classList.add('show');
     }
-
     function recordStreakActivity() {
-      syncStreakBrokenState();
-      const prev = streakData.count;
-      if (streakData.lastActiveDate === today) {
-        if (streakData.count === 0) streakData.count = 1;
-      } else if (streakData.lastActiveDate === yesterday) {
-        streakData.count += 1;
-      } else {
-        streakData.count = 1;
-      }
-      streakData.lastActiveDate = today;
-      if (streakData.count > streakData.best) streakData.best = streakData.count;
-
-      const isMilestone = STREAK_MILESTONES.includes(streakData.count) || (streakData.count > 365 && streakData.count % 30 === 0);
-      const reachedNew = streakData.count !== prev && isMilestone && streakData.lastMilestonePopped !== streakData.count;
-      if (reachedNew) {
-        streakData.lastMilestonePopped = streakData.count;
-        saveStreak();
-        renderStreakUI();
-        triggerFlameBurst(streakData.count, `🔥 MỐC ${streakData.count} NGÀY! Lửa ${getStreakTier(streakData.count).label} bùng nổ!`);
-        sayBubble(`Đỉnh! Chuỗi chạm mốc ${streakData.count} ngày rồi ${getHonorific()} 🔥`);
-      } else {
-        saveStreak();
-        renderStreakUI();
-      }
+      syncStreakBrokenState(); const prev = streakData.count;
+      if (streakData.lastActiveDate === today) { if (!streakData.count) streakData.count = 1; } else if (streakData.lastActiveDate === yesterday) streakData.count += 1; else streakData.count = 1;
+      streakData.lastActiveDate = today; if (streakData.count > streakData.best) streakData.best = streakData.count;
+      const isM = STREAK_MILESTONES.includes(streakData.count) || (streakData.count > 365 && streakData.count % 30 === 0);
+      if (streakData.count !== prev && isM && streakData.lastMilestonePopped !== streakData.count) { streakData.lastMilestonePopped = streakData.count; saveStreak(); renderStreakUI(); triggerFlameBurst(streakData.count); }
+      else { saveStreak(); renderStreakUI(); }
     }
-
     function renderStreakUI() {
-      syncStreakBrokenState();
-      const d = streakData.count;
-      const tier = getStreakTier(d);
-      const nextM = nextMilestoneTarget(d);
-      document.body.setAttribute('data-fire', tier.key);
-      updateFaviconByFire(d);
-      document.getElementById('streakFlame').textContent = tier.icon;
-      document.getElementById('streakCount').textContent = d;
-      document.getElementById('streakTierLabel').textContent = tier.label;
-      document.getElementById('streakBestBadge').textContent = `Kỷ lục: ${streakData.best}d`;
-      document.getElementById('streakSummary').innerHTML =
-        `Cấp lửa: <b style="color:var(--fire-1)">${tier.label}</b> · Còn <b>${Math.max(0, nextM - d)} ngày</b> tới mốc <b>${nextM}d</b>.<br>` +
-        `Chuỗi giữ nhịp: 7 → 14 → 21 → 28 → 30 → 60 → 90 → 180 → 365 (12 tháng) & tiếp tục mỗi 30d.`;
-      const roadSteps = [7, 14, 21, 28, 30, 60, 180, 365];
-      document.getElementById('streakRoad').innerHTML = roadSteps.map(m =>
-        `<div class="streak-step ${d >= m ? 'done' : ''}">${m === 365 ? '365d (12M)' : m + 'd'}</div>`
-      ).join('');
-      if (typeof syncCatMood === 'function') syncCatMood();
+      syncStreakBrokenState(); const d = streakData.count, t = getStreakTier(d), nextM = nextMilestoneTarget(d);
+      document.body.setAttribute('data-fire', t.key); updateFaviconByFire(d);
+      document.getElementById('streakFlame').textContent = t.icon; document.getElementById('streakCount').textContent = d;
+      document.getElementById('streakTierLabel').textContent = t.label; document.getElementById('streakBestBadge').textContent = `Kỷ lục: ${streakData.best}d`;
+      document.getElementById('streakSummary').innerHTML = `Cấp lửa: <b style="color:var(--fire-1)">${t.label}</b> · Còn <b>${Math.max(0, nextM - d)} ngày</b> tới mốc <b>${nextM}d</b>.`;
+      document.getElementById('streakRoad').innerHTML = [7,14,21,28,30,60,180,365].map(m => `<div class="streak-step ${d>=m?'done':''}">${m===365?'365d':m+'d'}</div>`).join('');
     }
 
-    // ====== SUBJECTS ======
+    // SUBJECTS
     let currentSubject = localStorage.getItem('swm3_subj') || 'Sinh';
     const subjKey = 'swm3_subj_mins_' + today;
     let subjMins = JSON.parse(localStorage.getItem(subjKey) || '{}');
-
     function renderSubjects() {
       document.querySelectorAll('.subj-chip').forEach(b => b.classList.toggle('active', b.dataset.subj === currentSubject));
-      const box = document.getElementById('subjBreakdown');
       const entries = Object.entries(subjMins).filter(([, m]) => m > 0);
-      box.innerHTML = entries.length ? entries.map(([k, m]) => `<span class="subj-tag">${k}: <b>${m}p</b></span>`).join('') : '<span>Chưa ghi nhận phút theo môn hôm nay.</span>';
+      document.getElementById('subjBreakdown').innerHTML = entries.length ? entries.map(([k, m]) => `<span class="subj-tag">${k}: <b>${m}p</b></span>`).join('') : '<span>Chưa ghi nhận phút theo môn hôm nay.</span>';
     }
-    document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => {
-      currentSubject = b.dataset.subj; localStorage.setItem('swm3_subj', currentSubject); renderSubjects();
-      if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`;
-      sayBubble(`Đổi sang ${currentSubject} à ${getHonorific()}? Nhớ ghi chỗ hay bẫy nhé.`);
-    }));
+    document.querySelectorAll('.subj-chip').forEach(b => b.addEventListener('click', () => { currentSubject = b.dataset.subj; localStorage.setItem('swm3_subj', currentSubject); renderSubjects(); if (!timerId) statusText.textContent = `Sẵn sàng · ${currentSubject}`; }));
 
-    // ====== CALENDAR 2026–2027 ======
+    // CALENDAR & COUNTDOWN
     const DEFAULT_EVENTS = [
-      { id: 'h26-1', date: '2026-01-01', title: 'Tết Dương lịch', type: 'holiday' },
-      { id: 'h26-9', date: '2026-09-02', title: 'Quốc khánh', type: 'holiday' },
       { id: 'h27-1', date: '2027-01-01', title: 'Tết Dương lịch 2027', type: 'holiday' },
       { id: 'h27-2', date: '2027-02-06', title: 'Nghỉ Tết Nguyên đán (dự kiến)', type: 'holiday' },
       { id: 'h27-4', date: '2027-04-30', title: '30/4 - 1/5', type: 'holiday' },
       { id: 'e27-1', date: '2027-06-24', title: 'Thi TN THPT / ĐH (mốc tham khảo)', type: 'exam' }
     ];
     let events = JSON.parse(localStorage.getItem('swm3_events') || 'null') || DEFAULT_EVENTS;
-    let calYear = 2026, calMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0, eventFilter = 'all';
+    let calYear = 2026, calMonth = 11, eventFilter = 'all';
     function saveEvents() { localStorage.setItem('swm3_events', JSON.stringify(events)); renderCalendar(); }
     function getNextEventInfo() {
       const now = new Date(), startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
-      const next = sorted.find(e => new Date(e.date + 'T00:00:00') >= startToday);
-      if (!next) return null;
-      const diff = Math.round((new Date(next.date + 'T00:00:00') - startToday) / 86400000);
-      return { ...next, diff };
+      const next = [...events].sort((a,b)=>a.date.localeCompare(b.date)).find(e => new Date(e.date+'T00:00:00') >= startToday);
+      return next ? { ...next, diff: Math.round((new Date(next.date+'T00:00:00') - startToday)/86400000) } : null;
     }
     function renderCalendar() {
-      const grid = document.getElementById('calGrid'), title = document.getElementById('calTitle');
-      const dows = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-      title.textContent = `Tháng ${calMonth + 1}/${calYear}`;
+      const grid = document.getElementById('calGrid');
+      document.getElementById('calTitle').textContent = `Tháng ${calMonth + 1}/${calYear}`;
       const filtered = eventFilter === 'all' ? events : events.filter(e => e.type === eventFilter);
-      const byDate = {}; filtered.forEach(ev => { (byDate[ev.date] ||= []).push(ev); });
+      const byDate = {}; filtered.forEach(ev => (byDate[ev.date] ||= []).push(ev));
       const now = new Date(), todayStr = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}`;
-      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const firstDay = (new Date(calYear, calMonth, 1).getDay() + 6) % 7, daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
-      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
-      for (let day = 1; day <= daysInMonth; day++) {
-        const ds = `${calYear}-${pad2(calMonth+1)}-${pad2(day)}`, list = byDate[ds] || [], cls = ['cal-day'];
-        if (ds === todayStr) cls.push('today');
-        if (list.some(x => x.type === 'exam')) cls.push('exam'); else if (list.some(x => x.type === 'holiday')) cls.push('holiday');
-        html += `<div class="${cls.join(' ')}" title="${list.map(x => x.title).join(' | ')}">${day}</div>`;
+      let html = ['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+      for (let i=0;i<firstDay;i++) html += `<div class="cal-day empty"></div>`;
+      for (let day=1;day<=daysInMonth;day++) {
+        const ds = `${calYear}-${pad2(calMonth+1)}-${pad2(day)}`, list = byDate[ds]||[], cls=['cal-day'];
+        if (ds===todayStr) cls.push('today');
+        if (list.some(x=>x.type==='exam')) cls.push('exam'); else if (list.some(x=>x.type==='holiday')) cls.push('holiday');
+        html += `<div class="${cls.join(' ')}">${day}</div>`;
       }
       grid.innerHTML = html;
-      const next = getNextEventInfo(), cdEl = document.getElementById('nextCountdown');
-      if (next) { cdEl.textContent = next.diff === 0 ? `Hôm nay: ${next.title}` : `Còn ${next.diff} ngày`; cdEl.title = `${next.title} (${next.date})`; } else cdEl.textContent = 'Chưa có mốc mới';
-      const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
-      const listEl = document.getElementById('milestoneList');
-      const yearEvents = sorted.filter(e => e.date.startsWith(String(calYear)) && (eventFilter === 'all' || e.type === eventFilter));
-      listEl.innerHTML = yearEvents.map(ev => {
-        const diff = Math.round((new Date(ev.date + 'T00:00:00') - startToday) / 86400000), urgent = diff >= 0 && diff <= 14;
-        return `<li class="milestone-item ${urgent ? 'urgent' : ''}"><div><span class="${ev.type === 'exam' ? 'badge-exam' : 'badge-holiday'}">[${ev.type === 'exam' ? 'THI' : 'NGHỈ'}]</span> <b>${ev.date.slice(5)}</b> · ${ev.title} ${diff >= 0 ? `<span style="color:var(--muted)">(${diff}d)</span>` : ''}</div><button class="del-btn" data-id="${ev.id}" title="Xóa">×</button></li>`;
-      }).join('') || `<li class="milestone-item" style="color:var(--muted)">Chưa có mốc phù hợp.</li>`;
-      listEl.querySelectorAll('.del-btn').forEach(b => b.addEventListener('click', () => { events = events.filter(x => x.id !== b.dataset.id); saveEvents(); }));
+      const next = getNextEventInfo();
+      document.getElementById('nextCountdown').textContent = next ? (next.diff===0?`Hôm nay: ${next.title}`:`Còn ${next.diff} ngày`) : 'Chưa có mốc';
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yearEvents = [...events].sort((a,b)=>a.date.localeCompare(b.date)).filter(e=>e.date.startsWith(String(calYear)) && (eventFilter==='all'||e.type===eventFilter));
+      document.getElementById('milestoneList').innerHTML = yearEvents.map(ev => {
+        const diff = Math.round((new Date(ev.date+'T00:00:00')-startToday)/86400000);
+        return `<li class="milestone-item ${diff>=0&&diff<=14?'urgent':''}"><div><span class="${ev.type==='exam'?'badge-exam':'badge-holiday'}">[${ev.type==='exam'?'THI':'NGHỈ'}]</span> <b>${ev.date.slice(5)}</b> · ${ev.title}</div><button class="del-btn" data-id="${ev.id}">×</button></li>`;
+      }).join('') || '<li class="milestone-item" style="color:var(--muted)">Chưa có mốc.</li>';
+      document.getElementById('milestoneList').querySelectorAll('.del-btn').forEach(b=>b.addEventListener('click',()=>{events=events.filter(x=>x.id!==b.dataset.id);saveEvents();}));
     }
-    document.querySelectorAll('[data-year]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-year]').forEach(x => x.classList.remove('active')); btn.classList.add('active'); calYear = Number(btn.dataset.year); renderCalendar(); }));
-    document.querySelectorAll('[data-filter]').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active')); btn.classList.add('active'); eventFilter = btn.dataset.filter; renderCalendar(); }));
-    document.getElementById('prevMonth').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear = Math.max(2026, calYear - 1); } document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar(); });
-    document.getElementById('nextMonth').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear = Math.min(2027, calYear + 1); } document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); renderCalendar(); });
-    document.getElementById('evForm').addEventListener('submit', e => { e.preventDefault(); const title = document.getElementById('evTitle').value.trim(), date = document.getElementById('evDate').value, type = document.getElementById('evType').value; if (!title || !date) return; events.push({ id: 'ev_' + Date.now(), title, date, type }); const y = Number(date.slice(0, 4)); if (y === 2026 || y === 2027) { calYear = y; calMonth = Number(date.slice(5, 7)) - 1; document.querySelectorAll('[data-year]').forEach(x => x.classList.toggle('active', Number(x.dataset.year) === calYear)); } document.getElementById('evTitle').value = ''; saveEvents(); });
+    document.querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-year]').forEach(x=>x.classList.remove('active'));b.classList.add('active');calYear=Number(b.dataset.year);renderCalendar();}));
+    document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');eventFilter=b.dataset.filter;renderCalendar();}));
+    document.getElementById('prevMonth').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear=Math.max(2026,calYear-1);}renderCalendar();});
+    document.getElementById('nextMonth').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear=Math.min(2027,calYear+1);}renderCalendar();});
+    document.getElementById('evForm').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('evTitle').value.trim(),d=document.getElementById('evDate').value,ty=document.getElementById('evType').value;if(!t||!d)return;events.push({id:'ev_'+Date.now(),title:t,date:d,type:ty});document.getElementById('evTitle').value='';saveEvents();});
 
-    // ====== CANVAS AMBIENT FX + SEASON + FLAME EMBERS ======
+    // FX & FESTIVALS
     const fxCanvas = document.getElementById('fxCanvas'), fxCtx = fxCanvas.getContext('2d');
-    let fxOn = true, particles = [], embers = [], seasonParticles = [];
-    const SEASONS = [
-      { key: 'spring', name: 'Xuân', months: [2, 3, 4], color: 'rgba(244,114,182,0.55)' },
-      { key: 'summer', name: 'Hạ', months: [5, 6, 7], color: 'rgba(56,189,248,0.45)' },
-      { key: 'autumn', name: 'Thu', months: [8, 9, 10], color: 'rgba(251,146,60,0.55)' },
-      { key: 'winter', name: 'Đông', months: [11, 12, 1], color: 'rgba(226,232,240,0.55)' }
-    ];
+    let fxOn = true, particles = [], embers = [];
+    const SEASONS = [{key:'spring',name:'Xuân',months:[2,3,4],color:'rgba(244,114,182,0.55)'},{key:'summer',name:'Hạ',months:[5,6,7],color:'rgba(56,189,248,0.45)'},{key:'autumn',name:'Thu',months:[8,9,10],color:'rgba(251,146,60,0.55)'},{key:'winter',name:'Đông',months:[11,12,1],color:'rgba(226,232,240,0.55)'}];
     let overrideSeasonKey = localStorage.getItem('swm3_season_override') || '';
-    function getCurrentSeason() {
-      if (overrideSeasonKey) return SEASONS.find(s => s.key === overrideSeasonKey) || SEASONS[3];
-      const m = new Date().getMonth() + 1;
-      return SEASONS.find(s => s.months.includes(m)) || SEASONS[3];
-    }
-    function resizeFx() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
-    function initParticles() {
-      particles = Array.from({ length: 55 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, len: 8 + Math.random() * 14, speed: 1.4 + Math.random() * 2.8, drift: -0.5 - Math.random() * 0.8, r: 1 + Math.random() * 2.2 }));
-      seasonParticles = Array.from({ length: 34 }, () => ({ x: Math.random() * fxCanvas.width, y: Math.random() * fxCanvas.height, r: 2 + Math.random() * 3.5, vy: 0.7 + Math.random() * 1.4, vx: (Math.random() - 0.5) * 1.2, rot: Math.random() * Math.PI * 2 }));
-    }
-    function spawnFireBurst(count = 28) {
-      const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
-      const f2 = getComputedStyle(document.body).getPropertyValue('--fire-2').trim() || '#ef4444';
-      for (let i = 0; i < count; i++) {
-        embers.push({ x: fxCanvas.width * (0.18 + Math.random() * 0.64), y: fxCanvas.height - 16 - Math.random() * 40, vx: (Math.random() - 0.5) * 3.8, vy: -(2.4 + Math.random() * 5.2), size: 2.5 + Math.random() * 5.2, life: 1, decay: 0.014 + Math.random() * 0.018, color: Math.random() > 0.45 ? f1 : f2 });
-      }
-    }
-    function spawnFestivalFireworks(kind = 'tet') {
-      const palette = kind === 'tet' ? ['#ef4444', '#facc15', '#fb923c', '#fde047'] : ['#38bdf8', '#f472b6', '#fde047', '#a7f3d0'];
-      for (let b = 0; b < 4; b++) {
-        const cx = fxCanvas.width * (0.2 + Math.random() * 0.6), cy = fxCanvas.height * (0.18 + Math.random() * 0.35);
-        for (let i = 0; i < 22; i++) {
-          const ang = (Math.PI * 2 * i) / 22, spd = 1.8 + Math.random() * 3.8;
-          embers.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, size: 2.4 + Math.random() * 3.2, life: 1, decay: 0.016 + Math.random() * 0.012, color: palette[i % palette.length] });
-        }
-      }
-    }
-    resizeFx(); initParticles(); window.addEventListener('resize', () => { resizeFx(); initParticles(); });
-
-    function drawFx() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      if (fxOn) {
-        const theme = document.body.getAttribute('data-theme'), color = getComputedStyle(document.body).getPropertyValue('--fx').trim() || 'rgba(167,243,208,0.3)';
-        fxCtx.strokeStyle = color; fxCtx.fillStyle = color;
-        for (const p of particles) {
-          if (theme === 'cafe') { fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill(); p.y -= p.speed * 0.28; p.x += Math.sin(p.y * 0.02) * 0.35; if (p.y < -10) { p.y = fxCanvas.height + 10; p.x = Math.random() * fxCanvas.width; } }
-          else { fxCtx.lineWidth = 1.1; fxCtx.beginPath(); fxCtx.moveTo(p.x, p.y); fxCtx.lineTo(p.x + p.drift * 4, p.y + p.len); fxCtx.stroke(); p.x += p.drift; p.y += p.speed * 2.2; if (p.y > fxCanvas.height || p.x < 0) { p.y = -15; p.x = Math.random() * (fxCanvas.width + 120); } }
-        }
-        const s = getCurrentSeason();
-        for (const p of seasonParticles) {
-          p.y += p.vy; p.x += p.vx + Math.sin(p.y * 0.015) * 0.5; p.rot += 0.03;
-          if (p.y > fxCanvas.height + 12) { p.y = -12; p.x = Math.random() * fxCanvas.width; }
-          fxCtx.fillStyle = s.color; fxCtx.beginPath();
-          if (s.key === 'spring') fxCtx.ellipse(p.x, p.y, p.r * 1.2, p.r * 0.7, p.rot, 0, Math.PI * 2);
-          else if (s.key === 'autumn') fxCtx.rect(p.x, p.y, p.r * 1.8, p.r * 0.9);
-          else fxCtx.arc(p.x, p.y, p.r * 0.85, 0, Math.PI * 2);
-          fxCtx.fill();
-        }
-        const tier = getStreakTier(streakData.count);
-        if (streakData.count >= 7 && Math.random() < tier.power * 0.22) {
-          const f1 = getComputedStyle(document.body).getPropertyValue('--fire-1').trim() || '#fb923c';
-          embers.push({ x: Math.random() * fxCanvas.width, y: fxCanvas.height + 6, vx: (Math.random() - 0.5) * 1.4, vy: -(1.4 + Math.random() * 2.6 * tier.power), size: 1.8 + Math.random() * 3.4 * Math.min(tier.power, 1.8), life: 1, decay: 0.008 + Math.random() * 0.012, color: f1 });
-        }
-        for (let i = embers.length - 1; i >= 0; i--) {
-          const e = embers[i]; e.x += e.vx + Math.sin(e.life * 10) * 0.4; e.y += e.vy; e.life -= e.decay;
-          if (e.life <= 0) { embers.splice(i, 1); continue; }
-          fxCtx.save(); fxCtx.globalAlpha = Math.max(0, e.life); fxCtx.fillStyle = e.color; fxCtx.shadowColor = e.color; fxCtx.shadowBlur = 12;
-          fxCtx.beginPath(); fxCtx.arc(e.x, e.y, e.size * e.life, 0, Math.PI * 2); fxCtx.fill(); fxCtx.restore();
-        }
-      }
-      requestAnimationFrame(drawFx);
-    }
+    const getCurrentSeason = () => overrideSeasonKey ? (SEASONS.find(s=>s.key===overrideSeasonKey)||SEASONS[3]) : (SEASONS.find(s=>s.months.includes(new Date().getMonth()+1))||SEASONS[3]);
+    function resizeFx(){fxCanvas.width=window.innerWidth;fxCanvas.height=window.innerHeight;}
+    function initParticles(){particles=Array.from({length:48},()=>({x:Math.random()*fxCanvas.width,y:Math.random()*fxCanvas.height,len:8+Math.random()*14,speed:1.4+Math.random()*2.5,drift:-0.5-Math.random()*0.8,r:1+Math.random()*2}));}
+    function spawnFireBurst(count=24){const f1=getComputedStyle(document.body).getPropertyValue('--fire-1').trim()||'#fb923c';for(let i=0;i<count;i++)embers.push({x:fxCanvas.width*(0.2+Math.random()*0.6),y:fxCanvas.height-20,vx:(Math.random()-0.5)*3.6,vy:-(2.4+Math.random()*5),size:3+Math.random()*4,life:1,decay:0.015,color:f1});}
+    function spawnFestivalFireworks(kind='tet'){const pal=kind==='tet'?['#ef4444','#facc15','#fb923c']:['#38bdf8','#f472b6','#fde047'];for(let b=0;b<3;b++){const cx=fxCanvas.width*(0.25+Math.random()*0.5),cy=fxCanvas.height*(0.2+Math.random()*0.3);for(let i=0;i<18;i++){const a=(Math.PI*2*i)/18,s=2+Math.random()*3.5;embers.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,size:3,life:1,decay:0.016,color:pal[i%pal.length]});}}}
+    resizeFx();initParticles();window.addEventListener('resize',()=>{resizeFx();initParticles();});
+    function drawFx(){fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);if(fxOn){const c=getComputedStyle(document.body).getPropertyValue('--fx').trim()||'rgba(167,243,208,0.3)';fxCtx.strokeStyle=c;for(const p of particles){fxCtx.lineWidth=1.1;fxCtx.beginPath();fxCtx.moveTo(p.x,p.y);fxCtx.lineTo(p.x+p.drift*4,p.y+p.len);fxCtx.stroke();p.x+=p.drift;p.y+=p.speed*2;if(p.y>fxCanvas.height||p.x<0){p.y=-15;p.x=Math.random()*(fxCanvas.width+100);}}for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.x+=e.vx;e.y+=e.vy;e.life-=e.decay;if(e.life<=0){embers.splice(i,1);continue;}fxCtx.globalAlpha=Math.max(0,e.life);fxCtx.fillStyle=e.color;fxCtx.beginPath();fxCtx.arc(e.x,e.y,e.size*e.life,0,Math.PI*2);fxCtx.fill();}}requestAnimationFrame(drawFx);}
     drawFx();
-    document.getElementById('fxBtn').addEventListener('click', e => { fxOn = !fxOn; e.target.textContent = `Hiệu ứng: ${fxOn ? 'Bật' : 'Tắt'}`; e.target.classList.toggle('active', fxOn); });
+    document.getElementById('fxBtn').addEventListener('click',e=>{fxOn=!fxOn;e.target.textContent=`Hiệu ứng: ${fxOn?'Bật':'Tắt'}`;e.target.classList.toggle('active',fxOn);});
+    const FESTIVALS=[{id:'tet27',name:'Tết Dương lịch 2027',date:'2027-01-01T00:00:00+07:00',fx:'firework'},{id:'lunar27',name:'Tết Nguyên đán 2027',date:'2027-02-06T00:00:00+07:00',fx:'tet'},{id:'apr30',name:'Nghỉ lễ 30/4 – 1/5',date:'2027-04-30T00:00:00+07:00',fx:'fest'},{id:'sep2',name:'Quốc khánh 2/9',date:'2027-09-02T00:00:00+07:00',fx:'fest'}];
+    let activeFestId='tet27';
+    function renderCountdown(){const f=FESTIVALS.find(x=>x.id===activeFestId)||FESTIVALS[0],diff=new Date(f.date).getTime()-Date.now(),s=getCurrentSeason();document.getElementById('festTitle').textContent=f.name;document.getElementById('seasonBadge').textContent=`Mùa: ${s.name}`;if(diff<=0){document.getElementById('festClock').textContent='ĐÃ TỚI MỐC!';return;}const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),sec=Math.floor((diff%60000)/1000);document.getElementById('festClock').textContent=`${d}d : ${pad2(h)}h : ${pad2(m)}m : ${pad2(sec)}s`;}
+    document.querySelectorAll('[data-fest]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-fest]').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeFestId=b.dataset.fest;renderCountdown();}));
+    document.getElementById('testFestFx').addEventListener('click',()=>spawnFestivalFireworks('tet'));
+    document.getElementById('cycleSeasonFx').addEventListener('click',()=>{const i=SEASONS.findIndex(s=>s.key===getCurrentSeason().key);const n=SEASONS[(i+1)%SEASONS.length];overrideSeasonKey=n.key;localStorage.setItem('swm3_season_override',n.key);renderCountdown();});
 
-    // Countdown Tết & Lễ
-    const FESTIVALS = [
-      { id: 'tet27', name: 'Tết Dương lịch 2027', date: '2027-01-01T00:00:00+07:00', fx: 'firework' },
-      { id: 'lunar27', name: 'Tết Nguyên đán 2027', date: '2027-02-06T00:00:00+07:00', fx: 'tet' },
-      { id: 'apr30', name: 'Nghỉ lễ 30/4 – 1/5', date: '2027-04-30T00:00:00+07:00', fx: 'fest' },
-      { id: 'sep2', name: 'Quốc khánh 2/9', date: '2027-09-02T00:00:00+07:00', fx: 'fest' }
-    ];
-    let activeFestId = 'tet27';
-    function renderCountdown() {
-      const fest = FESTIVALS.find(f => f.id === activeFestId) || FESTIVALS[0];
-      const diffMs = new Date(fest.date).getTime() - Date.now();
-      const s = getCurrentSeason();
-      document.getElementById('festTitle').textContent = fest.name;
-      document.getElementById('seasonBadge').textContent = `Mùa: ${s.name}${overrideSeasonKey ? ' (test)' : ''}`;
-      if (diffMs <= 0) { document.getElementById('festClock').textContent = 'ĐÃ TỚI MỐC!'; return; }
-      const d = Math.floor(diffMs / 86400000), h = Math.floor((diffMs % 86400000) / 3600000), m = Math.floor((diffMs % 3600000) / 60000), sec = Math.floor((diffMs % 60000) / 1000);
-      document.getElementById('festClock').textContent = `${d}d : ${pad2(h)}h : ${pad2(m)}m : ${pad2(sec)}s`;
-      if (diffMs <= 86400000 && sec === 0) spawnFestivalFireworks(fest.fx);
-    }
-    document.querySelectorAll('[data-fest]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-fest]').forEach(x => x.classList.remove('active')); b.classList.add('active'); activeFestId = b.dataset.fest; renderCountdown(); }));
-    document.getElementById('testFestFx').addEventListener('click', () => { const fest = FESTIVALS.find(f => f.id === activeFestId) || FESTIVALS[0]; spawnFestivalFireworks(fest.fx); sayBubble(`Bắn pháo hoa ${fest.name} cho ${getHonorific()}!`); });
-    document.getElementById('cycleSeasonFx').addEventListener('click', () => { const idx = SEASONS.findIndex(s => s.key === getCurrentSeason().key); const next = SEASONS[(idx + 1) % SEASONS.length]; overrideSeasonKey = next.key; localStorage.setItem('swm3_season_override', next.key); spawnFestivalFireworks('fest'); renderCountdown(); sayBubble(`Chuyển sang hiệu ứng mùa ${next.name} rồi đó.`); });
-
-    // ====== POMODORO ======
-    const CIRC = 2 * Math.PI * 96, ringFg = document.getElementById('ringFg');
-    ringFg.style.strokeDasharray = CIRC;
-    let totalSec = 25 * 60, remainingSec = totalSec, timerId = null, currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true, resetStreak = 0;
+    // POMODORO
+    const CIRC = 2 * Math.PI * 96, ringFg = document.getElementById('ringFg'); ringFg.style.strokeDasharray = CIRC;
+    let totalSec = 25*60, remainingSec = totalSec, timerId = null, currentLabel = 'Đang tập trung (25p)', isBreak = false, soundOn = true;
     const sessionKey = 'swm2_sessions_' + today, minKey = 'swm2_mins_' + today;
-    let sessions = Number(localStorage.getItem(sessionKey) || 0), focusMins = Number(localStorage.getItem(minKey) || 0);
-    let goal = Number(localStorage.getItem('swm2_goal') || 6);
-    const timeDisplay = document.getElementById('timeDisplay'), statusText = document.getElementById('statusText');
-    const startBtn = document.getElementById('startBtn'), goalInput = document.getElementById('goalInput');
+    let sessions = Number(localStorage.getItem(sessionKey)||0), focusMins = Number(localStorage.getItem(minKey)||0), goal = Number(localStorage.getItem('swm2_goal')||6);
+    const timeDisplay = document.getElementById('timeDisplay'), statusText = document.getElementById('statusText'), startBtn = document.getElementById('startBtn'), goalInput = document.getElementById('goalInput');
     goalInput.value = goal;
-
     let audioCtx = null; const nodes = {};
-    function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-    function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
-    function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.8', { body: msg }); }
-    function formatTime(sec) { return `${pad2(Math.floor(sec / 60))}:${pad2(sec % 60)}`; }
-
-    function renderWeekChart() {
-      const svg = document.getElementById('weekChart');
-      const days = Array.from({ length: 7 }, (_, i) => { const k = dateKey(6 - i); return { label: k.slice(5), count: Number(localStorage.getItem('swm2_sessions_' + k) || 0) }; });
-      const max = Math.max(goal, ...days.map(d => d.count), 1);
-      svg.innerHTML = days.map((d, i) => { const h = Math.round((d.count / max) * 66), x = 14 + i * 43, y = 82 - h, isToday = i === 6; return `<rect x="${x}" y="${y}" width="26" height="${Math.max(h, 4)}" rx="6" fill="${isToday ? 'var(--accent-2)' : 'rgba(255,255,255,0.22)'}"></rect><text x="${x + 13}" y="76" text-anchor="middle" font-size="9" fill="#0b141a" font-weight="700">${d.count || ''}</text><text x="${x + 13}" y="102" text-anchor="middle" font-size="9" fill="#9aa9b4">${d.label}</text>`; }).join('');
+    function ensureAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}
+    function tone(f,o,d,v=0.12){const osc=audioCtx.createOscillator(),g=audioCtx.createGain();osc.type='sine';const t=audioCtx.currentTime+o;osc.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);osc.connect(g);g.connect(audioCtx.destination);osc.start(t);osc.stop(t+d);}
+    function playChime(){if(!soundOn)return;ensureAudio();const s=document.getElementById('chimeStyle').value;if(s==='double'){tone(523.25,0,0.55);tone(659.25,0.25,0.9);}else if(s==='pulse'){tone(440,0,0.35,0.1);tone(440,0.45,0.35,0.1);}else tone(587.33,0,1.2);}
+    const formatTime = s => `${pad2(Math.floor(s/60))}:${pad2(s%60)}`;
+    function renderWeekChart(){const svg=document.getElementById('weekChart'),days=Array.from({length:7},(_,i)=>{const k=dateKey(6-i);return{label:k.slice(5),count:Number(localStorage.getItem('swm2_sessions_'+k)||0)};});const max=Math.max(goal,...days.map(d=>d.count),1);svg.innerHTML=days.map((d,i)=>{const h=Math.round((d.count/max)*66),x=14+i*43,y=82-h;return`<rect x="${x}" y="${y}" width="26" height="${Math.max(h,4)}" rx="6" fill="${i===6?'var(--accent-2)':'rgba(255,255,255,0.22)'}"></rect><text x="${x+13}" y="102" text-anchor="middle" font-size="9" fill="#9aa9b4">${d.label}</text>`;}).join('');}
+    function renderStats(){document.getElementById('sessionCount').textContent=sessions;document.getElementById('goalShow').textContent=goal;document.getElementById('focusMinutes').textContent=`${focusMins} phút`;document.getElementById('progressFill').style.width=Math.min(100,Math.round((sessions/Math.max(1,goal))*100))+'%';renderWeekChart();renderSubjects();}
+    function updateUI(){timeDisplay.textContent=formatTime(remainingSec);ringFg.style.strokeDashoffset=CIRC*(1-remainingSec/Math.max(1,totalSec));document.title=`${formatTime(remainingSec)} · ${currentSubject}`;}
+    function toggleTimer(){
+      if(timerId){clearInterval(timerId);timerId=null;startBtn.textContent='Tiếp tục';statusText.textContent=`Tạm dừng · ${currentSubject}`;return;}
+      startBtn.textContent='Tạm dừng';statusText.textContent=isBreak?currentLabel:`${currentLabel} · ${currentSubject}`;
+      timerId=setInterval(()=>{remainingSec--;updateUI();if(remainingSec<=0){clearInterval(timerId);timerId=null;startBtn.textContent='Bắt đầu';playChime();if(!isBreak){const m=Math.round(totalSec/60);sessions++;focusMins+=m;subjMins[currentSubject]=(subjMins[currentSubject]||0)+m;localStorage.setItem(sessionKey,sessions);localStorage.setItem(minKey,focusMins);localStorage.setItem(subjKey,JSON.stringify(subjMins));renderStats();recordStreakActivity();}const msg=`Xong phiên ${currentSubject} rồi, ${getHonorific()} nghỉ nhẹ một chút nha.`;pushBotMsg(msg,true,{gentle:true});sayBubble(msg);}},1000);
     }
-    function renderStats() { document.getElementById('sessionCount').textContent = sessions; document.getElementById('goalShow').textContent = goal; document.getElementById('focusMinutes').textContent = `${focusMins} phút`; document.getElementById('progressFill').style.width = Math.min(100, Math.round((sessions / Math.max(1, goal)) * 100)) + '%'; renderWeekChart(); renderSubjects(); }
-    function updateUI() { timeDisplay.textContent = formatTime(remainingSec); ringFg.style.strokeDashoffset = CIRC * (1 - remainingSec / Math.max(1, totalSec)); document.title = `${formatTime(remainingSec)} · ${currentSubject}`; }
-    function completeSession(label) {
-      playChime(); notifyUser(label);
-      if (!isBreak) {
-        const mins = Math.round(totalSec / 60); sessions++; focusMins += mins;
-        subjMins[currentSubject] = (subjMins[currentSubject] || 0) + mins;
-        localStorage.setItem(sessionKey, sessions); localStorage.setItem(minKey, focusMins); localStorage.setItem(subjKey, JSON.stringify(subjMins));
-        renderStats(); recordStreakActivity();
-      }
-      statusText.textContent = label; syncCatMood(); playMewPop();
-      sayBubble(isBreak ? 'Hết giờ nghỉ, quay lại bàn thôi!' : `Xong ${currentSubject} rồi, chuỗi lửa đang chạy đó ${getHonorific()}.`);
+    function resetTimer(){clearInterval(timerId);timerId=null;remainingSec=totalSec;startBtn.textContent='Bắt đầu';statusText.textContent=`Sẵn sàng · ${currentSubject}`;updateUI();}
+    document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');totalSec=Number(b.dataset.min)*60;currentLabel=b.dataset.label;isBreak=b.textContent.includes('Nghỉ');resetTimer();}));
+    document.getElementById('applyCustom').addEventListener('click',()=>{const v=Math.max(1,Math.min(180,Number(document.getElementById('customMin').value)||25));totalSec=v*60;currentLabel=`Tùy chỉnh (${v}p)`;isBreak=false;resetTimer();});
+    goalInput.addEventListener('change',()=>{goal=Math.max(1,Math.min(24,Number(goalInput.value)||6));localStorage.setItem('swm2_goal',goal);renderStats();});
+    document.getElementById('soundToggle').addEventListener('click',e=>{soundOn=!soundOn;e.target.textContent=`Chuông: ${soundOn?'Bật':'Tắt'}`;});
+    document.getElementById('notifyBtn').addEventListener('click',async()=>{if('Notification'in window)alert((await Notification.requestPermission())==='granted'?'Đã bật thông báo!':'Chưa cấp quyền.');});
+    document.getElementById('skipBtn').addEventListener('click',()=>{sessions++;focusMins+=Math.round(totalSec/60);subjMins[currentSubject]=(subjMins[currentSubject]||0)+Math.round(totalSec/60);localStorage.setItem(sessionKey,sessions);localStorage.setItem(minKey,focusMins);localStorage.setItem(subjKey,JSON.stringify(subjMins));renderStats();recordStreakActivity();});
+    startBtn.addEventListener('click',toggleTimer);document.getElementById('resetBtn').addEventListener('click',resetTimer);
+    document.getElementById('streakPill').addEventListener('click',()=>triggerFlameBurst(streakData.count));
+    document.getElementById('streakBurstBtn').addEventListener('click',()=>triggerFlameBurst(streakData.count||28));
+    document.getElementById('streakInfoBtn').addEventListener('click',()=>triggerFlameBurst(nextMilestoneTarget(streakData.count)));
+    document.getElementById('streakResetBtn').addEventListener('click',()=>{streakData.count=0;streakData.lastActiveDate=null;saveStreak();renderStreakUI();});
+
+    // THEME & ZEN
+    function applyTheme(t){document.body.setAttribute('data-theme',t);localStorage.setItem('swm2_theme',t);document.querySelectorAll('.theme-dot').forEach(d=>d.classList.toggle('active',d.dataset.theme===t));}
+    applyTheme(localStorage.getItem('swm2_theme')||'night');
+    document.querySelectorAll('.theme-dot').forEach(d=>d.addEventListener('click',()=>applyTheme(d.dataset.theme)));
+    const zenBtn=document.getElementById('zenBtn');
+    function toggleZen(){document.body.classList.toggle('zen');zenBtn.classList.toggle('active',document.body.classList.contains('zen'));}
+    zenBtn.addEventListener('click',toggleZen);
+    const lockBtn=document.getElementById('lockGameBtn');
+    lockBtn.addEventListener('click',()=>{const l=document.body.classList.toggle('locked');lockBtn.classList.toggle('active',l);lockBtn.textContent=l?'Mở khóa game':'Khóa game';});
+    window.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();toggleTimer();}if(e.key.toLowerCase()==='r')resetTimer();if(e.key.toLowerCase()==='z')toggleZen();});
+
+    // NOISE & YT
+    function createNoise(type){const len=2*audioCtx.sampleRate,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);if(type==='brown'){let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5;}}else for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;const g=audioCtx.createGain();g.gain.value=0;if(type==='rain'){const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=680;src.connect(f);f.connect(g);}else src.connect(g);g.connect(audioCtx.destination);src.start(0);return g;}
+    function setNoiseVol(t,sId,pId,maxG,val){document.getElementById(sId).value=val;document.getElementById(pId).textContent=val+'%';if(val>0&&!nodes[t]){ensureAudio();nodes[t]=createNoise(t);}if(nodes[t]){ensureAudio();nodes[t].gain.setTargetAtTime((val/100)*maxG,audioCtx.currentTime,0.08);}}
+    [['rain','rainVol','rainPct',0.25],['white','whiteVol','whitePct',0.08],['brown','brownVol','brownPct',0.22]].forEach(([t,s,p,g])=>document.getElementById(s).addEventListener('input',e=>setNoiseVol(t,s,p,g,Number(e.target.value))));
+    document.getElementById('presetRain').addEventListener('click',()=>{setNoiseVol('rain','rainVol','rainPct',0.25,45);setNoiseVol('brown','brownVol','brownPct',0.22,20);});
+    document.getElementById('muteAll').addEventListener('click',()=>{setNoiseVol('rain','rainVol','rainPct',0.25,0);setNoiseVol('white','whiteVol','whitePct',0.08,0);setNoiseVol('brown','brownVol','brownPct',0.22,0);});
+    const ytFrame=document.getElementById('ytFrame');
+    document.querySelectorAll('.presets .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.presets .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');ytFrame.src=`https://www.youtube.com/embed/${c.dataset.yt}?rel=0`;}));
+    document.getElementById('loadYt').addEventListener('click',()=>{const m=document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);if(m)ytFrame.src=`https://www.youtube.com/embed/${m[1]}?rel=0`;});
+
+    // STICKIES, TODOS, BACKUP, FEEDBACKS
+    let stickies = JSON.parse(localStorage.getItem('swm3_stickies')||'null') || [{id:'s1',color:'yellow',text:'Bẫy đề hay gặp: đọc kỹ đơn vị & điều kiện.'}];
+    function saveStickies(){localStorage.setItem('swm3_stickies',JSON.stringify(stickies));renderStickies();}
+    function addStickyNote(text='',color=null){stickies.unshift({id:'s_'+Date.now()+Math.random().toString(36).slice(2,5),color:color||document.getElementById('stickyColor').value||'yellow',text});saveStickies();}
+    function renderStickies(){const grid=document.getElementById('stickyGrid');grid.innerHTML=stickies.map(s=>`<div class="sticky-note" data-color="${s.color}"><div class="sticky-top"><span>STICKY</span><button class="sticky-del" data-id="${s.id}">×</button></div><textarea class="sticky-text" data-id="${s.id}" placeholder="Viết note dán...">${s.text}</textarea></div>`).join('');grid.querySelectorAll('.sticky-text').forEach(ta=>ta.addEventListener('input',()=>{const it=stickies.find(x=>x.id===ta.dataset.id);if(it){it.text=ta.value;localStorage.setItem('swm3_stickies',JSON.stringify(stickies));}}));grid.querySelectorAll('.sticky-del').forEach(b=>b.addEventListener('click',()=>{stickies=stickies.filter(x=>x.id!==b.dataset.id);saveStickies();}));}
+    document.getElementById('addStickyBtn').addEventListener('click',()=>addStickyNote(''));
+    document.getElementById('clearStickiesBtn').addEventListener('click',()=>{if(confirm('Xóa tất cả sticky note?')){stickies=[];saveStickies();}});
+
+    let todos = JSON.parse(localStorage.getItem('swm2_todos')||'[]');
+    function renderTodos(){const ul=document.getElementById('todoList');ul.innerHTML='';todos.forEach((t,i)=>{const li=document.createElement('li');li.className='todo-item'+(t.done?' done':'');li.innerHTML=`<span>${t.text}</span><button class="del-btn">×</button>`;li.querySelector('span').onclick=()=>{todos[i].done=!todos[i].done;saveTodos();};li.querySelector('.del-btn').onclick=()=>{todos.splice(i,1);saveTodos();};ul.appendChild(li);});}
+    function saveTodos(){localStorage.setItem('swm2_todos',JSON.stringify(todos));renderTodos();}
+    document.getElementById('addTodo').addEventListener('click',()=>{const inp=document.getElementById('todoText'),v=inp.value.trim();if(!v)return;todos.push({text:v,done:false});inp.value='';saveTodos();});
+
+    const noteEl=document.getElementById('quickNote');noteEl.value=localStorage.getItem('swm2_note')||'';noteEl.addEventListener('input',()=>localStorage.setItem('swm2_note',noteEl.value));
+    document.getElementById('copySummaryBtn').addEventListener('click',async()=>{const s=`Ngày ${today}: ${sessions}/${goal} phiên (${focusMins}p) | Streak: ${streakData.count}d\n${noteEl.value.trim()}`;try{await navigator.clipboard.writeText(s);alert('Đã copy!');}catch{alert(s);}});
+    document.getElementById('exportBtn').addEventListener('click',()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('swm2_')||k.startsWith('swm3_')||k.startsWith('swm4_'))o[k]=localStorage.getItem(k);}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));a.download=`study-v4-${today}.json`;a.click();});
+    const importFile=document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click',()=>importFile.click());
+    importFile.addEventListener('change',async()=>{const f=importFile.files[0];if(!f)return;const d=JSON.parse(await f.text());Object.entries(d).forEach(([k,v])=>{if(k.startsWith('swm2_')||k.startsWith('swm3_')||k.startsWith('swm4_'))localStorage.setItem(k,v);});location.reload();});
+
+    let feedbacks = JSON.parse(localStorage.getItem('swm3_feedbacks')||'[]');
+    function saveFeedbacks(){localStorage.setItem('swm3_feedbacks',JSON.stringify(feedbacks));renderFeedbacks();}
+    function renderFeedbacks(){document.getElementById('fbList').innerHTML=feedbacks.map(f=>`<div class="fb-item"><div class="fb-meta"><b>[${f.type.toUpperCase()}]</b><span>${f.time}</span></div><div>${f.text}</div></div>`).join('')||'<div style="color:var(--muted);font-size:0.84rem;">Chưa có feedback nào.</div>';}
+    document.getElementById('fbForm').addEventListener('submit',e=>{e.preventDefault();const text=document.getElementById('fbText').value.trim(),type=document.getElementById('fbType').value;if(!text)return;feedbacks.unshift({id:'fb_'+Date.now(),type,text,time:formatHanoiClock().clockOnly});document.getElementById('fbText').value='';saveFeedbacks();});
+    document.getElementById('askBotFeedbackBtn').addEventListener('click',()=>{botDrawer.classList.add('open');pushBotMsg(`Có ${feedbacks.length} feedback gần nhất:\n`+(feedbacks.slice(0,4).map(f=>`- [${f.type}] ${f.text}`).join('\n')||'Trống'),true,{gentle:true});});
+
+    // IV. THỜI KHÓA BIỂU + GIỜ VÀO HỌC + THÙNG RÁC (MAX 5)
+    const TT_DAYS = ['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];
+    const TT_PERIODS = [{key:'morning',label:'Sáng'},{key:'afternoon',label:'Chiều'},{key:'evening',label:'Tối'}];
+    const TT_TRASH_LIMIT = 5;
+    function defaultTimetable(){const g={};TT_DAYS.forEach((_,d)=>g[d]={morning:[],afternoon:[],evening:[]});g[0].morning.push({id:'m1',name:'Sinh',time:'07:30'});g[1].afternoon.push({id:'m2',name:'Toán',time:'14:30'});g[2].evening.push({id:'m3',name:'Hóa',time:'19:30'});return g;}
+    let ttGrid = JSON.parse(localStorage.getItem('swm4_tt_grid')||'null') || defaultTimetable();
+    let ttTrash = JSON.parse(localStorage.getItem('swm4_tt_trash')||'[]');
+    let dragPayload = null;
+    const remindedSet = new Set();
+
+    function saveTimetable(){localStorage.setItem('swm4_tt_grid',JSON.stringify(ttGrid));localStorage.setItem('swm4_tt_trash',JSON.stringify(ttTrash));}
+    function notifyTrashFull(){const msg=`Thùng rác đầy rồi (${TT_TRASH_LIMIT}/${TT_TRASH_LIMIT}) ${getHonorific()} ơi! Dọn bớt hoặc khôi phục trước khi bỏ thêm môn.`;document.getElementById('ttAlert').textContent='⚠️ '+msg;sayBubble(msg,5500);speakBot(msg,{gentle:true});}
+
+    function moveSubjectToTrash(dayIdx,period,itemId){
+      if(ttTrash.length>=TT_TRASH_LIMIT){notifyTrashFull();return;}
+      const list=ttGrid[dayIdx]?.[period]||[];const idx=list.findIndex(x=>x.id===itemId);if(idx===-1)return;
+      const [removed]=list.splice(idx,1);ttTrash.unshift(removed);
+      document.getElementById('ttAlert').textContent=ttTrash.length>=TT_TRASH_LIMIT?`⚠️ Thùng rác vừa đầy (${TT_TRASH_LIMIT}/${TT_TRASH_LIMIT})!`:`Đã bỏ "${removed.name||'Môn'}" vào thùng rác.`;
+      saveTimetable();renderTimetable();
     }
-    function toggleTimer() {
-      const wasRunning = Boolean(timerId);
-      if (timerId) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Tiếp tục'; statusText.textContent = `Tạm dừng · ${currentSubject}`; syncCatMood(); playMewPop(); return; }
-      startBtn.textContent = 'Tạm dừng'; statusText.textContent = isBreak ? currentLabel : `${currentLabel} · ${currentSubject}`;
-      resetStreak = 0; syncCatMood(); playMewPop();
-      if (!wasRunning && !isBreak) sayBubble(pickUnique([`Vào guồng ${currentSubject} rồi đó ${getHonorific()}, giữ chuỗi lửa nha!`, `Bắt đầu phiên ${currentSubject}. Mình canh giờ cho.`]));
-      timerId = setInterval(() => { remainingSec--; updateUI(); if (remainingSec <= 0) { clearInterval(timerId); timerId = null; startBtn.textContent = 'Bắt đầu'; completeSession(isBreak ? 'Hết giờ nghỉ, vào guồng nào!' : `Xong 1 phiên ${currentSubject}! Nghỉ nhẹ nhé ☕`); } }, 1000);
-    }
-    function resetTimer() {
-      clearInterval(timerId); timerId = null; remainingSec = totalSec; startBtn.textContent = 'Bắt đầu'; statusText.textContent = `Sẵn sàng · ${currentSubject}`; updateUI();
-      resetStreak++; syncCatMood();
-      if (resetStreak >= 3) { sayBubble(`Reset 3 lần liền rồi kìa... có đang trốn bài không đấy ${getHonorific()}?`); resetStreak = 0; }
-    }
 
-    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); totalSec = Number(btn.dataset.min) * 60; currentLabel = btn.dataset.label; isBreak = btn.textContent.includes('Nghỉ'); resetStreak = 0; resetTimer(); }));
-    document.getElementById('applyCustom').addEventListener('click', () => { const val = Math.max(1, Math.min(180, Number(document.getElementById('customMin').value) || 25)); document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active')); totalSec = val * 60; currentLabel = `Phiên tùy chỉnh (${val}p)`; isBreak = false; resetStreak = 0; resetTimer(); });
-    goalInput.addEventListener('change', () => { goal = Math.max(1, Math.min(24, Number(goalInput.value) || 6)); localStorage.setItem('swm2_goal', goal); renderStats(); });
-    document.getElementById('soundToggle').addEventListener('click', e => { soundOn = !soundOn; e.target.textContent = `Chuông: ${soundOn ? 'Bật' : 'Tắt'}`; });
-    document.getElementById('notifyBtn').addEventListener('click', async () => { if (!('Notification' in window)) return alert('Trình duyệt không hỗ trợ thông báo.'); alert((await Notification.requestPermission()) === 'granted' ? 'Đã bật thông báo!' : 'Chưa được cấp quyền.'); });
-    document.getElementById('skipBtn').addEventListener('click', () => { isBreak = false; completeSession(`Đã ghi nhận +1 phiên ${currentSubject}`); });
-    startBtn.addEventListener('click', toggleTimer); document.getElementById('resetBtn').addEventListener('click', resetTimer);
+    function renderTimetable(){
+      const tbody=document.getElementById('ttBody');if(!tbody)return;
+      tbody.innerHTML=TT_PERIODS.map(p=>{
+        const cells=TT_DAYS.map((_,d)=>{
+          const items=ttGrid[d]?.[p.key]||[];
+          const tiles=items.map(it=>`
+            <div class="subj-tile" draggable="true" data-day="${d}" data-period="${p.key}" data-id="${it.id}">
+              <div class="subj-tile-top">
+                <span style="opacity:0.6;font-size:0.72rem;">⋮⋮</span>
+                <input type="text" value="${(it.name||'').replace(/"/g,'&quot;')}" data-edit-name="${it.id}" data-day="${d}" data-period="${p.key}" placeholder="Tên môn..." />
+                <button class="tile-btn" title="Bỏ vào thùng rác" data-trash-day="${d}" data-trash-period="${p.key}" data-trash-id="${it.id}">🗑</button>
+              </div>
+              <div class="subj-tile-bot">
+                <input type="time" value="${it.time||''}" data-edit-time="${it.id}" data-day="${d}" data-period="${p.key}" title="Giờ vào học" />
+                <button class="tile-btn" data-focus-subj="${(it.name||'').replace(/"/g,'&quot;')}" title="Chọn môn học">▶</button>
+              </div>
+            </div>`).join('');
+          return `<td><div class="tt-slot" data-drop-day="${d}" data-drop-period="${p.key}">${tiles}</div></td>`;
+        }).join('');
+        return `<tr><th>${p.label}</th>${cells}</tr>`;
+      }).join('');
 
-    document.getElementById('streakPill').addEventListener('click', () => triggerFlameBurst(streakData.count));
-    document.getElementById('streakBurstBtn').addEventListener('click', () => triggerFlameBurst(streakData.count || 28));
-    document.getElementById('streakInfoBtn').addEventListener('click', () => { const m = nextMilestoneTarget(streakData.count); triggerFlameBurst(m, `Mô phỏng hào quang mốc ${m} ngày (${getStreakTier(m).label})!`); });
-    document.getElementById('streakResetBtn').addEventListener('click', () => { if (!confirm('Reset chuỗi hiện tại về 0 (vẫn giữ kỷ lục)?')) return; streakData.count = 0; streakData.lastActiveDate = null; streakData.lastMilestonePopped = 0; saveStreak(); renderStreakUI(); });
-
-    const savedTheme = localStorage.getItem('swm2_theme') || 'night';
-    function applyTheme(t) { document.body.setAttribute('data-theme', t); localStorage.setItem('swm2_theme', t); document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === t)); }
-    applyTheme(savedTheme); document.querySelectorAll('.theme-dot').forEach(d => d.addEventListener('click', () => applyTheme(d.dataset.theme)));
-    const zenBtn = document.getElementById('zenBtn');
-    function toggleZen() { document.body.classList.toggle('zen'); zenBtn.classList.toggle('active', document.body.classList.contains('zen')); }
-    zenBtn.addEventListener('click', toggleZen);
-    const lockBtn = document.getElementById('lockGameBtn');
-    lockBtn.addEventListener('click', () => { const locked = document.body.classList.toggle('locked'); lockBtn.classList.toggle('active', locked); lockBtn.textContent = locked ? 'Mở khóa game' : 'Khóa game'; });
-    window.addEventListener('keydown', e => { if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); toggleTimer(); } if (e.key.toLowerCase() === 'r') resetTimer(); if (e.key.toLowerCase() === 'z') toggleZen(); });
-
-    function createNoise(type) {
-      const len = 2 * audioCtx.sampleRate, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), data = buf.getChannelData(0);
-      if (type === 'brown') { let last = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; data[i] = last * 3.5; } } else for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true; const gain = audioCtx.createGain(); gain.gain.value = 0;
-      if (type === 'rain') { const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 680; src.connect(f); f.connect(gain); } else src.connect(gain);
-      gain.connect(audioCtx.destination); src.start(0); return gain;
-    }
-    function setNoiseVol(type, sId, pId, maxG, val) { document.getElementById(sId).value = val; document.getElementById(pId).textContent = val + '%'; if (val > 0 && !nodes[type]) { ensureAudio(); nodes[type] = createNoise(type); } if (nodes[type]) { ensureAudio(); nodes[type].gain.setTargetAtTime((val / 100) * maxG, audioCtx.currentTime, 0.08); } }
-    [['rain','rainVol','rainPct',0.25],['white','whiteVol','whitePct',0.08],['brown','brownVol','brownPct',0.22]].forEach(([t,s,p,g]) => document.getElementById(s).addEventListener('input', e => setNoiseVol(t, s, p, g, Number(e.target.value))));
-    document.getElementById('presetRain').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,45); setNoiseVol('brown','brownVol','brownPct',0.22,20); });
-    document.getElementById('muteAll').addEventListener('click', () => { setNoiseVol('rain','rainVol','rainPct',0.25,0); setNoiseVol('white','whiteVol','whitePct',0.08,0); setNoiseVol('brown','brownVol','brownPct',0.22,0); });
-
-    const ytFrame = document.getElementById('ytFrame'), ytStatus = document.getElementById('ytStatus');
-    document.querySelectorAll('.presets .chip').forEach(ch => ch.addEventListener('click', () => { document.querySelectorAll('.presets .chip').forEach(x => x.classList.remove('active')); ch.classList.add('active'); ytFrame.src = `https://www.youtube.com/embed/${ch.dataset.yt}?rel=0`; ytStatus.textContent = `Đang nạp preset: ${ch.textContent}`; }));
-    document.getElementById('loadYt').addEventListener('click', () => { const m = document.getElementById('ytUrl').value.trim().match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/); if (m) { ytFrame.src = `https://www.youtube.com/embed/${m[1]}?rel=0`; ytStatus.textContent = 'Đã nạp link YouTube.'; } else { ytStatus.textContent = 'Link YouTube chưa hợp lệ.'; } });
-
-    let todos = JSON.parse(localStorage.getItem('swm2_todos') || '[]');
-    const todoList = document.getElementById('todoList'), todoInput = document.getElementById('todoText');
-    function renderTodos() { todoList.innerHTML = ''; todos.forEach((t, i) => { const li = document.createElement('li'); li.className = 'todo-item' + (t.done ? ' done' : ''); li.innerHTML = `<span>${t.text}</span><button class="del-btn">×</button>`; li.querySelector('span').onclick = () => { todos[i].done = !todos[i].done; saveTodos(); }; li.querySelector('.del-btn').onclick = () => { todos.splice(i, 1); saveTodos(); }; todoList.appendChild(li); }); }
-    function saveTodos() { localStorage.setItem('swm2_todos', JSON.stringify(todos)); renderTodos(); }
-    document.getElementById('addTodo').addEventListener('click', () => { const v = todoInput.value.trim(); if (!v) return; todos.push({ text: v, done: false }); todoInput.value = ''; saveTodos(); });
-    todoInput.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addTodo').click(); });
-
-    const noteEl = document.getElementById('quickNote'); noteEl.value = localStorage.getItem('swm2_note') || ''; noteEl.addEventListener('input', () => localStorage.setItem('swm2_note', noteEl.value));
-    document.getElementById('copySummaryBtn').addEventListener('click', async () => {
-      const done = todos.filter(t => t.done).map(t => `- ${t.text}`).join('\n') || '- (chưa tích mục nào)';
-      const subjLine = Object.entries(subjMins).filter(([, m]) => m > 0).map(([k, m]) => `${k}: ${m}p`).join(', ') || 'chưa có';
-      const summary = `Ngày ${today}: ${sessions}/${goal} phiên (${focusMins} phút | ${subjLine}) | Streak: ${streakData.count}d\nHoàn thành:\n${done}\nGhi chú:\n${noteEl.value.trim() || '(trống)'}`;
-      try { await navigator.clipboard.writeText(summary); alert('Đã copy tóm tắt!'); } catch { alert(summary); }
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const payload = {};
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('swm2_') || k.startsWith('swm3_')) payload[k] = localStorage.getItem(k); }
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `study-backup-${today}.json`; a.click();
-    });
-    const importFile = document.getElementById('importFile');
-    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
-    importFile.addEventListener('change', async () => {
-      const file = importFile.files[0]; if (!file) return;
-      try { const data = JSON.parse(await file.text()); Object.entries(data).forEach(([k, v]) => { if (k.startsWith('swm2_') || k.startsWith('swm3_')) localStorage.setItem(k, v); }); alert('Đã nhập backup! Trang sẽ tải lại.'); location.reload(); } catch { alert('File JSON không hợp lệ.'); }
-    });
-
-    // Break Minigame + Fishing Tank
-    const modal = document.getElementById('gameModal'), gamePanel = document.getElementById('gamePanel');
-    let breathTimer = null, recallTimer = null, fishRaf = null, biteTimeout = null, missTimeout = null;
-    const FISH_POOL = [
-      { name: 'Cá Rô', rarity: 'Thường', color: '#94a3b8', weight: 52 },
-      { name: 'Cá Chép', rarity: 'Thường', color: '#fb923c', weight: 30 },
-      { name: 'Oranda Mini', rarity: 'Hiếm', color: '#f87171', weight: 12 },
-      { name: 'Cá Koi Đèn', rarity: 'Hiếm', color: '#fde047', weight: 4.8 },
-      { name: 'Rồng Nước', rarity: 'Huyền thoại', color: '#67e8f9', weight: 1.2 }
-    ];
-    let fishTank = JSON.parse(localStorage.getItem('swm3_fish_tank') || '[]');
-    function saveFishTank() { localStorage.setItem('swm3_fish_tank', JSON.stringify(fishTank)); }
-    function pickFish() { const r = Math.random() * 100; let acc = 0; for (const f of FISH_POOL) { acc += f.weight; if (r <= acc) return f; } return FISH_POOL[0]; }
-    function stopGameLoops() { clearInterval(breathTimer); clearInterval(recallTimer); clearTimeout(biteTimeout); clearTimeout(missTimeout); cancelAnimationFrame(fishRaf); breathTimer = recallTimer = biteTimeout = missTimeout = fishRaf = null; }
-
-    function renderFishing() {
-      stopGameLoops();
-      let state = 'idle', msg = 'Bấm "Thả mồi" để chill trong giờ nghỉ.';
-      gamePanel.innerHTML = `<div class="game-meta"><span>Bể cá: <b id="tankCount">${fishTank.length}</b> con</span><span id="fishStateText">${msg}</span></div><canvas id="fishCanvas" width="460" height="185"></canvas><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;"><button class="btn btn-primary" id="fishActionBtn">Thả mồi</button><button class="btn btn-ghost" id="clearTankBtn">Làm sạch bể</button></div><div class="fish-dex" id="fishDex"></div>`;
-      const c = document.getElementById('fishCanvas'), ctx = c.getContext('2d'), actionBtn = document.getElementById('fishActionBtn'), stateEl = document.getElementById('fishStateText');
-      const swimmers = fishTank.slice(-12).map((f, i) => ({ ...f, x: 40 + (i * 37) % 380, y: 122 + (i % 3) * 18, vx: (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45) }));
-      function renderDex() { const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1); document.getElementById('tankCount').textContent = fishTank.length; document.getElementById('fishDex').innerHTML = Object.entries(counts).length ? Object.entries(counts).map(([k, v]) => `<span class="fish-pill">${k} ×${v}</span>`).join('') : '<span style="color:var(--muted)">Chưa có cá nào trong bể.</span>'; }
-      renderDex();
-      function setState(next, text) { state = next; msg = text; stateEl.textContent = text; actionBtn.textContent = next === 'idle' ? 'Thả mồi' : next === 'waiting' ? 'Thu cần' : 'GIẬT CẦN!'; }
-      actionBtn.addEventListener('click', () => {
-        if (state === 'idle') { setState('waiting', 'Đang chờ cá cắn...'); biteTimeout = setTimeout(() => { if (!modal.classList.contains('open') || state !== 'waiting') return; setState('bite', 'CÁ CẮN! Bấm GIẬT CẦN ngay!'); missTimeout = setTimeout(() => { if (state === 'bite') setState('idle', 'Cá sổng mất rồi, thả lại nhé.'); }, 1850); }, 1600 + Math.random() * 2600); }
-        else if (state === 'waiting') { clearTimeout(biteTimeout); setState('idle', 'Đã thu cần.'); }
-        else { clearTimeout(missTimeout); const caught = pickFish(); fishTank.push({ name: caught.name, rarity: caught.rarity, color: caught.color }); saveFishTank(); swimmers.push({ ...caught, x: 220, y: 132, vx: 0.7 }); renderDex(); if (soundOn) { try { ensureAudio(); tone(784, 0, 0.2, 0.08); } catch {} } setState('idle', `Câu được ${caught.name} (${caught.rarity})!`); sayBubble(`Khoe nhẹ: vừa câu được ${caught.name} (${caught.rarity})!`); }
+      tbody.querySelectorAll('input[data-edit-name]').forEach(inp=>inp.addEventListener('input',()=>{const it=(ttGrid[inp.dataset.day]?.[inp.dataset.period]||[]).find(x=>x.id===inp.dataset.editName);if(it){it.name=inp.value;saveTimetable();}}));
+      tbody.querySelectorAll('input[data-edit-time]').forEach(inp=>inp.addEventListener('change',()=>{const it=(ttGrid[inp.dataset.day]?.[inp.dataset.period]||[]).find(x=>x.id===inp.dataset.editTime);if(it){it.time=inp.value;saveTimetable();}}));
+      tbody.querySelectorAll('[data-focus-subj]').forEach(btn=>btn.addEventListener('click',()=>{currentSubject=btn.dataset.focusSubj||'Khác';localStorage.setItem('swm3_subj',currentSubject);renderSubjects();document.querySelector('[data-tab="pomodoro"]').click();sayBubble(`Đã chuyển sang môn ${currentSubject} rồi nha ${getHonorific()}.`);}));
+      tbody.querySelectorAll('[data-trash-id]').forEach(btn=>btn.addEventListener('click',()=>moveSubjectToTrash(Number(btn.dataset.trashDay),btn.dataset.trashPeriod,btn.dataset.trashId)));
+      tbody.querySelectorAll('.subj-tile').forEach(tile=>tile.addEventListener('dragstart',()=>{dragPayload={day:Number(tile.dataset.day),period:tile.dataset.period,id:tile.dataset.id};}));
+      tbody.querySelectorAll('.tt-slot').forEach(slot=>{
+        slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('drag-over');});
+        slot.addEventListener('dragleave',()=>slot.classList.remove('drag-over'));
+        slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('drag-over');if(!dragPayload)return;const src=ttGrid[dragPayload.day]?.[dragPayload.period]||[];const idx=src.findIndex(x=>x.id===dragPayload.id);if(idx===-1)return;const [moved]=src.splice(idx,1);ttGrid[Number(slot.dataset.dropDay)][slot.dataset.dropPeriod].push(moved);dragPayload=null;saveTimetable();renderTimetable();});
       });
-      document.getElementById('clearTankBtn').addEventListener('click', () => { fishTank = []; swimmers.length = 0; saveFishTank(); renderDex(); });
-      let t = 0;
-      function loop() {
-        t += 0.05; ctx.clearRect(0, 0, c.width, c.height);
-        ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.lineWidth = 2; ctx.beginPath();
-        for (let x = 0; x <= c.width; x += 12) { const y = 86 + Math.sin(x * 0.04 + t) * 3; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-        ctx.stroke();
-        for (const s of swimmers) { s.x += s.vx; if (s.x < 24 || s.x > c.width - 24) s.vx *= -1; ctx.fillStyle = s.color; ctx.beginPath(); ctx.ellipse(s.x, s.y, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); const td = s.vx >= 0 ? -1 : 1; ctx.moveTo(s.x + td * 10, s.y); ctx.lineTo(s.x + td * 17, s.y - 5); ctx.lineTo(s.x + td * 17, s.y + 5); ctx.closePath(); ctx.fill(); }
-        if (state !== 'idle') { const bx = 230, by = 88 + (state === 'bite' ? Math.sin(t * 9) * 7 : Math.sin(t * 2) * 2); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, by); ctx.stroke(); ctx.fillStyle = state === 'bite' ? '#fca5a5' : '#fde68a'; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill(); if (state === 'bite') { ctx.fillStyle = '#fca5a5'; ctx.font = '800 18px Inter,sans-serif'; ctx.fillText('!', bx - 3, by - 14); } }
-        fishRaf = requestAnimationFrame(loop);
+
+      const trashBox=document.getElementById('ttTrashBox');
+      document.getElementById('ttTrashCount').textContent=ttTrash.length;
+      trashBox.classList.toggle('full',ttTrash.length>=TT_TRASH_LIMIT);
+      document.getElementById('ttTrashList').innerHTML=ttTrash.map((it,i)=>`<span class="trash-chip"><span>${it.name||'Môn trống'}${it.time?' · '+it.time:''}</span><button class="tile-btn" data-restore="${i}">↩</button></span>`).join('')||'<span style="color:var(--muted);font-size:0.78rem;">Thùng rác trống.</span>';
+      document.querySelectorAll('[data-restore]').forEach(btn=>btn.addEventListener('click',()=>{const [r]=ttTrash.splice(Number(btn.dataset.restore),1);if(r)ttGrid[0].morning.push(r);document.getElementById('ttAlert').textContent='';saveTimetable();renderTimetable();}));
+    }
+
+    const ttTrashBoxEl=document.getElementById('ttTrashBox');
+    ttTrashBoxEl?.addEventListener('dragover',e=>e.preventDefault());
+    ttTrashBoxEl?.addEventListener('drop',e=>{e.preventDefault();if(!dragPayload)return;moveSubjectToTrash(dragPayload.day,dragPayload.period,dragPayload.id);dragPayload=null;});
+    document.getElementById('ttAddBtn')?.addEventListener('click',()=>{
+      const inp=document.getElementById('ttNewSubj'),name=inp.value.trim()||'Môn mới',time=document.getElementById('ttNewTime').value||'';
+      ttGrid[Number(document.getElementById('ttNewDay').value)][document.getElementById('ttNewPeriod').value].push({id:'tt_'+Date.now()+Math.random().toString(36).slice(2,5),name,time});
+      inp.value='';document.getElementById('ttAlert').textContent='';saveTimetable();renderTimetable();
+    });
+    document.getElementById('ttRestoreAll')?.addEventListener('click',()=>{while(ttTrash.length)ttGrid[0].morning.push(ttTrash.pop());document.getElementById('ttAlert').textContent='';saveTimetable();renderTimetable();});
+    document.getElementById('ttEmptyTrash')?.addEventListener('click',()=>{ttTrash=[];document.getElementById('ttAlert').textContent='Đã dọn sạch thùng rác.';saveTimetable();renderTimetable();});
+
+    function remindStudySlot(subjName, hhmm, isTest = false){
+      const h = getHonorific();
+      const msg = `${isTest?'[Nhắc thử] ':''}Đã tới ${hhmm} rồi ${h} ơi, nhẹ nhàng vào học ${subjName||'môn đã hẹn'} nhé.`;
+      currentSubject = subjName || currentSubject;
+      localStorage.setItem('swm3_subj', currentSubject);
+      renderSubjects();
+      if (!timerId) statusText.textContent = `Giờ học · ${currentSubject}`;
+      sayBubble(msg, 6500);
+      pushBotMsg(msg, true, { gentle: true });
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Mèo Hoa nhắc giờ học', { body: msg });
       }
-      loop();
     }
+    document.getElementById('ttTestRemindBtn')?.addEventListener('click',()=>remindStudySlot(currentSubject, formatHanoiClock().clockOnly.slice(0,5), true));
 
-    const RECALL_BANK = [
-      { q: 'Bổ sung trên mARN (mạch khuôn 3\'-T A G-5\') là?', opts: ['5\'-A U G-3\'', '3\'-A U G-5\'', '5\'-T A C-3\'', '3\'-U A C-5\''], a: 0 },
-      { q: 'Đột biến thêm 1 cặp nu ở vùng mã hóa thường gây?', opts: ['Đột biến lệch khung', 'Đột biến đồng nghĩa', 'Đảo đoạn NST', 'Lệch bội'], a: 0 },
-      { q: 'Lai 2 cặp gen dị hợp phân li độc lập (AaBb × AaBb), tỉ lệ trội cả 2 là?', opts: ['9/16', '3/16', '6/16', '1/16'], a: 0 },
-      { q: 'Nhân tố nào tạo ra alen mới cho quần thể?', opts: ['Đột biến', 'Giao phối ngẫu nhiên', 'Phiêu bạt di truyền', 'Cách li địa lí'], a: 0 }
-    ];
-    function renderRecall() { stopGameLoops(); let left = 60, score = 0, idx = 0; const pool = [...RECALL_BANK].sort(() => Math.random() - 0.5); function draw() { const item = pool[idx % pool.length]; gamePanel.innerHTML = `<div class="game-meta"><span>Điểm: <b>${score}</b></span><span>Thời gian: <b id="gLeft">${left}s</b></span></div><div style="font-weight:700;font-size:1rem;line-height:1.45;">${item.q}</div><div class="game-opts">${item.opts.map((o, i) => `<button class="btn btn-ghost" data-i="${i}">${o}</button>`).join('')}</div><div id="gFb" style="margin-top:10px;font-size:0.84rem;color:var(--accent-2);min-height:20px;"></div>`; gamePanel.querySelectorAll('.game-opts button').forEach(b => b.addEventListener('click', () => { const ok = Number(b.dataset.i) === item.a; if (ok) { score++; document.getElementById('gFb').textContent = 'Chuẩn! +1'; } else { document.getElementById('gFb').textContent = `Bẫy rồi — đáp án: ${item.opts[item.a]}`; } idx++; setTimeout(draw, 350); })); } draw(); recallTimer = setInterval(() => { left--; const el = document.getElementById('gLeft'); if (el) el.textContent = left + 's'; if (left <= 0) { stopGameLoops(); gamePanel.innerHTML = `<div style="font-size:1.1rem;font-weight:800;">Hết 60s! Bạn được ${score} câu đúng.</div><button class="btn btn-primary" style="margin-top:12px;" id="retryRecall">Chơi lại</button>`; document.getElementById('retryRecall').onclick = renderRecall; } }, 1000); }
-    function renderMemory() { stopGameLoops(); let seq = '', round = 1; function nextSeq() { const chars = 'ATGC1234'; seq = Array.from({ length: 3 + round }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Nhớ trong 3.5s</span></div><div style="font-size:1.6rem;font-weight:800;letter-spacing:4px;margin:14px 0;">${seq}</div>`; setTimeout(() => { if (!modal.classList.contains('open')) return; gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Gõ lại chuỗi</span></div><input class="game-input" id="memAns" placeholder="Nhập chuỗi vừa thấy..." autocomplete="off" /><button class="btn btn-primary" style="margin-top:10px;" id="memCheck">Kiểm tra</button>`; const inp = document.getElementById('memAns'); inp.focus(); document.getElementById('memCheck').onclick = () => { if (inp.value.trim().toUpperCase() === seq) { round++; nextSeq(); } else { gamePanel.innerHTML = `<div style="font-weight:800;">Dừng ở vòng ${round}! Chuỗi đúng: ${seq}</div><button class="btn btn-primary" style="margin-top:12px;" id="memRetry">Thử lại</button>`; document.getElementById('memRetry').onclick = renderMemory; } }; }, 3500); } nextSeq(); }
-    function renderBreath() { stopGameLoops(); const phases = [['Hít vào', 1.32], ['Giữ', 1.32], ['Thở ra', 0.92], ['Giữ', 0.92]]; let step = 0, sec = 4; gamePanel.innerHTML = `<div class="breath-circle" id="bCircle">Hít vào</div><div id="bSec" style="color:var(--muted);font-size:0.9rem;">4s</div>`; function tick() { const [label, scale] = phases[step % 4], c = document.getElementById('bCircle'), s = document.getElementById('bSec'); if (!c || !s) return; c.textContent = label; c.style.transform = `scale(${scale})`; s.textContent = sec + 's'; sec--; if (sec < 0) { step++; sec = 3; } } tick(); breathTimer = setInterval(tick, 1000); }
-
-    document.getElementById('gameBtn').addEventListener('click', () => { document.getElementById('focusWarning').textContent = (timerId && !isBreak) ? 'Đang trong phiên học — mở nhanh 1 vòng xả đầu rồi quay lại nhé.' : 'Đang trong giờ nghỉ, xả đầu thoải mái.'; modal.classList.add('open'); document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.toggle('active', x.dataset.game === 'fishing')); renderFishing(); });
-    document.getElementById('closeGame').addEventListener('click', () => { stopGameLoops(); modal.classList.remove('open'); });
-    modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
-    document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
-
-    // ====== MÈO HOA BOT (v3.8 GENDER-AWARE + STREAK + HANOI WEATHER) ======
-    const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
-    const botBubble = document.getElementById('botBubble'), catSvg = botLauncher.querySelector('.pixel-cat');
-    const keyInput = document.getElementById('geminiKeyInput');
-    keyInput.value = localStorage.getItem('swm3_gemini_key') || '';
-
-    let hanoiWeather = { temp: null, code: null, updated: '' };
-    let bubbleTimer = null;
-    const recentLines = new Set();
-
-    function sayBubble(text, ms = 4800) {
-      if (!text || botDrawer.classList.contains('open')) return;
-      botBubble.textContent = text; botBubble.classList.add('show');
-      clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => botBubble.classList.remove('show'), ms);
-    }
-    function playMewPop() {
-      if (!soundOn) return;
-      try { ensureAudio(); const t = audioCtx.currentTime; const osc = audioCtx.createOscillator(), g = audioCtx.createGain(); osc.type = 'triangle'; osc.frequency.setValueAtTime(520, t); osc.frequency.exponentialRampToValueAtTime(760, t + 0.08); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); osc.connect(g); g.connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.13); } catch {}
-    }
-    function pickUnique(arr) { const pool = arr.filter(x => !recentLines.has(x)); const chosen = (pool.length ? pool : arr)[Math.floor(Math.random() * (pool.length ? pool.length : arr.length))]; recentLines.add(chosen); if (recentLines.size > 10) recentLines.clear(); return chosen; }
-
-    function formatHanoiClock() {
+    function checkTimetableReminders(){
       const now = new Date();
-      const timeStr = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }).format(now);
-      const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false }).format(now));
-      return { timeStr, hour };
-    }
-    function getGreetingByHour(hour) {
-      const h = getHonorific();
-      if (hour >= 5 && hour < 12) return `Chào buổi sáng ${h}`;
-      if (hour >= 12 && hour < 18) return `Chào buổi chiều ${h}`;
-      if (hour >= 18 && hour < 23) return `Chào buổi tối ${h}`;
-      return `Khuya rồi đó ${h}`;
-    }
-    function weatherText(code) {
-      if (code === 0) return 'trời quang';
-      if ([1, 2, 3].includes(code)) return 'nhiều mây';
-      if ([45, 48].includes(code)) return 'sương mù';
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return 'có mưa';
-      if ([95, 96, 99].includes(code)) return 'có dông';
-      return 'ổn định';
-    }
-    function syncCatMood() {
-      const { hour } = formatHanoiClock();
-      let mood = 'chill';
-      if (streakData.count >= 28) mood = 'inferno';
-      else if (hour >= 23 || hour < 5) mood = 'late';
-      else if (hanoiWeather.temp !== null && hanoiWeather.temp <= 15) mood = 'cold';
-      else if (timerId && !isBreak) mood = 'grind';
-      botLauncher.dataset.mood = mood;
-    }
-    function renderBotMeta() {
-      const { timeStr } = formatHanoiClock();
-      const tempPart = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}` : 'đang cập nhật nhiệt độ';
-      document.getElementById('botMeta').textContent = `📍 Hà Nội · ${timeStr} · ${tempPart} · 🔥${streakData.count}d · ${getGenderLabel()}`;
-    }
-    async function fetchHanoiWeather() {
-      try {
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,weather_code&timezone=Asia%2FBangkok');
-        if (!res.ok) throw new Error('weather fetch failed');
-        const data = await res.json();
-        hanoiWeather.temp = Math.round(data.current?.temperature_2m);
-        hanoiWeather.code = data.current?.weather_code;
-      } catch {}
-      renderBotMeta(); syncCatMood();
+      const dayIdx = (now.getDay() + 6) % 7;
+      const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+      const daySlots = ttGrid[dayIdx] || {};
+      ['morning','afternoon','evening'].forEach(p => {
+        (daySlots[p] || []).forEach(it => {
+          if (!it.time || it.time !== hhmm) return;
+          const key = `${today}_${dayIdx}_${p}_${it.id}_${hhmm}`;
+          if (remindedSet.has(key)) return;
+          remindedSet.add(key);
+          remindStudySlot(it.name, hhmm, false);
+        });
+      });
     }
 
-    function getActionAdvice(hour, temp, code) {
-      const h = getHonorific();
-      const isWet = [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code);
-      const actions = [];
-      if (temp !== null && temp <= 15) actions.push(isWet ? `Trời lạnh & mưa: pha đồ uống ấm, ngồi bàn cày luôn đi ${h}.` : `Ngoài trời rét: mặc ấm, giữ tay chân đỡ cứng rồi hẵng học.`);
-      else if (temp !== null && temp >= 31) actions.push('Trời oi nóng: giữ phòng thoáng, để sẵn nước lọc.');
-      else if (isWet) actions.push('Có mưa: ưu tiên việc trong nhà, nhớ mang áo mưa nếu ra ngoài.');
+    // BREAK GAME (FISHING)
+    const modal=document.getElementById('gameModal'),gamePanel=document.getElementById('gamePanel');
+    let fishRaf=null,biteTimeout=null,missTimeout=null;
+    const FISH_POOL=[{name:'Cá Rô',rarity:'Thường',color:'#94a3b8',weight:55},{name:'Cá Chép',rarity:'Thường',color:'#fb923c',weight:30},{name:'Oranda Mini',rarity:'Hiếm',color:'#f87171',weight:15}];
+    let fishTank=JSON.parse(localStorage.getItem('swm3_fish_tank')||'[]');
+    function stopGameLoops(){clearTimeout(biteTimeout);clearTimeout(missTimeout);cancelAnimationFrame(fishRaf);}
+    function renderFishing(){
+      stopGameLoops();let state='idle';
+      gamePanel.innerHTML=`<div class="game-meta"><span>Bể cá: <b id="tankCount">${fishTank.length}</b> con</span><span id="fishStateText">Bấm "Thả mồi".</span></div><canvas id="fishCanvas" width="460" height="185"></canvas><div style="margin-top:10px;"><button class="btn btn-primary" id="fishActionBtn">Thả mồi</button></div><div class="fish-dex" id="fishDex"></div>`;
+      const c=document.getElementById('fishCanvas'),ctx=c.getContext('2d'),btn=document.getElementById('fishActionBtn'),st=document.getElementById('fishStateText');
+      function renderDex(){const counts={};fishTank.forEach(f=>counts[f.name]=(counts[f.name]||0)+1);document.getElementById('tankCount').textContent=fishTank.length;document.getElementById('fishDex').innerHTML=Object.entries(counts).map(([k,v])=>`<span class="fish-pill">${k} ×${v}</span>`).join('');}
+      renderDex();
+      btn.addEventListener('click',()=>{
+        if(state==='idle'){state='waiting';btn.textContent='Thu cần';st.textContent='Đang chờ...';biteTimeout=setTimeout(()=>{state='bite';btn.textContent='GIẬT CẦN!';st.textContent='CÁ CẮN!';missTimeout=setTimeout(()=>{if(state==='bite'){state='idle';btn.textContent='Thả mồi';}},1800);},1500+Math.random()*2000);}
+        else if(state==='waiting'){clearTimeout(biteTimeout);state='idle';btn.textContent='Thả mồi';}
+        else{clearTimeout(missTimeout);const r=Math.random()*100,f=r<55?FISH_POOL[0]:r<85?FISH_POOL[1]:FISH_POOL[2];fishTank.push(f);localStorage.setItem('swm3_fish_tank',JSON.stringify(fishTank));renderDex();state='idle';btn.textContent='Thả mồi';st.textContent=`Câu được ${f.name}!`;}
+      });
+      let t=0;function loop(){t+=0.05;ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='rgba(125,211,252,0.45)';ctx.beginPath();for(let x=0;x<=c.width;x+=12){const y=90+Math.sin(x*0.04+t)*3;x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();fishRaf=requestAnimationFrame(loop);}loop();
+    }
+    document.getElementById('gameBtn').addEventListener('click',()=>{modal.classList.add('open');renderFishing();});
+    document.getElementById('closeGame').addEventListener('click',()=>{stopGameLoops();modal.classList.remove('open');});
 
-      const left = Math.max(0, goal - sessions);
-      if (hour >= 5 && hour < 12) actions.push(`Khung sáng tỉnh táo: làm 1 phiên ${currentSubject} khó trước.`);
-      else if (hour >= 12 && hour < 18) actions.push(left > 0 ? `Khung chiều: còn ${left} phiên mới đủ KPI, vào guồng 1 phiên ngắn nhé.` : `KPI xong rồi, ${h} đi câu cá xả đầu đi.`);
-      else if (hour >= 18 && hour < 23) actions.push('Khung tối hợp rà lỗi sai và tóm tắt 3 ý vào Ghi chú.');
-      else actions.push(`Khuya rồi ${h}, lưu ghi chú rồi ngủ sớm giữ sức.`);
+    // BOT + VOICE + CLOCK
+    const botLauncher=document.getElementById('botLauncher'),botDrawer=document.getElementById('botDrawer'),botLog=document.getElementById('botLog'),botBubble=document.getElementById('botBubble'),catSvg=botLauncher.querySelector('.pixel-cat'),keyInput=document.getElementById('geminiKeyInput');
+    keyInput.value=localStorage.getItem('swm3_gemini_key')||'';
+    let voiceOn=localStorage.getItem('swm3_voice_on')!=='false';
+    const voiceToggleBtn=document.getElementById('botVoiceToggle');
+    function syncVoiceBtn(){voiceToggleBtn.textContent=`Giọng: ${voiceOn?'Nhẹ':'Tắt'}`;voiceToggleBtn.classList.toggle('active',voiceOn);}
+    syncVoiceBtn();
+    voiceToggleBtn.addEventListener('click',()=>{voiceOn=!voiceOn;localStorage.setItem('swm3_voice_on',String(voiceOn));syncVoiceBtn();if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel();});
 
-      if (streakData.lastActiveDate !== today) actions.push(`Chuỗi ${streakData.count}d chưa kích hoạt hôm nay: xong 1 phiên để giữ lửa.`);
-      const ev = getNextEventInfo();
-      if (ev && ev.diff >= 0 && ev.diff <= 14) actions.push(`Mốc "${ev.title}" còn ${ev.diff} ngày: ưu tiên trọng tâm.`);
-      return actions.map(x => `• ${x}`).join('\n');
+    function speakBot(text,opts={}){
+      if(!voiceOn||!('speechSynthesis'in window)||!text)return;
+      try{
+        speechSynthesis.cancel();
+        const clean=text.replace(/[•🌸🔥😼☕📍🎆⚠️]/g,'').slice(0,260);
+        const u=new SpeechSynthesisUtterance(clean);
+        const vi=speechSynthesis.getVoices().find(v=>/vi/i.test(v.lang));
+        if(vi)u.voice=vi;
+        u.lang='vi-VN';
+        u.pitch=opts.gentle?0.98:1.12;
+        u.rate=opts.gentle?0.90:1.0;
+        speechSynthesis.speak(u);
+      }catch{}
     }
 
-    function buildMasterGreeting() {
-      const { timeStr, hour } = formatHanoiClock();
-      const weatherLine = hanoiWeather.temp !== null ? `Hà Nội đang ${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)}).` : 'Chưa kéo được nhiệt độ trực tiếp.';
-      return `${getGreetingByHour(hour)}! Hôm nay là ${timeStr} · ${weatherLine}\nGợi ý ngay lúc này:\n${getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code)}`;
+    let hanoiWeather={temp:null,code:null},bubbleTimer=null;
+    function sayBubble(text,ms=4800){if(!text||botDrawer.classList.contains('open'))return;botBubble.textContent=text;botBubble.classList.add('show');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>botBubble.classList.remove('show'),ms);}
+    function formatHanoiClock(){const now=new Date();const timeStr=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}).format(now);const clockOnly=new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'2-digit',hour12:false}).format(now));return{timeStr,clockOnly,hour};}
+    function buildClockContext(){const {timeStr,hour}=formatHanoiClock();const p=hour<12?'buổi sáng':hour<18?'buổi chiều':hour<23?'buổi tối':'đêm khuya';return`Bây giờ ở Hà Nội là ${timeStr} (${p}).`;}
+    const weatherText=c=>c===0?'trời quang':[1,2,3].includes(c)?'nhiều mây':[51,53,55,61,63,65,80,81,82].includes(c)?'có mưa':'ổn định';
+    function renderBotMeta(){const {timeStr,clockOnly}=formatHanoiClock();document.getElementById('headerClock').textContent=`🕒 ${clockOnly}`;const w=hanoiWeather.temp!==null?`${hanoiWeather.temp}°C · ${weatherText(hanoiWeather.code)}`:'đang cập nhật';document.getElementById('botMeta').textContent=`📍 Hà Nội · ${timeStr} · ${w} · 🔥${streakData.count}d · ${getGenderLabel()}`;}
+    async function fetchHanoiWeather(){try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=21.0285&longitude=105.8542&current=temperature_2m,weather_code&timezone=Asia%2FBangkok');if(r.ok){const d=await r.json();hanoiWeather.temp=Math.round(d.current?.temperature_2m);hanoiWeather.code=d.current?.weather_code;}}catch{}renderBotMeta();}
+
+    function pushBotMsg(text,shouldSpeak=false,opts={}){
+      const div=document.createElement('div');div.className='msg bot';div.textContent=text;
+      const act=document.createElement('div');act.className='msg-actions';
+      const sp=document.createElement('button');sp.className='chip';sp.textContent='🔊 Đọc nhẹ';sp.onclick=()=>speakBot(text,{gentle:true});
+      const st=document.createElement('button');st.className='chip';st.textContent='+ Sticky';st.onclick=()=>{addStickyNote(text.slice(0,180),'yellow');st.textContent='Đã dán';};
+      act.append(sp,st);div.appendChild(act);botLog.appendChild(div);botLog.scrollTop=botLog.scrollHeight;
+      if(shouldSpeak)speakBot(text,opts);
     }
+    function pushUserMsg(text){const div=document.createElement('div');div.className='msg user';div.textContent=text;botLog.appendChild(div);botLog.scrollTop=botLog.scrollHeight;}
 
-    botLauncher.addEventListener('click', () => { botBubble.classList.remove('show'); botDrawer.classList.toggle('open'); botLauncher.classList.add('bounce'); playMewPop(); setTimeout(() => botLauncher.classList.remove('bounce'), 1100); });
-    botBubble.addEventListener('click', () => { botBubble.classList.remove('show'); botDrawer.classList.add('open'); playMewPop(); });
-    document.getElementById('botClose').addEventListener('click', () => botDrawer.classList.remove('open'));
-    document.getElementById('botKeyToggle').addEventListener('click', () => { const r = document.getElementById('botKeyRow'); r.style.display = r.style.display === 'none' ? 'flex' : 'none'; });
-    document.getElementById('saveGeminiKey').addEventListener('click', () => { localStorage.setItem('swm3_gemini_key', keyInput.value.trim()); pushBotMsg(`Đã lưu API key cục bộ cho ${getHonorific()}. Giờ chat tự do cũng mở rồi đó 🌸`); });
-
-    function pushBotMsg(text, role = 'bot') {
-      const div = document.createElement('div'); div.className = `msg ${role}`; div.textContent = text;
-      if (role === 'bot') {
-        const act = document.createElement('div'); act.className = 'msg-actions';
-        const toNote = document.createElement('button'); toNote.className = 'chip'; toNote.textContent = '+ Ghi chú';
-        toNote.onclick = () => { noteEl.value = (noteEl.value ? noteEl.value + '\n' : '') + text; localStorage.setItem('swm2_note', noteEl.value); toNote.textContent = 'Đã lưu'; };
-        const toTodo = document.createElement('button'); toTodo.className = 'chip'; toTodo.textContent = '+ Todo';
-        toTodo.onclick = () => { todos.push({ text: text.slice(0, 75), done: false }); saveTodos(); toTodo.textContent = 'Đã thêm'; };
-        act.append(toNote, toTodo); div.appendChild(act);
-      }
-      botLog.appendChild(div); botLog.scrollTop = botLog.scrollHeight;
-    }
-
-    function runOfflineCommand(raw) {
-      const cmd = raw.trim().toLowerCase(), h = getHonorific();
-      if (cmd === '/plan') { const { hour } = formatHanoiClock(); return getActionAdvice(hour, hanoiWeather.temp, hanoiWeather.code); }
-      if (cmd === '/streak') { const tier = getStreakTier(streakData.count); const nextM = nextMilestoneTarget(streakData.count); return `${tier.icon} Chuỗi hiện tại: ${streakData.count} ngày (Kỷ lục: ${streakData.best}d) · Cấp ${tier.label}. Còn ${Math.max(0, nextM - streakData.count)} ngày nữa tới mốc ${nextM}d.`; }
-      if (cmd === '/status') { const left = Math.max(0, goal - sessions); return `Hôm nay ${h} đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút), chuỗi ${streakData.count}d. ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI 😼` : 'Đủ KPI rồi, giữ lửa tiếp!'}`; }
-      if (cmd === '/next') { const ev = getNextEventInfo(); return ev ? `Mốc gần nhất là "${ev.title}" (${ev.date}), còn ${ev.diff} ngày.` : 'Chưa có mốc sắp tới nào trong lịch.'; }
-      if (cmd === '/tank') { if (!fishTank.length) return `Bể cá đang trống trơn, ${h} mở Break Game thả mồi đi!`; const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1); return `Bể có ${fishTank.length} con: ` + Object.entries(counts).map(([k, v]) => `${k} x${v}`).join(', ') + '.'; }
-      if (cmd === '/quiz') { const q = RECALL_BANK[Math.floor(Math.random() * RECALL_BANK.length)]; return `Quiz nhanh: ${q.q}\n- ${q.opts.join(' | ')}\n(Đáp án: ${q.opts[q.a]})`; }
-      if (cmd === '/roast') { const left = Math.max(0, goal - sessions); return left > 0 ? `Mới xong ${sessions}/${goal} phiên mà đã định nghỉ à ${h}? Còn ${left} phiên nữa đấy 😼` : `Đủ ${goal}/${goal} phiên rồi, nay không cà khịa được.`; }
-      if (cmd === '/check') { return `Bí câu ${currentSubject} thì: 1) Khoanh bẫy đề, 2) Viết công thức gốc, 3) Kẹt quá 90s thì đánh dấu rồi lướt câu dễ.`; }
-      if (cmd === '/tip') { const tips = ['Làm câu dễ trước cho lên mood.', 'Ghi 1 dòng tóm tắt sau mỗi phiên.', 'Đau mắt thì bật Zen Mode + nhìn ra xa 20s.']; return tips[Math.floor(Math.random() * tips.length)]; }
+    function runOfflineCommand(raw){
+      const cmd=raw.trim().toLowerCase(),h=getHonorific();
+      if(cmd==='/time')return buildClockContext();
+      if(cmd==='/plan')return `Hôm nay ${h} ưu tiên ${currentSubject}, còn ${Math.max(0,goal-sessions)} phiên đủ KPI.`;
+      if(cmd==='/streak')return `Chuỗi ${streakData.count}d (Kỷ lục ${streakData.best}d).`;
+      if(cmd==='/status')return `Môn ${currentSubject}: ${sessions}/${goal} phiên (${focusMins}p).`;
+      if(cmd==='/next'){const ev=getNextEventInfo();return ev?`${ev.title} (${ev.date}), còn ${ev.diff} ngày.`:'Chưa có mốc.';}
+      if(cmd==='/tank')return `Bể có ${fishTank.length} con cá.`;
+      if(cmd==='/quiz')return 'Bổ sung trên mARN (mạch khuôn 3\'-TAG-5\') là 5\'-AUC-3\'.';
+      if(cmd==='/roast')return sessions<goal?`Mới ${sessions}/${goal} phiên thôi nha ${h} 😼`:'Đủ KPI rồi, nay hiền.';
       return null;
     }
 
-    async function askGemini(prompt) {
-      const apiKey = localStorage.getItem('swm3_gemini_key') || '';
-      if (!apiKey) return `Chưa có Gemini API key nên mình trả lời offline thôi: thử /streak, /plan, /status, /roast, /check hoặc bấm API.`;
-      const ev = getNextEventInfo();
-      const weatherCtx = hanoiWeather.temp !== null ? `${hanoiWeather.temp}°C (${weatherText(hanoiWeather.code)})` : 'không rõ';
-      const sys = `Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "${getHonorific()}" (giới tính: ${getGenderLabel()}), vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Streak: ${streakData.count}d (${getStreakTier(streakData.count).label}). Thời gian Hà Nội: ${formatHanoiClock().timeStr}, thời tiết: ${weatherCtx}. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\n${getHonorific()}: ${prompt}` }] }] })
-      });
-      if (!res.ok) throw new Error('API lỗi ' + res.status);
-      const data = await res.json();
-      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé.';
+    async function askGemini(prompt){
+      const apiKey=localStorage.getItem('swm3_gemini_key')||'';
+      if(!apiKey)return 'Chưa có Gemini API key — thử /time, /plan, /streak hoặc bấm API.';
+      const sys=`Bạn là Mèo Hoa, xưng hô "mình" và gọi người dùng là "${getHonorific()}", giọng nhẹ nhàng, tiếng Việt. ${buildClockContext()} Môn=${currentSubject}, phiên=${sessions}/${goal}, streak=${streakData.count}d.`;
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:`${sys}\n\n${prompt}`}]}]})});
+      const d=await r.json();return d.candidates?.[0]?.content?.parts?.[0]?.text||'Mèo bị đứng hình rồi.';
     }
 
-    document.querySelectorAll('.bot-cmds .chip').forEach(b => b.addEventListener('click', () => { const cmd = b.dataset.cmd; pushBotMsg(cmd, 'user'); pushBotMsg(runOfflineCommand(cmd)); }));
-    document.getElementById('botForm').addEventListener('submit', async e => {
-      e.preventDefault(); const inp = document.getElementById('botInput'), text = inp.value.trim(); if (!text) return; inp.value = '';
-      pushBotMsg(text, 'user');
-      const localReply = runOfflineCommand(text);
-      if (localReply) { pushBotMsg(localReply); return; }
-      const thinking = document.createElement('div'); thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
-      botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
-      try { thinking.firstChild.textContent = await askGemini(text); }
-      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /streak, /plan, /status.'; }
+    botLauncher.addEventListener('click',()=>{botBubble.classList.remove('show');botDrawer.classList.toggle('open');});
+    botBubble.addEventListener('click',()=>{botBubble.classList.remove('show');botDrawer.classList.add('open');});
+    document.getElementById('botClose').addEventListener('click',()=>botDrawer.classList.remove('open'));
+    document.getElementById('botKeyToggle').addEventListener('click',()=>{const r=document.getElementById('botKeyRow');r.style.display=r.style.display==='none'?'flex':'none';});
+    document.getElementById('saveGeminiKey').addEventListener('click',()=>{localStorage.setItem('swm3_gemini_key',keyInput.value.trim());pushBotMsg('Đã lưu API key.',true,{gentle:true});});
+    document.querySelectorAll('.bot-cmds .chip').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.cmd;pushUserMsg(c);pushBotMsg(runOfflineCommand(c),true,{gentle:true});}));
+    document.getElementById('botForm').addEventListener('submit',async e=>{
+      e.preventDefault();const inp=document.getElementById('botInput'),text=inp.value.trim();if(!text)return;inp.value='';
+      pushUserMsg(text);const local=runOfflineCommand(text);if(local){pushBotMsg(local,true,{gentle:true});return;}
+      const ans=await askGemini(text);pushBotMsg(ans,true,{gentle:true});
     });
 
-    setInterval(() => { if (Math.random() < 0.65) { catSvg.classList.add('blink'); setTimeout(() => catSvg.classList.remove('blink'), 150); } }, 3600);
-
-    updateGenderUI();
-    if (!userGender) genderModal.classList.add('open');
-
-    const curSeason = getCurrentSeason();
-    const lastSeasonKey = localStorage.getItem('swm3_last_season');
-    if (lastSeasonKey && lastSeasonKey !== curSeason.key) {
-      spawnFestivalFireworks('fest');
-      sayBubble(`Sang mùa ${curSeason.name} rồi kìa ${getHonorific()}!`);
-    }
-    localStorage.setItem('swm3_last_season', curSeason.key);
-
-    renderStreakUI();
-    renderCountdown();
-    renderBotMeta();
-    syncCatMood();
-    setInterval(renderCountdown, 1000);
-    setInterval(renderBotMeta, 1000);
-    setInterval(syncCatMood, 10000);
-    setInterval(fetchHanoiWeather, 15 * 60 * 1000);
-    fetchHanoiWeather().then(() => {
-      pushBotMsg(buildMasterGreeting());
-      sayBubble(streakData.count >= 7 ? `Chuỗi ${streakData.count} ngày rồi đó ${getHonorific()}, giữ lửa nha 🔥` : 'Mèo Hoa đang trực chiến đây, bấm để mở bảng lệnh.');
-    });
-
-    renderCalendar(); renderTodos(); renderStats(); updateUI();
+    setInterval(()=>{if(Math.random()<0.6){catSvg.classList.add('blink');setTimeout(()=>catSvg.classList.remove('blink'),150);}},3600);
+    updateGenderUI();if(!userGender)genderModal.classList.add('open');
+    renderStreakUI();renderCountdown();renderBotMeta();renderStickies();renderFeedbacks();renderTimetable();renderCalendar();renderTodos();renderStats();updateUI();
+    setInterval(renderCountdown,1000);setInterval(renderBotMeta,1000);setInterval(checkTimetableReminders,20000);setInterval(fetchHanoiWeather,15*60*1000);
+    fetchHanoiWeather().then(()=>{const g=`Chào ${getHonorific()}, ${formatHanoiClock().timeStr}. Mèo Hoa đã sẵn sàng nhắc giờ học nhẹ nhàng.`;pushBotMsg(g,false);sayBubble(`Chào ${getHonorific()}!`);});
   </script>
 </body>
 </html>

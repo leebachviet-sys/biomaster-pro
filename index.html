@@ -337,7 +337,7 @@
       <div class="card">
         <div class="header">
           <div class="brand-row">
-            <img class="gojo-avatar" id="headerGojoImg" src="gojo.jfif" alt="Gojo Satoru" />
+            <img class="gojo-avatar" id="headerGojoImg" src="src="gojo.jpg"" alt="Gojo Satoru" />
             <div class="brand">♾️ Study With Me v5.1</div>
             <span class="live-clock" id="headerClock">--:--:--</span>
             <span class="combo-pill" id="comboPill" title="Combo phiên liên tiếp hôm nay">⚡ Combo x1.0</span>
@@ -667,14 +667,14 @@
 
   <div class="bot-bubble" id="botBubble"></div>
   <button class="gojo-launcher" id="gojoLauncher">
-    <img class="gojo-avatar" id="launcherGojoImg" src="gojo.jfif" alt="Gojo" />
+    <img class="gojo-avatar" id="launcherGojoImg" src="src="gojo.jpg"" alt="Gojo" />
     <span>Thầy Gojo</span>
   </button>
 
   <div class="gojo-drawer" id="gojoDrawer">
     <div class="bot-head">
       <div class="bot-title">
-        <img class="gojo-avatar" id="drawerGojoImg" src="gojo.jfif" alt="Gojo" style="width:34px;height:34px;" />
+        <img class="gojo-avatar" id="drawerGojoImg" src="src="gojo.jpg"" alt="Gojo" style="width:34px;height:34px;" />
         <span>♾️ Gojo Satoru Bot</span>
       </div>
       <div style="display:flex;gap:5px;">
@@ -705,7 +705,7 @@
   </div>
 
   <script>
-    // Fallback SVG nếu chưa có file gojo.jfif cạnh index.html
+    // Fallback SVG nếu chưa có file src="gojo.jpg" cạnh index.html
     const FALLBACK_GOJO_SVG = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#0b1d33"/><circle cx="60" cy="54" r="28" fill="#f8fafc"/><rect x="34" y="45" width="52" height="13" rx="6" fill="#0f172a"/><circle cx="47" cy="51.5" r="3.5" fill="#38bdf8"/><circle cx="73" cy="51.5" r="3.5" fill="#38bdf8"/><path d="M24 114c6-24 24-34 36-34s30 10 36 34" fill="#1e293b"/><text x="60" y="106" text-anchor="middle" fill="#a5f3fc" font-size="11" font-family="sans-serif" font-weight="bold">GOJO</text></svg>`);
     document.querySelectorAll('.gojo-avatar').forEach(img => {
       img.addEventListener('error', () => { if (img.dataset.fb) return; img.dataset.fb = '1'; img.src = FALLBACK_GOJO_SVG; });
@@ -1365,7 +1365,7 @@
 
     // GOJO BOT + VOICE + AUTO-DUCK
     const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
-    const avatars=[...document.querySelectorAll('.gojo.jpg')];
+    const avatars = [...document.querySelectorAll('.gojo-avatar')];
     keyInput.value=localStorage.getItem('swm3_gemini_key')||'';
     let voiceOn=localStorage.getItem('swm3_voice_on')!=='false', botMemory={lastTopic:'',turns:0};
     const voiceToggleBtn=document.getElementById('botVoiceToggle');

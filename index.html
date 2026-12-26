@@ -1364,107 +1364,105 @@
     document.getElementById('closeGame').addEventListener('click',()=>{stopGameLoops();modal.classList.remove('open');});
 
     // GOJO BOT + VOICE + AUTO-DUCK
-    const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
-    const avatars = [...document.querySelectorAll('.gojo-avatar')];
-    keyInput.value=localStorage.getItem('swm3_gemini_key')||'';
-    let voiceOn=localStorage.getItem('swm3_voice_on')!=='false', botMemory={lastTopic:'',turns:0};
-    const voiceToggleBtn=document.getElementById('botVoiceToggle');
-    function syncVoiceBtn(){voiceToggleBtn.textContent=`Giọng: ${voiceOn?'Gojo':'Tắt'}`;voiceToggleBtn.classList.toggle('active',voiceOn);}
-    syncVoiceBtn();
-    voiceToggleBtn.addEventListener('click',()=>{voiceOn=!voiceOn;localStorage.setItem('swm3_voice_on',String(voiceOn));syncVoiceBtn();if(!voiceOn&&'speechSynthesis'in window){speechSynthesis.cancel();isDucking=false;applyNoiseGains();}});
-function pickMaleVoice() {
-  const voices = speechSynthesis.getVoices() || [];
+    // GOJO BOT + VOICE + AUTO-DUCK
+const launcher = document.getElementById('gojoLauncher');
+const drawer = document.getElementById('gojoDrawer');
+const botLog = document.getElementById('botLog');
+const botBubble = document.getElementById('botBubble');
+const keyInput = document.getElementById('botKeyInput');
+const avatars = [...document.querySelectorAll('.gojo-avatar')];
+keyInput.value = localStorage.getItem('swm3_gemini_key') || '';
+
+let voiceOn = localStorage.getItem('swm3_voice_on') !== 'false';
+let botMemory = { lastTopic: '', turns: 0 };
+
+const voiceToggleBtn = document.getElementById('botVoiceToggle');
+function syncVoiceBtn() {
+  voiceToggleBtn.textContent = `Giọng: ${voiceOn ? 'Gojo' : 'Tắt'}`;
+  voiceToggleBtn.classList.toggle('active', voiceOn);
+}
+syncVoiceBtn();
+
+voiceToggleBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  localStorage.setItem('swm3_voice_on', String(voiceOn));
+  syncVoiceBtn();
+  if (!voiceOn && 'speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    isDucking = false;
+    applyNoiseGains();
+    avatars.forEach(a => a.classList.remove('speaking'));
+  }
+});
+
+let cachedVoices = [];
+function refreshVoices() {
+  if (!('speechSynthesis' in window)) return;
+  cachedVoices = speechSynthesis.getVoices() || [];
+}
+refreshVoices();
+if ('speechSynthesis' in window) {
+  speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+function pickNormalMaleVoice() {
+  const voices = cachedVoices.length ? cachedVoices : (speechSynthesis.getVoices?.() || []);
   const viVoices = voices.filter(v => /vi/i.test(v.lang));
-  const maleHints = /nam|minh|an|hoai|male|man|guy|davis|christopher|ryan/i;
+  const femaleHints = /nữ|nu|linh|mai|hoa|lan|thao|ngoc|vy|female|woman|zira|aria|jenny|samantha/i;
+  const maleHints = /nam|minh|an|hoai|duc|quang|huy|male|man|guy|davis|christopher|ryan|andrew/i;
 
   return (
-    viVoices.find(v => maleHints.test(v.name)) ||
+    viVoices.find(v => maleHints.test(v.name) && !femaleHints.test(v.name)) ||
+    viVoices.find(v => !femaleHints.test(v.name)) ||
     viVoices[0] ||
-    voices.find(v => maleHints.test(v.name) && /en/i.test(v.lang)) ||
+    voices.find(v => maleHints.test(v.name) && !femaleHints.test(v.name)) ||
     voices[0] ||
     null
   );
 }
 
-function pickMaleVoice() {
-  const voices = speechSynthesis.getVoices() || [];
-  const viVoices = voices.filter(v => /vi/i.test(v.lang));
-  const maleHints = /nam|minh|an|hoai|male|man|guy|davis|christopher|ryan/i;
-
-  return (
-    viVoices.find(v => maleHints.test(v.name)) ||
-    viVoices[0] ||
-    voices.find(v => maleHints.test(v.name) && /en/i.test(v.lang)) ||
-    voices[0] ||
-    null
-  );
+function setSpeakingState(active) {
+  isDucking = active;
+  applyNoiseGains();
+  avatars.forEach(a => a.classList.toggle('speaking', active));
 }
 
 function speakGojo(text) {
   if (!voiceOn || !('speechSynthesis' in window) || !text) return;
   try {
     speechSynthesis.cancel();
-    const clean = text.replace(/[•🌸🔥🐺☕️🧠⚠️🎁⚡♾️]/g, '').trim().slice(0, 260);
+    const clean = text
+      .replace(/[•🌸🔥🐺☕️🧠⚠️🎁⚡♾️]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 260);
     if (!clean) return;
 
-    const u = new SpeechSynthesisUtterance(clean);
-    const voice = pickMaleVoice();
-    if (voice) u.voice = voice;
+    const sentences = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
+    const voice = pickNormalMaleVoice();
 
-    u.lang = voice?.lang || 'vi-VN';
-    u.pitch = 0.8;   // hạ nhẹ cho trầm hơn
-    u.rate = 1.02;
+    sentences.forEach((part, idx) => {
+      const sentence = part.trim();
+      if (!sentence) return;
 
-    u.onstart = () => {
-      isDucking = true;
-      applyNoiseGains();
-      avatars.forEach(a => a.classList.add('speaking'));
-    };
-    u.onend = u.onerror = () => {
-      isDucking = false;
-      applyNoiseGains();
-      avatars.forEach(a => a.classList.remove('speaking'));
-    };
-    speechSynthesis.speak(u);
-  } catch (_) {
-    isDucking = false;
-    applyNoiseGains();
-    avatars.forEach(a => a.classList.remove('speaking'));
-  }
-}
-  } catch (_) {
-    isDucking = false;
-    applyNoiseGains();
-    avatars.forEach(a => a.classList.remove('speaking'));
-  }
-}
-  if (!('speechSynthesis' in window)) return;
-  try {
-    speechSynthesis.cancel();
-    const parts = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
-    const voice = pickBestVoice();
-
-    parts.forEach((part, idx) => {
-      const u = new SpeechSynthesisUtterance(part.trim());
+      const u = new SpeechSynthesisUtterance(sentence);
       if (voice) u.voice = voice;
       u.lang = voice?.lang || 'vi-VN';
-      u.pitch = 0.92;
-      u.rate = 1.03;
+      u.pitch = 0.95; // giọng nam bình thường, hạn chế méo tiếng
+      u.rate = 1.02;
+
       if (idx === 0) {
-        u.onstart = () => {
-          isDucking = true;
-          applyNoiseGains();
-          avatars.forEach(a => a.classList.add('speaking'));
-        };
+        u.onstart = () => setSpeakingState(true);
       }
-      if (idx === parts.length - 1) {
-        u.onend = u.onerror = () => {
-          isDucking = false;
-          applyNoiseGains();
-          avatars.forEach(a => a.classList.remove('speaking'));
-        };
+      if (idx === sentences.length - 1) {
+        u.onend = u.onerror = () => setSpeakingState(false);
       }
       speechSynthesis.speak(u);
+    });
+  } catch (_) {
+    setSpeakingState(false);
+  }
+}
     });
   } catch (_) {
     isDucking = false;

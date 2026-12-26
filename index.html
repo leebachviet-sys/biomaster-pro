@@ -1364,7 +1364,16 @@
     document.getElementById('closeGame').addEventListener('click',()=>{stopGameLoops();modal.classList.remove('open');});
 
     // GOJO BOT + VOICE + AUTO-DUCK
-    const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
+    const GOJO_IMG = './assets/gojo.jpg';
+avatars.forEach((el) => {
+  if (el.tagName === 'IMG') {
+    el.src = GOJO_IMG;
+    el.decoding = 'async';
+  } else {
+    el.style.backgroundImage = `url("${GOJO_IMG}")`;
+  }
+});
+const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
     const avatars=[...document.querySelectorAll('.gojo-avatar')];
     keyInput.value=localStorage.getItem('swm3_gemini_key')||'';
     let voiceOn=localStorage.getItem('swm3_voice_on')!=='false', botMemory={lastTopic:'',turns:0};

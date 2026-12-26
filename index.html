@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study With Me v3.2 — Pomodoro & Chill</title>
+  <title>Study With Me v3.3 — Pomodoro & Chill</title>
   <style>
     :root {
       --bg: #0e1419;
       --bg-grad: radial-gradient(circle at 18% 12%, #1b2f38 0%, #0e1419 62%);
-      --card: rgba(20, 29, 36, 0.8);
+      --card: rgba(20, 29, 36, 0.84);
       --border: rgba(255, 255, 255, 0.09);
       --text: #eef3f7;
       --muted: #9aa9b4;
@@ -23,19 +23,19 @@
     body[data-theme="matcha"] {
       --bg: #0c1713;
       --bg-grad: radial-gradient(circle at 20% 10%, #1c3a2e 0%, #0c1713 64%);
-      --card: rgba(17, 33, 27, 0.82);
+      --card: rgba(17, 33, 27, 0.86);
       --accent: #6ee7b7; --accent-2: #bef264; --ring: #6ee7b7; --fx: rgba(190, 242, 100, 0.35);
     }
     body[data-theme="cafe"] {
       --bg: #17110d;
       --bg-grad: radial-gradient(circle at 20% 12%, #3a261b 0%, #17110d 64%);
-      --card: rgba(34, 24, 19, 0.84);
+      --card: rgba(34, 24, 19, 0.88);
       --accent: #fdba74; --accent-2: #fde68a; --ring: #fdba74; --fx: rgba(253, 230, 138, 0.3);
     }
     body[data-theme="ocean"] {
       --bg: #08131d;
       --bg-grad: radial-gradient(circle at 22% 10%, #123652 0%, #08131d 65%);
-      --card: rgba(12, 26, 40, 0.82);
+      --card: rgba(12, 26, 40, 0.86);
       --accent: #38bdf8; --accent-2: #67e8f9; --ring: #38bdf8; --fx: rgba(103, 232, 249, 0.35);
     }
 
@@ -43,7 +43,7 @@
     body {
       font-family: Inter, system-ui, -apple-system, sans-serif;
       background: var(--bg-grad); color: var(--text); min-height: 100vh;
-      padding: 22px 16px 52px; display: flex; justify-content: center;
+      padding: 22px 16px 88px; display: flex; justify-content: center;
       transition: background 0.45s ease; overflow-x: hidden;
     }
 
@@ -54,7 +54,7 @@
       display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 20px; align-items: start;
     }
     body.zen .app { grid-template-columns: minmax(320px, 680px); justify-content: center; }
-    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls { display: none; }
+    body.zen .side-col, body.zen .yt-card, body.zen .extra-controls, body.zen .bot-launcher, body.zen .bot-drawer { display: none; }
     body.locked #gameBtn { display: none; }
     @media (max-width: 920px) { .app { grid-template-columns: 1fr; } }
     .stack { display: grid; gap: 20px; }
@@ -171,7 +171,6 @@
     @media (max-width: 520px) { .ev-form { grid-template-columns: 1fr 1fr; } }
     .backup-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 
-    /* Modal Minigame + Fishing */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(5, 9, 13, 0.72);
       backdrop-filter: blur(8px); display: none; place-items: center; z-index: 50; padding: 16px;
@@ -189,6 +188,49 @@
     #fishCanvas { width: 100%; height: 185px; border-radius: 12px; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(14,32,48,0.55) 0%, rgba(8,24,38,0.92) 52%, rgba(5,16,28,0.98) 100%); display: block; }
     .fish-dex { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; justify-content: center; font-size: 0.76rem; }
     .fish-pill { padding: 4px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border); }
+
+    /* Pixel Cat Bot Launcher & Drawer */
+    .bot-launcher {
+      position: fixed; right: 20px; bottom: 20px; z-index: 45;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 14px 6px 8px; color: var(--text); font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; box-shadow: 0 14px 36px rgba(0,0,0,0.45); backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .bot-launcher:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .pixel-cat { width: 38px; height: 34px; shape-rendering: crispEdges; flex-shrink: 0; }
+    .bot-launcher.bounce .pixel-cat { animation: catBob 0.55s ease 2; }
+    @keyframes catBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+    .bot-drawer {
+      position: fixed; right: 20px; bottom: 74px; z-index: 46;
+      width: min(390px, calc(100vw - 32px)); max-height: 74vh;
+      display: none; flex-direction: column; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; backdrop-filter: blur(18px); box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+    }
+    .bot-drawer.open { display: flex; }
+    .bot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bot-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--accent-2); }
+    .bot-cmds { display: flex; gap: 5px; flex-wrap: wrap; }
+    .bot-log {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding-right: 2px; min-height: 170px; max-height: 300px;
+    }
+    .msg {
+      padding: 9px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.45;
+      white-space: pre-wrap; border: 1px solid var(--border);
+    }
+    .msg.bot { background: rgba(255,255,255,0.05); align-self: flex-start; max-width: 92%; }
+    .msg.user { background: rgba(125,211,252,0.16); border-color: rgba(125,211,252,0.35); align-self: flex-end; max-width: 86%; }
+    .msg-actions { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .bot-key-row { display: flex; gap: 6px; }
+    .bot-key-row input, .bot-form input {
+      width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.3); color: var(--text); font-size: 0.82rem;
+    }
+    .bot-form { display: flex; gap: 6px; }
   </style>
 </head>
 <body data-theme="night">
@@ -198,7 +240,7 @@
     <div class="stack">
       <div class="card">
         <div class="header">
-          <div class="brand">☕ Study With Me v3.2</div>
+          <div class="brand">☕ Study With Me v3.3</div>
           <div class="toolbar">
             <div class="theme-row" title="Đổi không gian">
               <button class="theme-dot active" data-theme="night" style="background:#38bdf8" title="Night Desk"></button>
@@ -398,6 +440,75 @@
     </div>
   </div>
 
+  <!-- Pixel Cat Bot Launcher & Drawer -->
+  <button class="bot-launcher" id="botLauncher" title="Mở Mèo Hoa Bot">
+    <svg class="pixel-cat" viewBox="0 0 18 16">
+      <!-- flower -->
+      <rect x="14" y="1" width="3" height="3" fill="#ec4899"/>
+      <rect x="13" y="2" width="1" height="2" fill="#f472b6"/>
+      <rect x="17" y="2" width="1" height="2" fill="#f472b6"/>
+      <rect x="15" y="2" width="1" height="1" fill="#facc15"/>
+      <rect x="15" y="4" width="1" height="4" fill="#22c55e"/>
+      <rect x="16" y="7" width="1" height="3" fill="#16a34a"/>
+      <!-- cat outline -->
+      <rect x="4" y="2" width="1" height="2" fill="#0f172a"/>
+      <rect x="5" y="4" width="2" height="1" fill="#0f172a"/>
+      <rect x="10" y="1" width="3" height="1" fill="#0f172a"/>
+      <rect x="13" y="2" width="1" height="2" fill="#0f172a"/>
+      <rect x="3" y="4" width="1" height="4" fill="#0f172a"/>
+      <rect x="1" y="6" width="2" height="1" fill="#0f172a"/>
+      <rect x="1" y="8" width="2" height="1" fill="#0f172a"/>
+      <rect x="4" y="11" width="1" height="4" fill="#0f172a"/>
+      <rect x="5" y="14" width="2" height="1" fill="#0f172a"/>
+      <rect x="7" y="13" width="6" height="1" fill="#0f172a"/>
+      <rect x="13" y="10" width="2" height="3" fill="#0f172a"/>
+      <!-- cat body -->
+      <rect x="5" y="5" width="8" height="8" fill="#f8fafc"/>
+      <rect x="4" y="8" width="2" height="3" fill="#f8fafc"/>
+      <rect x="12" y="9" width="2" height="3" fill="#f8fafc"/>
+      <!-- stripes & face -->
+      <rect x="7" y="3" width="1" height="3" fill="#334155"/>
+      <rect x="9" y="2" width="1" height="4" fill="#334155"/>
+      <rect x="11" y="2" width="1" height="3" fill="#334155"/>
+      <rect x="5" y="7" width="2" height="2" fill="#0f172a"/>
+      <rect x="11" y="7" width="2" height="2" fill="#0f172a"/>
+      <rect x="4" y="9" width="1" height="1" fill="#f472b6"/>
+      <rect x="8" y="8" width="2" height="2" fill="#0f172a"/>
+      <rect x="9" y="8" width="1" height="2" fill="#ec4899"/>
+    </svg>
+    <span>Mèo Hoa</span>
+  </button>
+
+  <div class="bot-drawer" id="botDrawer">
+    <div class="bot-head">
+      <div class="bot-title"><span>🌸 Mèo Hoa Bot</span></div>
+      <div style="display:flex;gap:5px;">
+        <button class="chip" id="botKeyToggle">API</button>
+        <button class="chip" id="botClose">×</button>
+      </div>
+    </div>
+
+    <div class="bot-key-row" id="botKeyRow" style="display:none;">
+      <input type="password" id="geminiKeyInput" placeholder="Gemini API key (lưu cục bộ)..." />
+      <button class="chip" id="saveGeminiKey">Lưu</button>
+    </div>
+
+    <div class="bot-cmds">
+      <button class="chip" data-cmd="/status">/status</button>
+      <button class="chip" data-cmd="/next">/next</button>
+      <button class="chip" data-cmd="/quiz">/quiz</button>
+      <button class="chip" data-cmd="/tank">/tank</button>
+      <button class="chip" data-cmd="/tip">/tip</button>
+    </div>
+
+    <div class="bot-log" id="botLog"></div>
+
+    <form class="bot-form" id="botForm">
+      <input type="text" id="botInput" placeholder="Hỏi bài, gõ /quiz hoặc cà khịa nhẹ..." autocomplete="off" />
+      <button class="btn btn-primary" style="padding:8px 12px;font-size:0.82rem;">Gửi</button>
+    </form>
+  </div>
+
   <script>
     // ====== SUBJECTS ======
     let currentSubject = localStorage.getItem('swm3_subj') || 'Sinh';
@@ -429,6 +540,14 @@
     let events = JSON.parse(localStorage.getItem('swm3_events') || 'null') || DEFAULT_EVENTS;
     let calYear = 2026, calMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0, eventFilter = 'all';
     function saveEvents() { localStorage.setItem('swm3_events', JSON.stringify(events)); renderCalendar(); }
+    function getNextEventInfo() {
+      const now = new Date(), startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
+      const next = sorted.find(e => new Date(e.date + 'T00:00:00') >= startToday);
+      if (!next) return null;
+      const diff = Math.round((new Date(next.date + 'T00:00:00') - startToday) / 86400000);
+      return { ...next, diff };
+    }
     function renderCalendar() {
       const grid = document.getElementById('calGrid'), title = document.getElementById('calTitle');
       const dows = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -447,9 +566,9 @@
         html += `<div class="${cls.join(' ')}" title="${list.map(x => x.title).join(' | ')}">${day}</div>`;
       }
       grid.innerHTML = html;
+      const next = getNextEventInfo(), cdEl = document.getElementById('nextCountdown');
+      if (next) { cdEl.textContent = next.diff === 0 ? `Hôm nay: ${next.title}` : `Còn ${next.diff} ngày`; cdEl.title = `${next.title} (${next.date})`; } else cdEl.textContent = 'Chưa có mốc mới';
       const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date));
-      const next = sorted.find(e => new Date(e.date + 'T00:00:00') >= startToday), cdEl = document.getElementById('nextCountdown');
-      if (next) { const diff = Math.round((new Date(next.date + 'T00:00:00') - startToday) / 86400000); cdEl.textContent = diff === 0 ? `Hôm nay: ${next.title}` : `Còn ${diff} ngày`; cdEl.title = `${next.title} (${next.date})`; } else cdEl.textContent = 'Chưa có mốc mới';
       const listEl = document.getElementById('milestoneList');
       const yearEvents = sorted.filter(e => e.date.startsWith(String(calYear)) && (eventFilter === 'all' || e.type === eventFilter));
       listEl.innerHTML = yearEvents.map(ev => {
@@ -500,7 +619,7 @@
     function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     function tone(freq, startOffset, dur, vol = 0.14) { const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(); osc.type = 'sine'; const t0 = audioCtx.currentTime + startOffset; osc.frequency.setValueAtTime(freq, t0); gain.gain.setValueAtTime(vol, t0); gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t0); osc.stop(t0 + dur); }
     function playChime() { if (!soundOn) return; ensureAudio(); const s = document.getElementById('chimeStyle').value; if (s === 'double') { tone(523.25, 0, 0.55); tone(659.25, 0.25, 0.9); } else if (s === 'pulse') { tone(440, 0, 0.35, 0.1); tone(440, 0.45, 0.35, 0.1); tone(440, 0.9, 0.5, 0.1); } else tone(587.33, 0, 1.3); }
-    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.2', { body: msg }); }
+    function notifyUser(msg) { if ('Notification' in window && Notification.permission === 'granted') new Notification('Study With Me v3.3', { body: msg }); }
     function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
 
     function renderWeekChart() {
@@ -583,7 +702,6 @@
     // ====== BREAK MINIGAME + FISHING TANK ======
     const modal = document.getElementById('gameModal'), gamePanel = document.getElementById('gamePanel');
     let breathTimer = null, recallTimer = null, fishRaf = null, biteTimeout = null, missTimeout = null;
-
     const FISH_POOL = [
       { name: 'Cá Rô', rarity: 'Thường', color: '#94a3b8', weight: 52 },
       { name: 'Cá Chép', rarity: 'Thường', color: '#fb923c', weight: 30 },
@@ -593,121 +711,32 @@
     ];
     let fishTank = JSON.parse(localStorage.getItem('swm3_fish_tank') || '[]');
     function saveFishTank() { localStorage.setItem('swm3_fish_tank', JSON.stringify(fishTank)); }
-    function pickFish() {
-      const r = Math.random() * 100; let acc = 0;
-      for (const f of FISH_POOL) { acc += f.weight; if (r <= acc) return f; }
-      return FISH_POOL[0];
-    }
-
-    function stopGameLoops() {
-      clearInterval(breathTimer); clearInterval(recallTimer); clearTimeout(biteTimeout); clearTimeout(missTimeout);
-      cancelAnimationFrame(fishRaf);
-      breathTimer = recallTimer = biteTimeout = missTimeout = fishRaf = null;
-    }
+    function pickFish() { const r = Math.random() * 100; let acc = 0; for (const f of FISH_POOL) { acc += f.weight; if (r <= acc) return f; } return FISH_POOL[0]; }
+    function stopGameLoops() { clearInterval(breathTimer); clearInterval(recallTimer); clearTimeout(biteTimeout); clearTimeout(missTimeout); cancelAnimationFrame(fishRaf); breathTimer = recallTimer = biteTimeout = missTimeout = fishRaf = null; }
 
     function renderFishing() {
       stopGameLoops();
-      let state = 'idle'; // idle | waiting | bite
-      let msg = 'Bấm "Thả mồi" để chill trong giờ nghỉ.';
-
-      gamePanel.innerHTML = `
-        <div class="game-meta"><span>Bể cá: <b id="tankCount">${fishTank.length}</b> con</span><span id="fishStateText">${msg}</span></div>
-        <canvas id="fishCanvas" width="460" height="185"></canvas>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;">
-          <button class="btn btn-primary" id="fishActionBtn">Thả mồi</button>
-          <button class="btn btn-ghost" id="clearTankBtn">Làm sạch bể</button>
-        </div>
-        <div class="fish-dex" id="fishDex"></div>
-      `;
-
-      const c = document.getElementById('fishCanvas'), ctx = c.getContext('2d');
-      const actionBtn = document.getElementById('fishActionBtn'), stateEl = document.getElementById('fishStateText');
-      const swimmers = fishTank.slice(-12).map((f, i) => ({
-        ...f, x: 40 + (i * 37) % 380, y: 122 + (i % 3) * 18, vx: (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45)
-      }));
-
-      function renderDex() {
-        const counts = {};
-        fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1);
-        document.getElementById('tankCount').textContent = fishTank.length;
-        document.getElementById('fishDex').innerHTML = Object.entries(counts).length
-          ? Object.entries(counts).map(([k, v]) => `<span class="fish-pill">${k} ×${v}</span>`).join('')
-          : '<span style="color:var(--muted)">Chưa có cá nào trong bể.</span>';
-      }
+      let state = 'idle', msg = 'Bấm "Thả mồi" để chill trong giờ nghỉ.';
+      gamePanel.innerHTML = `<div class="game-meta"><span>Bể cá: <b id="tankCount">${fishTank.length}</b> con</span><span id="fishStateText">${msg}</span></div><canvas id="fishCanvas" width="460" height="185"></canvas><div style="display:flex;gap:8px;justify-content:center;margin-top:10px;"><button class="btn btn-primary" id="fishActionBtn">Thả mồi</button><button class="btn btn-ghost" id="clearTankBtn">Làm sạch bể</button></div><div class="fish-dex" id="fishDex"></div>`;
+      const c = document.getElementById('fishCanvas'), ctx = c.getContext('2d'), actionBtn = document.getElementById('fishActionBtn'), stateEl = document.getElementById('fishStateText');
+      const swimmers = fishTank.slice(-12).map((f, i) => ({ ...f, x: 40 + (i * 37) % 380, y: 122 + (i % 3) * 18, vx: (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 0.45) }));
+      function renderDex() { const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1); document.getElementById('tankCount').textContent = fishTank.length; document.getElementById('fishDex').innerHTML = Object.entries(counts).length ? Object.entries(counts).map(([k, v]) => `<span class="fish-pill">${k} ×${v}</span>`).join('') : '<span style="color:var(--muted)">Chưa có cá nào trong bể.</span>'; }
       renderDex();
-
-      function setState(next, text) {
-        state = next; msg = text; stateEl.textContent = text;
-        if (next === 'idle') actionBtn.textContent = 'Thả mồi';
-        if (next === 'waiting') actionBtn.textContent = 'Thu cần';
-        if (next === 'bite') actionBtn.textContent = 'GIẬT CẦN!';
-      }
-
+      function setState(next, text) { state = next; msg = text; stateEl.textContent = text; actionBtn.textContent = next === 'idle' ? 'Thả mồi' : next === 'waiting' ? 'Thu cần' : 'GIẬT CẦN!'; }
       actionBtn.addEventListener('click', () => {
-        if (state === 'idle') {
-          setState('waiting', 'Đang chờ cá cắn...');
-          biteTimeout = setTimeout(() => {
-            if (!modal.classList.contains('open') || state !== 'waiting') return;
-            setState('bite', 'CÁ CẮN! Bấm GIẬT CẦN ngay!');
-            missTimeout = setTimeout(() => {
-              if (state === 'bite') setState('idle', 'Cá sổng mất rồi, thả lại nhé.');
-            }, 1850);
-          }, 1600 + Math.random() * 2600);
-        } else if (state === 'waiting') {
-          clearTimeout(biteTimeout);
-          setState('idle', 'Đã thu cần.');
-        } else if (state === 'bite') {
-          clearTimeout(missTimeout);
-          const caught = pickFish();
-          fishTank.push({ name: caught.name, rarity: caught.rarity, color: caught.color });
-          saveFishTank();
-          swimmers.push({ ...caught, x: 220, y: 132, vx: 0.7 });
-          renderDex();
-          if (soundOn) { try { ensureAudio(); tone(784, 0, 0.2, 0.08); } catch {} }
-          setState('idle', `Câu được ${caught.name} (${caught.rarity})!`);
-        }
+        if (state === 'idle') { setState('waiting', 'Đang chờ cá cắn...'); biteTimeout = setTimeout(() => { if (!modal.classList.contains('open') || state !== 'waiting') return; setState('bite', 'CÁ CẮN! Bấm GIẬT CẦN ngay!'); missTimeout = setTimeout(() => { if (state === 'bite') setState('idle', 'Cá sổng mất rồi, thả lại nhé.'); }, 1850); }, 1600 + Math.random() * 2600); }
+        else if (state === 'waiting') { clearTimeout(biteTimeout); setState('idle', 'Đã thu cần.'); }
+        else { clearTimeout(missTimeout); const caught = pickFish(); fishTank.push({ name: caught.name, rarity: caught.rarity, color: caught.color }); saveFishTank(); swimmers.push({ ...caught, x: 220, y: 132, vx: 0.7 }); renderDex(); if (soundOn) { try { ensureAudio(); tone(784, 0, 0.2, 0.08); } catch {} } setState('idle', `Câu được ${caught.name} (${caught.rarity})!`); }
       });
-
-      document.getElementById('clearTankBtn').addEventListener('click', () => {
-        fishTank = []; swimmers.length = 0; saveFishTank(); renderDex();
-      });
-
+      document.getElementById('clearTankBtn').addEventListener('click', () => { fishTank = []; swimmers.length = 0; saveFishTank(); renderDex(); });
       let t = 0;
       function loop() {
-        t += 0.05;
-        ctx.clearRect(0, 0, c.width, c.height);
-        // Surface line
-        ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let x = 0; x <= c.width; x += 12) {
-          const y = 86 + Math.sin(x * 0.04 + t) * 3;
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
+        t += 0.05; ctx.clearRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = 'rgba(125,211,252,0.45)'; ctx.lineWidth = 2; ctx.beginPath();
+        for (let x = 0; x <= c.width; x += 12) { const y = 86 + Math.sin(x * 0.04 + t) * 3; x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
         ctx.stroke();
-
-        // Swimmers
-        for (const s of swimmers) {
-          s.x += s.vx;
-          if (s.x < 24 || s.x > c.width - 24) s.vx *= -1;
-          ctx.fillStyle = s.color;
-          ctx.beginPath(); ctx.ellipse(s.x, s.y, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath();
-          const tailDir = s.vx >= 0 ? -1 : 1;
-          ctx.moveTo(s.x + tailDir * 10, s.y);
-          ctx.lineTo(s.x + tailDir * 17, s.y - 5);
-          ctx.lineTo(s.x + tailDir * 17, s.y + 5);
-          ctx.closePath(); ctx.fill();
-        }
-
-        // Bobber
-        if (state !== 'idle') {
-          const bx = 230, by = 88 + (state === 'bite' ? Math.sin(t * 9) * 7 : Math.sin(t * 2) * 2);
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, by); ctx.stroke();
-          ctx.fillStyle = state === 'bite' ? '#fca5a5' : '#fde68a';
-          ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
-          if (state === 'bite') { ctx.fillStyle = '#fca5a5'; ctx.font = '800 18px Inter,sans-serif'; ctx.fillText('!', bx - 3, by - 14); }
-        }
+        for (const s of swimmers) { s.x += s.vx; if (s.x < 24 || s.x > c.width - 24) s.vx *= -1; ctx.fillStyle = s.color; ctx.beginPath(); ctx.ellipse(s.x, s.y, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); const td = s.vx >= 0 ? -1 : 1; ctx.moveTo(s.x + td * 10, s.y); ctx.lineTo(s.x + td * 17, s.y - 5); ctx.lineTo(s.x + td * 17, s.y + 5); ctx.closePath(); ctx.fill(); }
+        if (state !== 'idle') { const bx = 230, by = 88 + (state === 'bite' ? Math.sin(t * 9) * 7 : Math.sin(t * 2) * 2); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, by); ctx.stroke(); ctx.fillStyle = state === 'bite' ? '#fca5a5' : '#fde68a'; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill(); if (state === 'bite') { ctx.fillStyle = '#fca5a5'; ctx.font = '800 18px Inter,sans-serif'; ctx.fillText('!', bx - 3, by - 14); } }
         fishRaf = requestAnimationFrame(loop);
       }
       loop();
@@ -719,46 +748,124 @@
       { q: 'Lai 2 cặp gen dị hợp phân li độc lập (AaBb × AaBb), tỉ lệ trội cả 2 là?', opts: ['9/16', '3/16', '6/16', '1/16'], a: 0 },
       { q: 'Nhân tố nào tạo ra alen mới cho quần thể?', opts: ['Đột biến', 'Giao phối ngẫu nhiên', 'Phiêu bạt di truyền', 'Cách li địa lí'], a: 0 }
     ];
-    function renderRecall() {
-      stopGameLoops(); let left = 60, score = 0, idx = 0; const pool = [...RECALL_BANK].sort(() => Math.random() - 0.5);
-      function draw() {
-        const item = pool[idx % pool.length];
-        gamePanel.innerHTML = `<div class="game-meta"><span>Điểm: <b>${score}</b></span><span>Thời gian: <b id="gLeft">${left}s</b></span></div><div style="font-weight:700;font-size:1rem;line-height:1.45;">${item.q}</div><div class="game-opts">${item.opts.map((o, i) => `<button class="btn btn-ghost" data-i="${i}">${o}</button>`).join('')}</div><div id="gFb" style="margin-top:10px;font-size:0.84rem;color:var(--accent-2);min-height:20px;"></div>`;
-        gamePanel.querySelectorAll('.game-opts button').forEach(b => b.addEventListener('click', () => { const ok = Number(b.dataset.i) === item.a; if (ok) { score++; document.getElementById('gFb').textContent = 'Chuẩn! +1'; } else { document.getElementById('gFb').textContent = `Bẫy rồi — đáp án: ${item.opts[item.a]}`; } idx++; setTimeout(draw, 350); }));
-      }
-      draw(); recallTimer = setInterval(() => { left--; const el = document.getElementById('gLeft'); if (el) el.textContent = left + 's'; if (left <= 0) { stopGameLoops(); gamePanel.innerHTML = `<div style="font-size:1.1rem;font-weight:800;">Hết 60s! Bạn được ${score} câu đúng.</div><button class="btn btn-primary" style="margin-top:12px;" id="retryRecall">Chơi lại</button>`; document.getElementById('retryRecall').onclick = renderRecall; } }, 1000);
-    }
-    function renderMemory() {
-      stopGameLoops(); let seq = '', round = 1;
-      function nextSeq() {
-        const chars = 'ATGC1234'; seq = Array.from({ length: 3 + round }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
-        gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Nhớ trong 3.5s</span></div><div style="font-size:1.6rem;font-weight:800;letter-spacing:4px;margin:14px 0;">${seq}</div>`;
-        setTimeout(() => { if (!modal.classList.contains('open')) return; gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Gõ lại chuỗi</span></div><input class="game-input" id="memAns" placeholder="Nhập chuỗi vừa thấy..." autocomplete="off" /><button class="btn btn-primary" style="margin-top:10px;" id="memCheck">Kiểm tra</button>`; const inp = document.getElementById('memAns'); inp.focus(); document.getElementById('memCheck').onclick = () => { if (inp.value.trim().toUpperCase() === seq) { round++; nextSeq(); } else { gamePanel.innerHTML = `<div style="font-weight:800;">Dừng ở vòng ${round}! Chuỗi đúng: ${seq}</div><button class="btn btn-primary" style="margin-top:12px;" id="memRetry">Thử lại</button>`; document.getElementById('memRetry').onclick = renderMemory; } }; }, 3500);
-      }
-      nextSeq();
-    }
-    function renderBreath() {
-      stopGameLoops(); const phases = [['Hít vào', 1.32], ['Giữ', 1.32], ['Thở ra', 0.92], ['Giữ', 0.92]]; let step = 0, sec = 4;
-      gamePanel.innerHTML = `<div class="breath-circle" id="bCircle">Hít vào</div><div id="bSec" style="color:var(--muted);font-size:0.9rem;">4s</div>`;
-      function tick() { const [label, scale] = phases[step % 4], c = document.getElementById('bCircle'), s = document.getElementById('bSec'); if (!c || !s) return; c.textContent = label; c.style.transform = `scale(${scale})`; s.textContent = sec + 's'; sec--; if (sec < 0) { step++; sec = 3; } }
-      tick(); breathTimer = setInterval(tick, 1000);
-    }
+    function renderRecall() { stopGameLoops(); let left = 60, score = 0, idx = 0; const pool = [...RECALL_BANK].sort(() => Math.random() - 0.5); function draw() { const item = pool[idx % pool.length]; gamePanel.innerHTML = `<div class="game-meta"><span>Điểm: <b>${score}</b></span><span>Thời gian: <b id="gLeft">${left}s</b></span></div><div style="font-weight:700;font-size:1rem;line-height:1.45;">${item.q}</div><div class="game-opts">${item.opts.map((o, i) => `<button class="btn btn-ghost" data-i="${i}">${o}</button>`).join('')}</div><div id="gFb" style="margin-top:10px;font-size:0.84rem;color:var(--accent-2);min-height:20px;"></div>`; gamePanel.querySelectorAll('.game-opts button').forEach(b => b.addEventListener('click', () => { const ok = Number(b.dataset.i) === item.a; if (ok) { score++; document.getElementById('gFb').textContent = 'Chuẩn! +1'; } else { document.getElementById('gFb').textContent = `Bẫy rồi — đáp án: ${item.opts[item.a]}`; } idx++; setTimeout(draw, 350); })); } draw(); recallTimer = setInterval(() => { left--; const el = document.getElementById('gLeft'); if (el) el.textContent = left + 's'; if (left <= 0) { stopGameLoops(); gamePanel.innerHTML = `<div style="font-size:1.1rem;font-weight:800;">Hết 60s! Bạn được ${score} câu đúng.</div><button class="btn btn-primary" style="margin-top:12px;" id="retryRecall">Chơi lại</button>`; document.getElementById('retryRecall').onclick = renderRecall; } }, 1000); }
+    function renderMemory() { stopGameLoops(); let seq = '', round = 1; function nextSeq() { const chars = 'ATGC1234'; seq = Array.from({ length: 3 + round }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Nhớ trong 3.5s</span></div><div style="font-size:1.6rem;font-weight:800;letter-spacing:4px;margin:14px 0;">${seq}</div>`; setTimeout(() => { if (!modal.classList.contains('open')) return; gamePanel.innerHTML = `<div class="game-meta"><span>Vòng ${round}</span><span>Gõ lại chuỗi</span></div><input class="game-input" id="memAns" placeholder="Nhập chuỗi vừa thấy..." autocomplete="off" /><button class="btn btn-primary" style="margin-top:10px;" id="memCheck">Kiểm tra</button>`; const inp = document.getElementById('memAns'); inp.focus(); document.getElementById('memCheck').onclick = () => { if (inp.value.trim().toUpperCase() === seq) { round++; nextSeq(); } else { gamePanel.innerHTML = `<div style="font-weight:800;">Dừng ở vòng ${round}! Chuỗi đúng: ${seq}</div><button class="btn btn-primary" style="margin-top:12px;" id="memRetry">Thử lại</button>`; document.getElementById('memRetry').onclick = renderMemory; } }; }, 3500); } nextSeq(); }
+    function renderBreath() { stopGameLoops(); const phases = [['Hít vào', 1.32], ['Giữ', 1.32], ['Thở ra', 0.92], ['Giữ', 0.92]]; let step = 0, sec = 4; gamePanel.innerHTML = `<div class="breath-circle" id="bCircle">Hít vào</div><div id="bSec" style="color:var(--muted);font-size:0.9rem;">4s</div>`; function tick() { const [label, scale] = phases[step % 4], c = document.getElementById('bCircle'), s = document.getElementById('bSec'); if (!c || !s) return; c.textContent = label; c.style.transform = `scale(${scale})`; s.textContent = sec + 's'; sec--; if (sec < 0) { step++; sec = 3; } } tick(); breathTimer = setInterval(tick, 1000); }
 
-    document.getElementById('gameBtn').addEventListener('click', () => {
-      document.getElementById('focusWarning').textContent = (timerId && !isBreak) ? 'Đang trong phiên học — mở nhanh 1 vòng xả đầu rồi quay lại nhé.' : 'Đang trong giờ nghỉ, xả đầu thoải mái.';
-      modal.classList.add('open');
-      document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.toggle('active', x.dataset.game === 'fishing'));
-      renderFishing();
-    });
+    document.getElementById('gameBtn').addEventListener('click', () => { document.getElementById('focusWarning').textContent = (timerId && !isBreak) ? 'Đang trong phiên học — mở nhanh 1 vòng xả đầu rồi quay lại nhé.' : 'Đang trong giờ nghỉ, xả đầu thoải mái.'; modal.classList.add('open'); document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.toggle('active', x.dataset.game === 'fishing')); renderFishing(); });
     document.getElementById('closeGame').addEventListener('click', () => { stopGameLoops(); modal.classList.remove('open'); });
     modal.addEventListener('click', e => { if (e.target === modal) { stopGameLoops(); modal.classList.remove('open'); } });
-    document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => {
-      document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active');
-      if (tab.dataset.game === 'fishing') renderFishing();
-      else if (tab.dataset.game === 'recall') renderRecall();
-      else if (tab.dataset.game === 'memory') renderMemory();
-      else renderBreath();
+    document.querySelectorAll('.game-tabs .chip').forEach(tab => tab.addEventListener('click', () => { document.querySelectorAll('.game-tabs .chip').forEach(x => x.classList.remove('active')); tab.classList.add('active'); if (tab.dataset.game === 'fishing') renderFishing(); else if (tab.dataset.game === 'recall') renderRecall(); else if (tab.dataset.game === 'memory') renderMemory(); else renderBreath(); }));
+
+    // ====== MÈO HOA BOT (HYBRID + FUNNY) ======
+    const botLauncher = document.getElementById('botLauncher'), botDrawer = document.getElementById('botDrawer'), botLog = document.getElementById('botLog');
+    const keyInput = document.getElementById('geminiKeyInput');
+    keyInput.value = localStorage.getItem('swm3_gemini_key') || '';
+
+    botLauncher.addEventListener('click', () => {
+      botDrawer.classList.toggle('open');
+      botLauncher.classList.add('bounce');
+      setTimeout(() => botLauncher.classList.remove('bounce'), 1100);
+    });
+    document.getElementById('botClose').addEventListener('click', () => botDrawer.classList.remove('open'));
+    document.getElementById('botKeyToggle').addEventListener('click', () => {
+      const r = document.getElementById('botKeyRow');
+      r.style.display = r.style.display === 'none' ? 'flex' : 'none';
+    });
+    document.getElementById('saveGeminiKey').addEventListener('click', () => {
+      localStorage.setItem('swm3_gemini_key', keyInput.value.trim());
+      pushBotMsg('Đã lưu API key cục bộ. Giờ chat tự do cũng mở rồi đó 🌸');
+    });
+
+    function pushBotMsg(text, role = 'bot') {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (role === 'bot') {
+        const act = document.createElement('div');
+        act.className = 'msg-actions';
+        const toNote = document.createElement('button');
+        toNote.className = 'chip'; toNote.textContent = '+ Ghi chú';
+        toNote.onclick = () => { noteEl.value = (noteEl.value ? noteEl.value + '\n' : '') + text; localStorage.setItem('swm2_note', noteEl.value); toNote.textContent = 'Đã lưu'; };
+        const toTodo = document.createElement('button');
+        toTodo.className = 'chip'; toTodo.textContent = '+ Todo';
+        toTodo.onclick = () => { todos.push({ text: text.slice(0, 75), done: false }); saveTodos(); toTodo.textContent = 'Đã thêm'; };
+        act.append(toNote, toTodo);
+        div.appendChild(act);
+      }
+      botLog.appendChild(div);
+      botLog.scrollTop = botLog.scrollHeight;
+    }
+
+    function runOfflineCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (cmd === '/status') {
+        const left = Math.max(0, goal - sessions);
+        return `Hôm nay bạn đang cày ${currentSubject}: ${sessions}/${goal} phiên (${focusMins} phút). ${left > 0 ? `Còn ${left} phiên nữa mới đủ KPI, đừng trốn sang bể cá sớm quá nha 😼` : 'Đủ KPI rồi, đi câu cá xả đầu xứng đáng!'}`;
+      }
+      if (cmd === '/next') {
+        const ev = getNextEventInfo();
+        return ev ? `Mốc gần nhất là "${ev.title}" (${ev.date}), còn ${ev.diff} ngày. ${ev.diff <= 14 ? 'Sát đít rồi đó, bớt lướt!' : 'Vẫn kịp giữ nhịp đều.'}` : 'Chưa có mốc sắp tới nào trong lịch.';
+      }
+      if (cmd === '/tank') {
+        if (!fishTank.length) return 'Bể cá đang trống trơn, chưa có con nào bơi cả. Mở Break Game → Câu cá & Bể thả mồi đi!';
+        const counts = {}; fishTank.forEach(f => counts[f.name] = (counts[f.name] || 0) + 1);
+        return `Bể có ${fishTank.length} con: ` + Object.entries(counts).map(([k, v]) => `${k} x${v}`).join(', ') + '.';
+      }
+      if (cmd === '/quiz') {
+        const q = RECALL_BANK[Math.floor(Math.random() * RECALL_BANK.length)];
+        return `Quiz nhanh (${currentSubject} vibe): ${q.q}\n- ${q.opts.join(' | ')}\n(Đáp án: ${q.opts[q.a]})`;
+      }
+      if (cmd === '/tip') {
+        const tips = [
+          'Làm câu dễ trước cho lên mood, mắc quá 90s thì đánh dấu rồi lướt.',
+          'Ghi 1 dòng tóm tắt sau mỗi phiên thay vì gạch chân cả trang.',
+          'Đau mắt thì bật Zen Mode + nhìn ra xa 20 giây rồi quay lại.'
+        ];
+        return tips[Math.floor(Math.random() * tips.length)];
+      }
+      return null;
+    }
+
+    async function askGemini(prompt) {
+      const apiKey = localStorage.getItem('swm3_gemini_key') || '';
+      if (!apiKey) {
+        return 'Chưa có Gemini API key nên mình trả lời kiểu offline thôi: thử /status, /next, /quiz, /tank hoặc bấm API để gắn key chat tự do.';
+      }
+      const ev = getNextEventInfo();
+      const sys = `Bạn là Mèo Hoa, trợ lý học tập vui tính, cà khịa nhẹ, ngắn gọn bằng tiếng Việt. Ngữ cảnh: môn=${currentSubject}, phiên=${sessions}/${goal} (${focusMins}p), mốc gần nhất=${ev ? ev.title + ' còn ' + ev.diff + 'd' : 'không'}, bể cá=${fishTank.length} con.`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: `${sys}\n\nNgười dùng: ${prompt}` }] }] })
+      });
+      if (!res.ok) throw new Error('API lỗi ' + res.status);
+      const data = await res.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || 'Mèo bị đứng hình mất rồi, thử lại nhé.';
+    }
+
+    document.querySelectorAll('.bot-cmds .chip').forEach(b => b.addEventListener('click', () => {
+      const cmd = b.dataset.cmd;
+      pushBotMsg(cmd, 'user');
+      pushBotMsg(runOfflineCommand(cmd));
     }));
+
+    document.getElementById('botForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const inp = document.getElementById('botInput'), text = inp.value.trim();
+      if (!text) return;
+      inp.value = '';
+      pushBotMsg(text, 'user');
+      const localReply = runOfflineCommand(text);
+      if (localReply) { pushBotMsg(localReply); return; }
+      const thinking = document.createElement('div');
+      thinking.className = 'msg bot'; thinking.textContent = 'Đang nghĩ...';
+      botLog.appendChild(thinking); botLog.scrollTop = botLog.scrollHeight;
+      try { thinking.firstChild.textContent = await askGemini(text); }
+      catch { thinking.firstChild.textContent = 'Gọi API không thành công — kiểm tra lại key hoặc dùng /status, /quiz.'; }
+    });
+
+    pushBotMsg('Chào bạn, Mèo Hoa ôm bông đây 🌸 Gõ /status, /next, /quiz, /tank hoặc hỏi thẳng bài luôn.');
 
     renderCalendar(); renderTodos(); renderStats(); updateUI();
   </script>

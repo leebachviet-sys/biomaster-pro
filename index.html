@@ -849,7 +849,7 @@
       { subj: 'Toán', text: 'Điều kiện xác định của logₐ(u) là cơ số a > 0, a ≠ 1 và biểu thức lấy logarit u > 0.' },
       { subj: 'Toán', text: 'Khoảng cách từ điểm M đến mặt phẳng (P): Ax + By + Cz + D = 0 là |Ax₀ + By₀ + Cz₀ + D| / √(A² + B² + C²).' },
       { subj: 'Toán', text: 'Tích phân từng phần ∫u dv = uv − ∫v du ưu tiên đặt u theo thứ tự Nhất log, Nhì đa, Tam lượng, Tứ mũ.' },
-      { subj: 'Toán', text: 'Với biến cố đối Ā, ta luôn có P(Ā) = 1 − P(A); đôi khi tính xác suất phần bù gọn hơn đếm trực tiếp.' }
+      { subj: 'Toán', text: 'Với biến cố đối Ā, ta luôn có P(Ā) = 1 − P(A); đôi khi tính xác suất phần bù gọn hơn đếm trực tiếp.' }
     ];
     let lastChestFactIdx = -1;
     function pickChestFact(subjFilter = '') {
@@ -1364,16 +1364,7 @@
     document.getElementById('closeGame').addEventListener('click',()=>{stopGameLoops();modal.classList.remove('open');});
 
     // GOJO BOT + VOICE + AUTO-DUCK
-    const GOJO_IMG = './assets/gojo.jpg';
-avatars.forEach((el) => {
-  if (el.tagName === 'IMG') {
-    el.src = GOJO_IMG;
-    el.decoding = 'async';
-  } else {
-    el.style.backgroundImage = `url("${GOJO_IMG}")`;
-  }
-});
-const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
+    const launcher=document.getElementById('gojoLauncher'), drawer=document.getElementById('gojoDrawer'), botLog=document.getElementById('botLog'), botBubble=document.getElementById('botBubble'), keyInput=document.getElementById('geminiKeyInput');
     const avatars=[...document.querySelectorAll('.gojo-avatar')];
     keyInput.value=localStorage.getItem('swm3_gemini_key')||'';
     let voiceOn=localStorage.getItem('swm3_voice_on')!=='false', botMemory={lastTopic:'',turns:0};

@@ -830,9 +830,9 @@
       { subj: 'Hóa', text: 'Phản ứng este hóa giữa axit cacboxylic và ancol là phản ứng thuận nghịch, cần xúc tác H₂SO₄ đặc và đun hồi lưu.' },
       { subj: 'Hóa', text: 'Glucozơ và fructozơ là đồng phân cấu tạo của nhau; cả hai đều tham gia phản ứng tráng bạc trong môi trường kiềm (đun nóng).' },
       { subj: 'Hóa', text: 'Sắt (Fe) có thể bị thụ động hóa trong HNO₃ đặc nguội hoặc H₂SO₄ đặc nguội do tạo lớp oxit bảo vệ bề mặt.' },
-      { subj: 'Hóa', text: 'Anđehit vừa có tính khử (tráng bạc, mất màu Cu(OH)₂/OH⁻ khi đun) vừa có tính oxi hóa (cộng H₂ tạo ancol bậc I).' },
+      { subj: 'Hóa', text: 'Aldehyde vừa có tính khử (tráng bạc, mất màu Cu(OH)₂/OH⁻ khi đun) vừa có tính oxi hóa (cộng H₂ tạo ancol bậc I).' },
       { subj: 'Hóa', text: 'Trong điện phân dung dịch, ion có tính oxi hóa mạnh hơn sẽ bị khử trước ở catot; với CuSO₄ trơ, anot sinh O₂.' },
-      { subj: 'Hóa', text: 'Amino axit là hợp chất lưỡng tính; ở pH thấp tồn tại dạng cation, ở pH cao tồn tại dạng anion.' },
+      { subj: 'Hóa', text: 'Amino acid là hợp chất lưỡng tính; ở pH thấp tồn tại dạng cation, ở pH cao tồn tại dạng anion.' },
       { subj: 'Sinh', text: 'Trong nhân đôi ADN, mạch mới luôn được tổng hợp theo chiều 5′ → 3′ nhờ enzim ADN polimeraza.' },
       { subj: 'Sinh', text: 'Ty thể có ADN vòng kép riêng và ở đa số động vật thường di truyền theo dòng mẹ.' },
       { subj: 'Sinh', text: 'Trong quần thể ngẫu phối cân bằng Hardy–Weinberg, tần số alen và thành phần kiểu gen duy trì ổn định qua các thế hệ.' },
@@ -1387,7 +1387,9 @@
         speechSynthesis.speak(u);
       }catch{isDucking=false;applyNoiseGains();avatars.forEach(a=>a.classList.remove('speaking'));}
     }
-
+function withAiTag(text, isAi = true) {
+  return isAi ? `${text} · AI fact (cần kiểm chứng)` : text;
+}
     let hanoiWeather={temp:null,code:null},bubbleTimer=null;
     function sayBubble(text,ms=4800){if(!text||drawer.classList.contains('open'))return;botBubble.textContent=text;botBubble.classList.add('show');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>botBubble.classList.remove('show'),ms);}
     function formatHanoiClock(){const now=new Date();return{timeStr:new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit',weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}).format(now),clockOnly:new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now)};}
